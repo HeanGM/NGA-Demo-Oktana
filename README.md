@@ -70,6 +70,62 @@ The Simulator provides a dedicated testing environment for agent behavior valida
 - `POST /api/generate-description`: Generate detailed descriptions
 - `POST /api/generate-subtitle`: Generate concise subtitles
 
+## 🔍 Debugging Panel
+
+The Debugging Panel provides comprehensive visibility into AI agent execution traces and debugging capabilities:
+
+### Features
+- **Expandable Interface**: Three states - collapsed, expanded (300px), and full-height (100vh)
+- **Tab System**: Trace, Variables, and Data Sources tabs with Trace as default
+- **Trace Waterfall**: Real-time execution flow visualization with expandable events
+- **Dynamic Event Generation**: LLM-powered context-aware event generation
+- **af-script.yaml Integration**: Uses actual agent configuration for realistic traces
+- **Search & Filter**: Advanced filtering by event name, status, and type
+- **Smooth Animations**: Professional transitions and staggered animations
+
+### Trace Waterfall
+The core debugging feature showing the complete execution flow:
+
+#### Event Types
+- **Interaction Started**: `play.svg` - Root conversation event
+- **Topic Classification**: `topic2.svg` - Topic classification and evaluation
+- **Actions**: `flow.svg` - Action execution (Get_Spa_Services, etc.)
+- **Variables**: `variable.svg` - Variable updates and management
+- **Generated Events**: `cogs.svg` - LLM-generated processing steps
+- **Response Generation**: `live_chat.svg` - Final response generation
+
+#### Real Interaction Data
+Always includes actual interaction details:
+- Topic classification with sub-events
+- Selected topic from af-script.yaml
+- All actions from interaction details
+- All variables with individual events
+- Retrieval and output operations
+
+#### LLM-Generated Events
+Context-aware additional events:
+- Based on actual interaction details
+- Uses available topics and actions from af-script.yaml
+- Realistic timing and durations
+- Some events include sub-events for depth
+
+### Usage
+1. **Basic Operation**: Send a message in the simulator to see trace updates
+2. **Panel States**: 
+   - Click chevron to expand to 300px
+   - Click expand icon to go full-height
+   - Click contract icon to return to 300px
+3. **Event Interaction**: Click chevrons to expand/collapse sub-events
+4. **Search & Filter**: Use controls to filter events by name, status, or type
+
+### Technical Implementation
+- **TraceWaterfall Class**: JavaScript class for managing trace events
+- **Server Integration**: `/generate-trace-events` endpoint for LLM generation
+- **Error Handling**: Graceful fallback to static events if API fails
+- **Performance**: Efficient DOM updates and memory management
+
+For detailed technical documentation, see `DEBUGGING_PANEL_README.md`.
+
 ## 🛠️ Development
 
 ### Prerequisites
@@ -176,6 +232,7 @@ class Config:
 - `POST /simulator-api`: Agent simulation with conversation context
 - `POST /api/generate-description`: Generate detailed descriptions
 - `POST /api/generate-subtitle`: Generate concise subtitles
+- `POST /generate-trace-events`: Generate debugging trace events using LLM
 
 ### Response Format
 ```json
@@ -256,6 +313,7 @@ class Config:
 ## 📝 Changelog
 
 ### Recent Updates
+- **Debugging Panel**: Added comprehensive trace waterfall with LLM-powered event generation
 - **Enhanced Simulator**: Added conversation history and structured responses
 - **Improved Configuration**: Centralized configuration management
 - **Performance Optimizations**: Reduced redundant calculations and API calls
