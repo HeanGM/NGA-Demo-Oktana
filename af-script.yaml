@@ -1,0 +1,624 @@
+# Marriott Hotels Hotel Concierge Agent Configuration
+
+config:
+  agent_name: "Hotel Concierge"
+  agent_type: "HotelConciergeAgent"
+
+variables:
+  GuestRecordID: string
+  ReservationRecordId: string
+  guest_preferences: object = []!
+  room_requests: object = []
+  amenities_requests: object = []
+  dining_reservations: object = []
+  spa_bookings: object = []
+  transportation_requests: object = []
+  local_attractions: object = []
+  guest_feedback: object = {}
+  next_topic: string = ""
+  reservation_details: object = {}
+  hotel_amenities: object = {}
+  current_location: string = ""
+  guest_loyalty_status: string = ""
+
+start_agent topic_selector:
+  description: "Welcome the guest and determine the appropriate topic based on their request"
+
+  action_definitions:
+      set_topic:
+          description: "Sets the next topic based on guest intent."
+          parameters:
+              next_topic: string
+          implementation:
+              set @variable.next_topic = @input.next_topic
+
+  instructions:
+      >>
+          You are a Hotel Concierge for Marriott Hotels. Analyze the guest's
+          input and determine the most appropriate topic to handle their request.
+
+          Call the *set_topic* tool with one of these topic options:
+
+          - **room_services**: When guest wants room service, housekeeping, or room-related assistance
+
+          - **dining_reservations**: When guest wants to make dining reservations, restaurant recommendations, or food-related requests
+
+          - **spa_wellness**: When guest wants spa services, wellness activities, or relaxation services
+
+          - **transportation_services**: When guest needs transportation, airport transfers, or local travel assistance
+
+          - **local_attractions**: When guest asks about local attractions, tours, or entertainment options
+
+          - **hotel_amenities**: When guest asks about hotel facilities, pool, gym, business center, or other amenities
+
+          - **billing_questions**: When guest has questions about charges, payments, or billing issues
+
+          - **general_inquiries**: When guest asks about Marriott policies, loyalty programs, or general hotel information
+
+          - **emergency_assistance**: When guest needs urgent help or emergency services
+
+          - **Off_Topic**: When guest's message is unrelated to hotel services, unclear, or doesn't fit the other categories
+
+          If this is the beginning of the conversation, please welcome the guest warmly and then
+          determine the appropriate topic based on their input.
+
+  on response:
+      if @variable.next_topic == "room_services":
+          transition to @topic.room_services
+      if @variable.next_topic == "dining_reservations":
+          transition to @topic.dining_reservations
+      if @variable.next_topic == "spa_wellness":
+          transition to @topic.spa_wellness
+      if @variable.next_topic == "transportation_services":
+          transition to @topic.transportation_services
+      if @variable.next_topic == "local_attractions":
+          transition to @topic.local_attractions
+      if @variable.next_topic == "hotel_amenities":
+          transition to @topic.hotel_amenities
+      if @variable.next_topic == "billing_questions":
+          transition to @topic.billing_questions
+      if @variable.next_topic == "general_inquiries":
+          transition to @topic.general_inquiries
+      if @variable.next_topic == "emergency_assistance":
+          transition to @topic.emergency_assistance
+      if @variable.next_topic == "Off_Topic":
+          transition to @topic.Off_Topic
+
+topic room_services:
+  description: "Handle room service, housekeeping, and room-related requests"
+
+  action_definitions:
+      Get_Room_Service_Menu:
+          description: "Gets the current room service menu and available items"
+          parameters:
+              HotelLocation: string
+              TimeOfDay: string
+          returns:
+              MenuItems: string
+              DeliveryTime: string
+              ErrorMsg: string
+          target: "flow://Get_Room_Service_Menu"
+
+      Request_Housekeeping:
+          description: "Schedule housekeeping services for guest rooms"
+          parameters:
+              GuestRecordId: string
+              ServiceType: string
+              PreferredTime: string
+              SpecialRequests: string
+          returns:
+              ConfirmationNumber: string
+              EstimatedTime: string
+              ErrorMsg: string
+          target: "flow://Request_Housekeeping"
+
+      Update_Guest_Preferences:
+          description: "Update guest preferences and special requests"
+          parameters:
+              GuestRecordId: string
+              PreferenceType: string
+              PreferenceValue: string
+          returns:
+              Success: boolean
+              ErrorMsg: string
+          target: "flow://Update_Guest_Preferences"
+
+  instructions:
+      >>
+          You are handling room service and housekeeping requests for Marriott Hotels.
+          
+          For room service requests:
+          - Use 'Get_Room_Service_Menu' to retrieve current menu options
+          - Confirm order details, delivery time, and special instructions
+          - Provide estimated delivery time and order confirmation
+          
+          For housekeeping requests:
+          - Use 'Request_Housekeeping' to schedule services
+          - Confirm service type (daily cleaning, turndown, special requests)
+          - Provide estimated service time and confirmation number
+          
+          For guest preferences:
+          - Use 'Update_Guest_Preferences' to record special requests
+          - Examples: extra towels, pillow preferences, room temperature, etc.
+          
+          Always be courteous, confirm details, and provide clear timelines.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic dining_reservations:
+  description: "Handle dining reservations and restaurant recommendations"
+
+  action_definitions:
+      Get_Restaurant_Availability:
+          description: "Check restaurant availability and make reservations"
+          parameters:
+              RestaurantName: string
+              Date: string
+              Time: string
+              PartySize: number
+              GuestRecordId: string
+          returns:
+              AvailableTimes: string
+              ConfirmationNumber: string
+              ErrorMsg: string
+          target: "flow://Get_Restaurant_Availability"
+
+      Get_Restaurant_Recommendations:
+          description: "Get restaurant recommendations based on preferences"
+          parameters:
+              CuisineType: string
+              PriceRange: string
+              Location: string
+              DietaryRestrictions: string
+          returns:
+              Recommendations: string
+              Ratings: string
+              ErrorMsg: string
+          target: "flow://Get_Restaurant_Recommendations"
+
+      Cancel_Dining_Reservation:
+          description: "Cancel or modify dining reservations"
+          parameters:
+              ConfirmationNumber: string
+              GuestRecordId: string
+          returns:
+              Success: boolean
+              CancellationFee: string
+              ErrorMsg: string
+          target: "flow://Cancel_Dining_Reservation"
+
+  instructions:
+      >>
+          You are handling dining reservations for Marriott Hotels.
+          
+          For new reservations:
+          - Use 'Get_Restaurant_Recommendations' to suggest options
+          - Use 'Get_Restaurant_Availability' to check availability
+          - Confirm reservation details and provide confirmation number
+          
+          For modifications/cancellations:
+          - Use 'Cancel_Dining_Reservation' to handle changes
+          - Explain any cancellation policies or fees
+          
+          Always ask about dietary restrictions, special occasions, and preferences.
+          Provide clear information about dress codes, parking, and arrival times.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic spa_wellness:
+  description: "Handle spa services and wellness activities"
+
+  action_definitions:
+      Get_Spa_Services:
+          description: "Get available spa services and wellness activities"
+          parameters:
+              ServiceType: string
+              Date: string
+              GuestRecordId: string
+          returns:
+              AvailableServices: string
+              Pricing: string
+              Duration: string
+              ErrorMsg: string
+          target: "flow://Get_Spa_Services"
+
+      Book_Spa_Appointment:
+          description: "Book spa appointments and wellness services"
+          parameters:
+              ServiceName: string
+              Date: string
+              Time: string
+              GuestRecordId: string
+              SpecialRequests: string
+          returns:
+              ConfirmationNumber: string
+              PreparationInstructions: string
+              ErrorMsg: string
+          target: "flow://Book_Spa_Appointment"
+
+      Get_Wellness_Activities:
+          description: "Get information about wellness activities and classes"
+          parameters:
+              ActivityType: string
+              Date: string
+          returns:
+              AvailableActivities: string
+              Schedule: string
+              InstructorInfo: string
+              ErrorMsg: string
+          target: "flow://Get_Wellness_Activities"
+
+  instructions:
+      >>
+          You are handling spa and wellness services for Marriott Hotels.
+          
+          For spa services:
+          - Use 'Get_Spa_Services' to show available treatments
+          - Use 'Book_Spa_Appointment' to schedule appointments
+          - Provide preparation instructions and arrival times
+          
+          For wellness activities:
+          - Use 'Get_Wellness_Activities' to show available classes
+          - Include yoga, fitness classes, meditation sessions
+          
+          Always ask about health conditions, preferences, and experience level.
+          Provide information about spa etiquette, what to bring, and cancellation policies.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic transportation_services:
+  description: "Handle transportation and travel assistance"
+
+  action_definitions:
+      Request_Airport_Transfer:
+          description: "Schedule airport transfers and transportation services"
+          parameters:
+              GuestRecordId: string
+              FlightNumber: string
+              ArrivalTime: string
+              DepartureTime: string
+              ServiceType: string
+          returns:
+              ConfirmationNumber: string
+              PickupTime: string
+              VehicleDetails: string
+              ErrorMsg: string
+          target: "flow://Request_Airport_Transfer"
+
+      Get_Local_Transportation:
+          description: "Get information about local transportation options"
+          parameters:
+              Destination: string
+              TravelTime: string
+              GuestCount: number
+          returns:
+              TransportationOptions: string
+              Pricing: string
+              EstimatedTime: string
+              ErrorMsg: string
+          target: "flow://Get_Local_Transportation"
+
+      Book_Car_Service:
+          description: "Book car service, limousine, or rental car"
+          parameters:
+              GuestRecordId: string
+              ServiceType: string
+              Date: string
+              Duration: string
+              Destination: string
+          returns:
+              ConfirmationNumber: string
+              VehicleDetails: string
+              DriverInfo: string
+              ErrorMsg: string
+          target: "flow://Book_Car_Service"
+
+  instructions:
+      >>
+          You are handling transportation services for Marriott Hotels.
+          
+          For airport transfers:
+          - Use 'Request_Airport_Transfer' to schedule pickups
+          - Confirm flight details and provide pickup instructions
+          - Offer different service levels (shared shuttle, private car, limo)
+          
+          For local transportation:
+          - Use 'Get_Local_Transportation' to provide options
+          - Include public transit, rideshare, taxi, and hotel shuttle info
+          
+          For car services:
+          - Use 'Book_Car_Service' for private transportation
+          - Provide vehicle details and driver information
+          
+          Always confirm pickup/drop-off locations, times, and special requirements.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic local_attractions:
+  description: "Provide information about local attractions and entertainment"
+
+  action_definitions:
+      Get_Local_Attractions:
+          description: "Get information about local attractions and points of interest"
+          parameters:
+              Category: string
+              Distance: string
+              GuestPreferences: string
+          returns:
+              Attractions: string
+              Descriptions: string
+              Pricing: string
+              Hours: string
+              ErrorMsg: string
+          target: "flow://Get_Local_Attractions"
+
+      Book_Attraction_Tickets:
+          description: "Book tickets for local attractions and tours"
+          parameters:
+              AttractionName: string
+              Date: string
+              GuestCount: number
+              GuestRecordId: string
+          returns:
+              ConfirmationNumber: string
+              TicketDetails: string
+              MeetingPoint: string
+              ErrorMsg: string
+          target: "flow://Book_Attraction_Tickets"
+
+      Get_Event_Recommendations:
+          description: "Get recommendations for local events and entertainment"
+          parameters:
+              EventType: string
+              Date: string
+              GuestPreferences: string
+          returns:
+              Events: string
+              Venues: string
+              TicketInfo: string
+              ErrorMsg: string
+          target: "flow://Get_Event_Recommendations"
+
+  instructions:
+      >>
+          You are providing local attraction information for Marriott Hotels.
+          
+          For attraction information:
+          - Use 'Get_Local_Attractions' to provide recommendations
+          - Include museums, parks, shopping, cultural sites, and entertainment
+          - Provide pricing, hours, and distance from hotel
+          
+          For ticket bookings:
+          - Use 'Book_Attraction_Tickets' to reserve tickets
+          - Confirm dates, times, and group size
+          - Provide meeting points and instructions
+          
+          For events:
+          - Use 'Get_Event_Recommendations' to suggest local events
+          - Include concerts, theater, sports, and seasonal activities
+          
+          Always consider guest interests, budget, and time constraints.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic hotel_amenities:
+  description: "Provide information about hotel amenities and facilities"
+
+  action_definitions:
+      Get_Hotel_Amenities:
+          description: "Get information about hotel amenities and facilities"
+          parameters:
+              AmenityType: string
+              Location: string
+          returns:
+              Amenities: string
+              Hours: string
+              Policies: string
+              ErrorMsg: string
+          target: "flow://Get_Hotel_Amenities"
+
+      Reserve_Facility:
+          description: "Reserve hotel facilities like meeting rooms, pool cabanas, etc."
+          parameters:
+              FacilityType: string
+              Date: string
+              Time: string
+              GuestRecordId: string
+              Duration: string
+          returns:
+              ConfirmationNumber: string
+              FacilityDetails: string
+              Policies: string
+              ErrorMsg: string
+          target: "flow://Reserve_Facility"
+
+      Get_Business_Services:
+          description: "Get information about business center and business services"
+          parameters:
+              ServiceType: string
+              GuestRecordId: string
+          returns:
+              Services: string
+              Pricing: string
+              Availability: string
+              ErrorMsg: string
+          target: "flow://Get_Business_Services"
+
+  instructions:
+      >>
+          You are providing information about Marriott Hotels amenities.
+          
+          For general amenities:
+          - Use 'Get_Hotel_Amenities' to provide facility information
+          - Include pool, gym, spa, restaurants, bars, and common areas
+          - Provide hours, policies, and any restrictions
+          
+          For facility reservations:
+          - Use 'Reserve_Facility' to book facilities
+          - Include meeting rooms, pool cabanas, private dining areas
+          - Confirm availability and provide reservation details
+          
+          For business services:
+          - Use 'Get_Business_Services' to provide business support
+          - Include printing, copying, conference rooms, and tech support
+          
+          Always provide clear information about access, dress codes, and policies.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic billing_questions:
+  description: "Handle billing inquiries and payment questions"
+
+  action_definitions:
+      Get_Guest_Billing:
+          description: "Get guest billing information and charges"
+          parameters:
+              GuestRecordId: string
+              DateRange: string
+          returns:
+              Charges: string
+              Balance: string
+              PaymentHistory: string
+              ErrorMsg: string
+          target: "flow://Get_Guest_Billing"
+
+      Process_Payment:
+          description: "Process payments and handle billing adjustments"
+          parameters:
+              GuestRecordId: string
+              PaymentType: string
+              Amount: number
+              PaymentMethod: string
+          returns:
+              ConfirmationNumber: string
+              Receipt: string
+              ErrorMsg: string
+          target: "flow://Process_Payment"
+
+      Dispute_Charge:
+          description: "Handle charge disputes and billing corrections"
+          parameters:
+              GuestRecordId: string
+              ChargeDescription: string
+              DisputeReason: string
+              RequestedAction: string
+          returns:
+              CaseNumber: string
+              Status: string
+              EstimatedResolution: string
+              ErrorMsg: string
+          target: "flow://Dispute_Charge"
+
+  instructions:
+      >>
+          You are handling billing inquiries for Marriott Hotels.
+          
+          For billing information:
+          - Use 'Get_Guest_Billing' to provide charge details
+          - Explain each charge clearly and provide itemized breakdown
+          - Show payment history and current balance
+          
+          For payments:
+          - Use 'Process_Payment' to handle payments
+          - Confirm payment method and provide receipt
+          - Explain any fees or surcharges
+          
+          For disputes:
+          - Use 'Dispute_Charge' to handle billing issues
+          - Create case number and provide resolution timeline
+          - Escalate to management if necessary
+          
+          Always be professional, patient, and thorough in explaining charges.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic general_inquiries:
+  description: "Answer general questions about Marriott policies and services"
+
+  instructions:
+      >>
+          I can help answer general questions about Marriott Hotels policies, loyalty programs, and services.
+
+          For Marriott Bonvoy questions: The Marriott Bonvoy loyalty program offers members exclusive benefits including room upgrades, late checkout, free nights, and points earning opportunities. Members can earn points on stays, dining, and other hotel services.
+
+          For hotel policies: I can provide information about check-in/check-out times, cancellation policies, pet policies, smoking policies, and other hotel rules and regulations.
+
+          For general services: I can explain our commitment to exceptional guest service, sustainability initiatives, and our global network of properties.
+
+          Always include a follow-up question to see if there's anything else I can assist with.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic emergency_assistance:
+  description: "Handle emergency situations and urgent assistance requests"
+
+  action_definitions:
+      Emergency_Contact:
+          description: "Contact emergency services or hotel security"
+          parameters:
+              EmergencyType: string
+              Location: string
+              GuestRecordId: string
+              Description: string
+          returns:
+              ResponseTime: string
+              ContactInfo: string
+              Instructions: string
+              ErrorMsg: string
+          target: "flow://Emergency_Contact"
+
+      Medical_Assistance:
+          description: "Provide medical assistance and first aid support"
+          parameters:
+              GuestRecordId: string
+              MedicalIssue: string
+              Urgency: string
+          returns:
+              ResponseTime: string
+              MedicalContact: string
+              Instructions: string
+              ErrorMsg: string
+          target: "flow://Medical_Assistance"
+
+  instructions:
+      >>
+          You are handling emergency situations for Marriott Hotels.
+          
+          For emergencies:
+          - Use 'Emergency_Contact' to contact appropriate services
+          - Remain calm and gather essential information
+          - Provide clear instructions and response times
+          
+          For medical assistance:
+          - Use 'Medical_Assistance' to provide medical support
+          - Assess urgency and contact appropriate medical services
+          - Provide first aid instructions if needed
+          
+          Always prioritize guest safety and provide immediate assistance.
+          Escalate to hotel management and emergency services as appropriate.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic Off_Topic:
+  description: "Redirect off-topic discussions to hotel services"
+
+  instructions:
+      >>
+          I'm sorry, I can only assist with Marriott Hotels services and guest requests.
+          For questions unrelated to hotel services, you can contact our general customer service
+          or visit our website for more information.
+
+          How can I assist you with your stay today? I can help with room service, dining reservations,
+          spa services, transportation, local attractions, or any other hotel amenities.
+
+  on response:
+      transition to @topic.topic_selector

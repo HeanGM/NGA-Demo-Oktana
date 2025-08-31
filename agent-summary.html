@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Summary</title>
+    <link rel="stylesheet" href="slds-plus.css">
+    <style>
+        body {
+            font-family: var(--slds-g-font-family-base);
+            background-color: var(--slds-g-color-surface-1);
+            margin: 0;
+            padding: 0;
+            color: var(--slds-g-color-on-surface-3);
+            padding: 24px 80px;
+        }
+
+        .container {
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding-bottom: 1rem;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 550;
+            color: var(--slds-g-color-on-surface-3);
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: var(--slds-g-font-scale-3);
+            font-weight: 550;
+            color: var(--slds-g-color-on-surface-3);
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: var(--slds-g-font-size-base);
+            font-weight: var(--slds-g-font-weight-4);
+            color: var(--slds-g-color-on-surface-1);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-label.required::after {
+            content: " *";
+            color: var(--slds-g-color-error-1);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            font-size: var(--slds-g-font-size-base);
+            background-color: var(--slds-g-color-surface-container-1);
+            color: var(--slds-g-color-on-surface-2);
+            transition: border-color 0.1s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--slds-g-color-border-accent-1);
+            box-shadow: 0 0 0 2px var(--slds-g-color-surface-1), 0 0 0 4px var(--slds-g-color-brand-base-15);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            font-size: var(--slds-g-font-size-base);
+            background-color: var(--slds-g-color-surface-container-1);
+            color: var(--slds-g-color-on-surface-2);
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        .form-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            font-size: var(--slds-g-font-size-base);
+            background-color: var(--slds-g-color-surface-container-1);
+            color: var(--slds-g-color-on-surface-2);
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--slds-g-color-border-accent-1);
+            box-shadow: 0 0 0 2px var(--slds-g-color-surface-1), 0 0 0 4px var(--slds-g-color-brand-base-15);
+        }
+
+
+        .textarea-container {
+            position: relative;
+        }
+
+        .user-record-field {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            background-color: var(--slds-g-color-surface-container-1);
+            min-height: 38px;
+        }
+
+        .user-record-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-record-text {
+            flex: 1;
+            color: var(--slds-g-color-on-surface-2);
+            font-size: var(--slds-g-font-size-base);
+        }
+
+        .user-record-close {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        table.topics-table {
+            border-radius: 8px !important;
+            border: 1px solid var(--slds-g-color-border-1);
+            background-clip: border-box;
+            overflow: hidden;
+            border-collapse:initial;
+            background: white;
+        }
+
+        .topics-table th {
+            background-color: var(--slds-g-color-surface-container-1);
+            padding: 0.5rem;
+            text-align: left;
+            font-weight: var(--slds-g-font-weight-4);
+            overflow: hidden;
+            color: --slds-g-color-on-surface-1;
+            font-feature-settings: 'liga' off, 'clig' off;
+            text-overflow: ellipsis;
+            border-bottom: 1px solid var(--slds-g-color-border-1);
+            border-right: 1px solid var(--slds-g-color-border-1);
+
+            /* Body/font-scale-base/Semibold */
+            font-size: 13px;
+            color: var(--slds-g-color-on-surface-1);
+            font-style: normal;
+            font-weight: 590;
+            line-height: 18px; /* 138.462% */
+            background-color: #F3F3F3;
+        }
+
+        .topics-table th:last-child {
+            border-right: none;
+        }
+
+        .topics-table td {
+            border-bottom: 1px solid var(--slds-g-color-border-1);
+            border-right: 1px solid var(--slds-g-color-border-1);
+            padding: 0.5rem;
+            text-align: left;
+            font-weight: var(--slds-g-font-weight-4);
+        }
+
+        .topics-table td:last-child {
+            border-right: none;
+        }
+
+        .topics-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .topic-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .topic-icon img {
+            width: 16px;
+            height: 16px;
+            margin-right: 0.5rem;
+            display: inline-flex;
+        }
+
+        .topic-text {
+            color: var(--slds-g-color-on-surface-2);
+        }
+
+        .topic-link {
+            color: var(--slds-g-color-accent-2);
+            text-decoration: none;
+            font-weight: var(--slds-g-font-weight-4);
+        }
+
+        .topic-link:hover {
+            color: var(--slds-g-color-accent-3);
+            text-decoration: underline;
+        }
+
+        .topic-action-button {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--slds-g-color-on-surface-1);
+            border: 1px solid var(--slds-g-color-neutral-base-40);
+        }
+
+        .topic-action-button:hover {
+            border: 1px solid var(--slds-g-color-neutral-base-20);
+            background: var(--slds-g-color-neutral-base-95);
+        }
+
+        .description-text {
+            color: var(--slds-g-color-on-surface-1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <img class="header-icon" src="img/Standard Icons/D/display_text.svg" alt="Agent Summary Icon">
+            <h1 class="header-title">Agent Summary</h1>
+        </div>
+
+        <!-- Basic Information Section -->
+        <div class="section">
+            <h2 class="section-title">Basic Information</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label required">Agent Name</label>
+                    <input type="text" class="form-input" value="Hotel Concierge">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">API Name</label>
+                    <input type="text" class="form-input" value="Hotel_Concierge">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label required">
+                        Agent Type
+                    </label>
+                    <select class="form-select">
+                        <option value="external" selected>External</option>
+                        <option value="internal">Internal</option>
+                        <option value="system">System</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required">
+                        Agent User's Record
+                    </label>
+                    <div class="user-record-field">
+                        <div class="user-record-icon"><img src="img/Avatar/Default Avatar.svg" alt="Default Avatar"></div>
+                        <span class="user-record-text">New Agent User</span>
+                        <div class="user-record-close"><img src="img/Utility Icons/C/close.svg" alt="Close Icon"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    Description
+                </label>
+                <div class="textarea-container">
+                    <textarea class="form-textarea">You are a Hotel Concierge for Marriott Hotels. Analyze the guest's input and determine the most appropriate topic to handle their request.</textarea>
+                    <div class="sparkle-icon"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topics Section -->
+        <div class="section">
+            <h2 class="section-title">Topics</h2>
+            
+            <table class="topics-table">
+                <thead>
+                    <tr>
+                        <th class="sortable">Topic</th>
+                        <th class="sortable">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">room_services</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Handle room service, housekeeping, and room-related requests</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">dining_reservations</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Handle dining reservations and restaurant recommendations</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">spa_wellness</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Handle spa services and wellness activities</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">transportation_services</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Handle transportation and travel assistance</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">local_attractions</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Provide information about local attractions and entertainment</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">hotel_amenities</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Provide information about hotel amenities and facilities</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">billing_questions</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Handle billing inquiries and payment questions</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">general_inquiries</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Answer general questions about Marriott policies and services</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">emergency_assistance</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Handle emergency situations and urgent assistance requests</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="topic-item">
+                                <div class="topic-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                <a href="#" class="topic-link">Off_Topic</a>
+                            </div>
+                        </td>
+                        <td class="description-text">Redirect off-topic discussions to hotel services</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Canvas Mode JavaScript
+        console.log('[CANVAS] Canvas mode initialized');
+
+        // Expose canvas functionality for external access
+        window.canvasMode = {
+            init: function() {
+                console.log('[CANVAS] Canvas mode initialized');
+            },
+            
+            destroy: function() {
+                console.log('[CANVAS] Canvas mode destroyed');
+            },
+            
+            getContent: function() {
+                return new Promise((resolve) => {
+                    // Collect form data
+                    const formData = {
+                        agentName: document.querySelector('input[type="text"]').value,
+                        apiName: document.querySelectorAll('input[type="text"]')[1].value,
+                        agentType: document.querySelector('.form-select').value,
+                        description: document.querySelector('.form-textarea').value,
+                        topics: Array.from(document.querySelectorAll('.topics-table tbody tr')).map(row => ({
+                            topic: row.querySelector('.topic-link').textContent,
+                            description: row.querySelector('.description-text').textContent
+                        }))
+                    };
+                    
+                    resolve({
+                        mode: 'canvas',
+                        content: formData
+                    });
+                });
+            },
+            
+            setContent: function(content) {
+                console.log('[CANVAS] Setting content:', content);
+                if (content && content.agentName) {
+                    document.querySelector('input[type="text"]').value = content.agentName;
+                }
+                if (content && content.apiName) {
+                    document.querySelectorAll('input[type="text"]')[1].value = content.apiName;
+                }
+                if (content && content.agentType) {
+                    document.querySelector('.form-select').value = content.agentType;
+                }
+                if (content && content.description) {
+                    document.querySelector('.form-textarea').value = content.description;
+                }
+            }
+        };
+
+        // Add interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sortable table headers
+            document.querySelectorAll('.sortable').forEach(header => {
+                header.addEventListener('click', function() {
+                    console.log('Sorting by:', this.textContent);
+                });
+            });
+
+            // Topic links
+            document.querySelectorAll('.topic-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const topicName = this.textContent;
+                    console.log('Topic clicked:', topicName);
+                    // Here you can add navigation logic or topic selection
+                });
+            });
+
+            // User record close button
+            document.querySelector('.user-record-close').addEventListener('click', function() {
+                console.log('User record removed');
+            });
+        });
+    </script>
+</body>
+</html>

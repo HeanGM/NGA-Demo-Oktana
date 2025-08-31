@@ -1,0 +1,4836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentforce Builder</title>
+    <link rel="stylesheet" href="slds-plus.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f3f3f3;
+        }
+        
+        .slds-icon {
+            width: 1rem;
+            height: 1rem;
+            fill: currentColor;
+        }
+        
+        .slds-icon_small {
+            width: 0.75rem;
+            height: 0.75rem;
+        }
+        
+        .slds-icon_medium {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+        
+        .slds-icon_large {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+        
+        .slds-icon_x-small {
+            width: 0.5rem;
+            height: 0.5rem;
+        }
+
+        /* Custom styles for the Marriott Hotels Hotel Concierge Agent Builder */
+        .agentforce-builder {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: #f3f3f3;
+            overflow: hidden; /* Prevent any overflow from affecting layout */
+        }
+
+        .builder-header {
+            background-color: #032d60 !important;
+            color: white !important;
+            height: 50px !important;
+            min-height: 50px !important;
+            max-height: 50px !important;
+            display: flex !important;
+            align-items: center;
+            padding: 0 !important;
+            position: relative;
+            box-sizing: border-box !important;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            flex-shrink: 0; /* Fixed header */
+        }
+
+        /* Override any SLDS interference with more specific selectors */
+        .content .builder-header {
+            background-color: #032d60 !important;
+            height: 50px !important;
+            min-height: 50px !important;
+            max-height: 50px !important;
+        }
+
+        .builder-header .nav-item {
+            background-color: #032d60 !important;
+            height: 50px !important;
+            display: flex !important;
+            align-items: center;
+            gap: 12px;
+            padding: 0 16px;
+            border-right: 1px solid #03234d;
+            position: relative;
+            box-sizing: border-box !important;
+        }
+
+        .builder-header .nav-item:last-child {
+            border-right: none;
+        }
+
+        .builder-header .nav-item .nav-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .builder-header .nav-item .nav-text {
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 400;
+            color: white;
+            line-height: 18px;
+            white-space: nowrap;
+        }
+
+        .builder-header .nav-item {
+            cursor: pointer;
+        }
+
+        .builder-header .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .builder-header .nav-spacer {
+            flex: 1;
+        }
+
+        /* Version Dropdown Styles */
+        .version-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .builder-header .nav-item:hover {
+            background-color: rgba(0, 0, 0, 0.25) !important;
+        }
+
+        .version-dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: white;
+            min-width: 280px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            z-index: 1000;
+            margin-top: 4px;
+            padding: 4px 0;
+        }
+
+        .version-dropdown-content.show {
+            display: block;
+        }
+
+        .version-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .version-item:last-child {
+            border-bottom: none;
+        }
+
+        .version-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .version-item.active {
+            background-color: #EDF4FF;
+        }
+
+        .version-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .version-name {
+            font-size: 13px;
+            color: #2e2e2e;
+            margin-bottom: 2px;
+            line-height: 1.2;
+        }
+
+        .version-timestamp {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.2;
+        }
+
+        .version-checkmark {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        .version-checkmark img {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Mode Dropdown Styles */
+        .mode-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .mode-dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            z-index: 1000;
+            margin-top: 4px;
+            padding: 4px 0;
+        }
+
+        .mode-dropdown-content.show {
+            display: block;
+        }
+
+        .mode-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .mode-item:last-child {
+            border-bottom: none;
+        }
+
+        .mode-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .mode-item.active {
+            background-color: #EDF4FF;
+        }
+
+        .mode-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mode-name {
+            font-size: 13px;
+            color: #2e2e2e;
+            margin-bottom: 8px;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mode-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .mode-description {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.2;
+        }
+
+        .mode-checkmark {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        .mode-checkmark img {
+            width: 16px;
+            height: 16px;
+        }
+
+        .builder-toolbar {
+            background-color: white;
+            height: 49px;
+            min-height: 49px;
+            max-height: 49px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px;
+            border-bottom: 1px solid #c9c9c9;
+            flex-shrink: 0; /* Fixed toolbar */
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0; /* Allow flex item to shrink below content size */
+        }
+
+        .file-tree {
+            width: 240px;
+            min-width: 240px;
+            background-color: white;
+            border-right: 1px solid #c9c9c9;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            transition: width 0.3s ease, opacity 0.3s ease;
+            flex-shrink: 0; /* Fixed width file explorer */
+        }
+
+        .file-tree.hidden {
+            width: 0 !important;
+            min-width: 0 !important;
+            opacity: 0 !important;
+            overflow: hidden !important;
+            border-right: none !important;
+        }
+
+        .file-tree-header {
+            height: 52px;
+            min-height: 52px;
+            max-height: 52px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: white;
+            position: relative;
+            flex-shrink: 0; /* Fixed header */
+        }
+
+        .file-tree-header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #e5e5e5;
+            pointer-events: none;
+        }
+
+        .file-tree-header .title {
+            flex: 1;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: 590;
+            color: #03234d;
+            line-height: 19px;
+            letter-spacing: 0.14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-tree-header .right-actions {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .file-tree-header .action-button {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .file-tree-header .action-button:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .file-tree-header .action-button svg {
+            width: 14px;
+            height: 14px;
+            fill: #5c5c5c;
+        }
+
+        .file-tree-search {
+            padding: 12px;
+            border-bottom: 1px solid #e5e5e5;
+            flex-shrink: 0; /* Fixed search area */
+        }
+
+        .file-tree-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            min-height: 0; /* Allow content to shrink */
+        }
+
+        .file-tree-item {
+            display: flex;
+            align-items: center;
+            padding: 2px 4px;
+            margin: 1px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #2e2e2e;
+            min-height: 20px;
+            line-height: 1;
+        }
+
+        .file-tree-item:hover {
+            background-color: #f3f3f3;
+        }
+
+        .file-tree-item.active {
+            background-color: #EDF4FF;
+            color: #2e2e2e;
+        }
+
+        .file-tree-item.active:hover {
+            background-color: #EDF4FF;
+        }
+
+        .file-tree-item-icon {
+            width: 14px;
+            height: 14px;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            min-width: 0; /* Allow flex item to shrink below content size */
+            min-height: 0; /* Allow flex item to shrink below content size */
+        }
+
+        .editor-tabs {
+            height: 52px !important;
+            min-height: 52px !important;
+            max-height: 52px !important;
+            display: flex !important;
+            align-items: center;
+            padding: 0 16px;
+            background-color: white;
+            position: relative;
+            gap: 16px;
+            box-sizing: border-box !important;
+            flex-shrink: 0; /* Fixed tab bar */
+        }
+
+        /* Override any SLDS interference with more specific selectors */
+        .editor-area .editor-tabs {
+            height: 52px !important;
+            min-height: 52px !important;
+            max-height: 52px !important;
+        }
+
+        .content .editor-area .editor-tabs {
+            height: 52px !important;
+            min-height: 52px !important;
+            max-height: 52px !important;
+        }
+
+        .editor-tabs::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #e5e5e5;
+            pointer-events: none;
+        }
+
+        .editor-tabs .tabs-container {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            align-items: center;
+        }
+
+        .editor-tab {
+            height: 32px;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 400;
+            color: #5c5c5c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: transparent;
+            border: none;
+            transition: background-color 0.2s ease;
+            overflow: hidden;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 18px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .editor-tab:hover {
+            background-color: #f3f3f3;
+        }
+
+        .editor-tab.active {
+            background-color: #EDF4FF;
+            color: #2e2e2e;
+        }
+
+        .editor-tab .tab-icon {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .editor-tab .tab-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 18px;
+        }
+
+        .editor-tab .close-icon {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .editor-tab .close-icon:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .editor-tabs .right-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            height: 100%;
+        }
+
+        .editor-tabs .action-button {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .editor-tabs .action-button:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .editor-tabs .action-button svg {
+            width: 16px;
+            height: 16px;
+            fill: #5c5c5c;
+        }
+
+        /* Debugging Panel Styles */
+        .debugging-panel {
+            border-top: 1px solid #e5e5e5;
+            background-color: white;
+            flex-shrink: 0;
+            transition: height 0.3s ease, max-height 0.3s ease;
+            overflow: hidden;
+            display: none; /* Hidden by default */
+        }
+
+        .simulator-content.active .debugging-panel {
+            display: block; /* Only show when simulator is active */
+        }
+
+        .debugging-panel.collapsed {
+            height: 52px;
+        }
+
+        .debugging-panel.expanded {
+            height: 300px;
+            max-height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .debugging-panel.full-expanded {
+            height: 100vh;
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            background-color: white;
+            transition: height 0.3s ease, max-height 0.3s ease;
+        }
+
+        .debugging-panel.full-expanded .debugging-content {
+            display: block !important;
+            flex: 1;
+            overflow: hidden;
+            max-height: none;
+            transition: max-height 0.3s ease;
+        }
+
+        .debugging-panel.full-expanded .trace-content {
+            height: 100%;
+            max-height: none;
+        }
+
+        .debugging-panel.full-expanded .event-list {
+            flex: 1;
+            max-height: none;
+            overflow-y: auto;
+        }
+
+        .debugging-tabs {
+            height: 52px !important;
+            min-height: 52px !important;
+            max-height: 52px !important;
+            display: flex !important;
+            align-items: center;
+            padding: 0 16px;
+            background-color: white;
+            position: relative;
+            gap: 16px;
+            box-sizing: border-box !important;
+            flex-shrink: 0;
+        }
+
+        .debugging-tabs::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #e5e5e5;
+            pointer-events: none;
+        }
+
+        .debugging-tabs .tabs-container {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            align-items: center;
+        }
+
+        .debugging-tab {
+            height: 32px;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 400;
+            color: #5c5c5c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: transparent;
+            border: none;
+            transition: background-color 0.2s ease;
+            overflow: hidden;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 18px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .debugging-tab:hover {
+            background-color: #f3f3f3;
+        }
+
+        .debugging-tab.active {
+            background-color: #EDF4FF;
+            color: #2e2e2e;
+        }
+
+        .debugging-tab .tab-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 18px;
+        }
+
+        .debugging-tabs .right-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            height: 100%;
+        }
+
+        .debugging-tabs .action-button {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .debugging-tabs .action-button:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .debugging-tabs .action-button img {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .debugging-content {
+            flex: 1;
+            background-color: white;
+            min-height: 0;
+            display: none;
+            overflow: hidden;
+            max-height: 248px; /* 300px - 52px (tab height) */
+            transition: max-height 0.3s ease;
+        }
+
+        .debugging-panel.expanded .debugging-content {
+            display: block;
+        }
+
+        /* Trace Content Styles */
+        .trace-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background-color: white;
+            min-height: 0;
+        }
+
+        .trace-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e5e5;
+            background-color: white;
+            flex-shrink: 0;
+        }
+
+        .search-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            font-size: var(--slds-g-font-size-base);
+            background-color: var(--slds-g-color-surface-container-1);
+            color: var(--slds-g-color-on-surface-2);
+            transition: border-color 0.1s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--slds-g-color-border-accent-1);
+            box-shadow: 0 0 0 2px var(--slds-g-color-surface-1), 0 0 0 4px var(--slds-g-color-brand-base-15);
+        }
+
+        .search-input::placeholder {
+            color: var(--slds-g-color-on-surface-3);
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .filter-dropdown {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            font-size: var(--slds-g-font-size-base);
+            background-color: var(--slds-g-color-surface-container-1);
+            color: var(--slds-g-color-on-surface-2);
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+            border-color: var(--slds-g-color-border-accent-1);
+            box-shadow: 0 0 0 2px var(--slds-g-color-surface-1), 0 0 0 4px var(--slds-g-color-brand-base-15);
+        }
+
+        .event-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+            background-color: white;
+            min-height: 0;
+            max-height: 186px; /* 248px - 52px (controls height) - 10px */
+        }
+
+        .event-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px 8px 16px;
+            border-bottom: 1px dotted #e1e4e8;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .event-item:hover {
+            background-color: #f6f8fa;
+        }
+
+        .event-item.expandable {
+            cursor: pointer;
+        }
+
+        .event-expand-icon {
+            width: 12px;
+            height: 12px;
+            margin-right: 12px;
+            fill: #24292e;
+        }
+
+        .event-name {
+            flex: 1;
+            font-size: 13px;
+            color: #24292e;
+            font-weight: 400;
+            margin-right: 16px;
+            animation: eventNameSlide 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+
+        @keyframes eventNameSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .event-duration {
+            font-size: 13px;
+            color: #586069;
+            margin-right: 16px;
+            min-width: 60px;
+            text-align: right;
+            animation: durationCountUp 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes durationCountUp {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .event-timing-bar {
+            width: 400px;
+            max-width: 640px;
+            height: 8px;
+            background-color: #f1f3f4;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-timing-fill {
+            height: 100%;
+            background-color: #4285f4;
+            border-radius: 4px;
+            transition: width 0.5s ease-out;
+            animation: timingBarGrow 0.5s ease-out forwards;
+        }
+
+        @keyframes timingBarGrow {
+            from {
+                width: 0%;
+            }
+            to {
+                width: var(--final-width);
+            }
+        }
+
+        .event-timing-fill.sub-event {
+            background-color: #5f6368;
+            animation-delay: 0.2s;
+        }
+
+        .event-children {
+            display: none;
+        }
+
+        .event-children.expanded {
+            display: block;
+        }
+
+        /* Variables and Data Sources Content */
+        .variables-content,
+        .data-sources-content {
+            padding: 16px;
+            background-color: white;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .editor-content {
+            flex: 1;
+            display: flex;
+            background-color: white;
+            min-height: 0; /* Allow flex item to shrink below content size */
+        }
+
+        .code-editor {
+            flex: 1 !important;
+            height: 100% !important;
+            width: 100% !important;
+            background-color: white !important;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+            font-size: 12px !important;
+            line-height: 1.25 !important;
+            /* Ensure Monaco editor takes full space */
+            position: relative !important;
+            overflow: hidden !important;
+        }
+
+        /* Canvas content styles */
+        .canvas-content {
+            flex: 1 !important;
+            height: 100% !important;
+            width: 100% !important;
+            background-color: white !important;
+            display: none !important;
+            position: relative !important;
+            overflow: hidden !important;
+            min-height: 0 !important; /* Allow content to shrink */
+        }
+
+        .canvas-content.active {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Room Services content styles */
+        .room-services-content {
+            flex: 1 !important;
+            height: 100% !important;
+            width: 100% !important;
+            background-color: white !important;
+            display: none !important;
+            position: relative !important;
+            overflow: hidden !important;
+            min-height: 0 !important; /* Allow content to shrink */
+        }
+
+        .room-services-content.active {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Simulator content styles */
+        #simulator-left-panel {
+            max-width: 400px;
+        }
+
+        .simulator-content {
+            flex: 1 !important;
+            height: 100% !important;
+            width: 100% !important;
+            background-color: white !important;
+            display: none !important;
+            position: relative !important;
+            overflow: hidden !important;
+            min-height: 0 !important; /* Allow content to shrink */
+        }
+
+        .simulator-content.active {
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* AvantGardeForSalesforce Font */
+        @font-face {
+            font-family: 'AvantGardeForSalesforce';
+            src: url('fonts/Avant Garde/AvantGardeForSalesforceW05-Dm.woff2') format('woff2'),
+                 url('fonts/Avant Garde/AvantGardeForSalesforceW05-Dm.woff') format('woff');
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Chat Simulator Styles - Distinct from Assistant Panel */
+        .chat-simulator {
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            overflow: hidden;
+            min-height: 0; /* Allow content to shrink */
+            /* Ensure it takes full available space */
+            flex: 1;
+        }
+
+        /* Chat Header */
+        .chat-simulator .chat-header {
+            border-bottom: 1px solid #e1e4e8;
+            padding: 16px;
+            flex-shrink: 0; /* Fixed header */
+        }
+
+        .chat-simulator .chat-title {
+            margin: 0;
+            font-size: 20px;
+            line-height: 30px;
+            font-weight: 600;
+            color: #2e2e2e;
+            font-family: 'AvantGardeForSalesforce', 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* Chat Messages */
+        .chat-simulator .chat-messages {
+            flex: 1;
+            min-height: 0;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #c1c1c1 transparent;
+            max-height: none;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            height: 0;
+        }
+
+        /* Ensure messages start at bottom when there's not enough content */
+        .chat-simulator .chat-messages::before {
+            content: '';
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Webkit scrollbar styling */
+        .chat-simulator .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-simulator .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-simulator .chat-messages::-webkit-scrollbar-thumb {
+            background-color: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .chat-simulator .chat-messages::-webkit-scrollbar-thumb:hover {
+            background-color: #a8a8a8;
+        }
+
+        .chat-simulator .chat-message {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+        }
+
+        .chat-simulator .chat-assistant-message {
+            align-self: flex-start;
+        }
+
+        .chat-simulator .chat-user-message {
+            align-self: flex-end;
+            align-items: flex-end !important;
+        }
+
+        .chat-simulator .chat-message-bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .chat-simulator .chat-assistant-bubble {
+            background-color: #f1f3f4;
+            color: #2e2e2e;
+            border-bottom-left-radius: 0px;
+        }
+
+        .chat-simulator .chat-message-bubble .message-content {
+            font-size: 14px !important;
+        }
+
+        /* Markdown styling for simulator messages */
+        .chat-simulator .chat-assistant-bubble .message-content strong {
+            font-weight: 600 !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content em {
+            font-style: italic !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content code {
+            background-color: #f3f3f3 !important;
+            padding: 2px 4px !important;
+            border-radius: 3px !important;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+            font-size: 12px !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content a {
+            color: #0250d9 !important;
+            text-decoration: none !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content a:hover {
+            text-decoration: underline !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content ul,
+        .chat-simulator .chat-assistant-bubble .message-content ol {
+            margin: 8px 0 !important;
+            padding-left: 20px !important;
+            list-style-position: outside !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content ul {
+            list-style-type: disc !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content ol {
+            list-style-type: none !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content li {
+            margin: 4px 0 !important;
+            line-height: 18px !important;
+            display: list-item !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content h1,
+        .chat-simulator .chat-assistant-bubble .message-content h2,
+        .chat-simulator .chat-assistant-bubble .message-content h3 {
+            margin: 12px 0 8px 0 !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content h1 {
+            font-size: 16px !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content h2 {
+            font-size: 15px !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content h3 {
+            font-size: 14px !important;
+        }
+
+        .chat-simulator .chat-user-bubble {
+            background-color: #2e2e2e;
+            color: white;
+            border-bottom-right-radius: 0px;
+        }
+
+        .chat-simulator .chat-message-meta {
+            font-size: 11px;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chat-simulator .chat-assistant-meta {
+            justify-content: flex-start;
+        }
+
+        .chat-simulator .chat-user-meta {
+            justify-content: flex-end;
+            text-align: right;
+        }
+
+        .chat-simulator .chat-sender {
+            font-weight: 500;
+        }
+
+        .chat-simulator .chat-status {
+            color: #10b981;
+        }
+
+        .chat-simulator .chat-timestamp {
+            font-weight: 400;
+        }
+
+        /* Chat Input */
+        .chat-simulator .chat-input-container {
+            padding: 16px;
+            background-color: white;
+            flex-shrink: 0; /* Fixed input area */
+        }
+
+        .chat-simulator .chat-input-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: #f8f9fa;
+            border: 1px solid #e1e4e8;
+            border-radius: 24px;
+            padding: 8px 10px 8px 16px;
+            gap: 8px;
+        }
+
+        .chat-simulator .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            color: #2e2e2e;
+            outline: none;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .chat-simulator .chat-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .chat-simulator .chat-voice-button {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .chat-simulator .chat-voice-button:hover {
+            background-color: #eee;
+        }
+
+        /* Chat Footer */
+        .chat-simulator .chat-footer {
+            padding: 0px 16px 16px 16px;
+            text-align: center;
+            flex-shrink: 0; /* Fixed footer */
+            margin: auto;
+        }
+
+        /* Simulation Output Panel Styles - Redesigned to match Interaction Details */
+        .simulation-output-panel {
+            background-color: white;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 0; /* Allow content to shrink */
+        }
+
+        .simulation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #e5e5e5;
+            flex-shrink: 0; /* Fixed header */
+        }
+
+        .simulation-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: #2e2e2e;
+        }
+
+        .simulation-metrics-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-header-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #6b7280;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            padding: 4px 8px;
+        }
+
+        .metric-header-icon {
+            width: 14px;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .metric-header-value {
+            font-weight: 600;
+            color: #2e2e2e;
+        }
+
+        .simulation-menu {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 100px;
+            transition: background-color 0.2s ease;
+        }
+
+        .simulation-menu:hover {
+            background-color: #f3f4f6;
+        }
+
+        .simulation-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            min-height: 0; /* Allow content to shrink */
+            overflow-y: auto;
+        }
+
+        .simulation-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .simulation-step.step-hidden {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .simulation-step.step-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .simulation-summary {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 8px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .simulation-summary.step-hidden {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .simulation-summary.step-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .step-checkmark {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .step-checkmark.step-pulse {
+            animation: stepPulse 0.3s ease-in-out;
+        }
+
+        @keyframes stepPulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Empty state styles */
+        .simulation-content.empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 24px;
+        }
+
+        .empty-state-container {
+            text-align: center;
+        }
+
+        .empty-state-image {
+            width: 100%;
+            height: auto;
+            max-width: 300px;
+            margin: 0 auto 40px auto;
+        }
+
+        .empty-state-title {
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 24px;
+            color: #032d60;
+            margin: 0 0 12px 0;
+            text-align: center;
+            max-width: 320px;
+            margin: 0 auto 8px auto;
+        }
+
+        .empty-state-subtitle {
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 400;
+            color: #6b7280;
+            margin: 0;
+            text-align: center;
+            line-height: 1.4;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .simulation-step:nth-last-child(2)::after {
+            display: none;
+        }
+
+        .simulation-step:not(:nth-last-child(2)):not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 8px; /* Center under the checkmark (12px width / 2 = 6px, minus 1px for centering) */
+            top: 20px; /* Position below the checkmark */
+            width: 1px;
+            height: 16px;
+            background: repeating-linear-gradient(
+                to bottom,
+                #2E2E2E 0px,
+                #2E2E2E 2px,
+                transparent 2px,
+                transparent 4px
+            );
+        }
+
+        .step-checkmark {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-checkmark img {
+            width: 16px;
+            height: 16px;
+        }
+
+        .step-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .step-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #2E2E2E;
+        }
+
+        .step-value {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: #0250d9;
+        }
+
+        .step-link {
+            color: #0250d9;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .step-link:hover {
+            color: #0147b3;
+            text-decoration: underline;
+        }
+
+        /* Popover styles */
+        .popover {
+            position: absolute;
+            background: white;
+            border: 1px solid #d8d8d8;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 16px;
+            max-width: 300px;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            pointer-events: none;
+        }
+
+        .popover.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .popover::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid white;
+        }
+
+        .popover::before {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-top: 7px solid #d8d8d8;
+        }
+
+        .popover-header {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .popover-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .popover-icon img {
+            width: 16px;
+            height: 16px;
+        }
+
+        .popover-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2E2E2E;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        .popover-description {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .popover-subtitle {
+            font-size: 11px;
+            color: #999;
+            margin: 0;
+        }
+
+        .step-icon {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .simulation-summary {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 8px;
+            flex-shrink: 0; /* Fixed footer */
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .summary-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .summary-icon {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3A49DA;
+        }
+
+        .summary-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3A49DA;
+            margin: 0;
+        }
+
+        .summary-description {
+            font-size: 13px;
+            color: #3A49DA;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .summary-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .chat-simulator .agentforce-brand {
+            color: #007bff;
+            font-weight: 600;
+        }
+
+        /* Typing Indicator */
+        .chat-simulator .chat-typing-indicator {
+            animation: typing 1.5s infinite;
+            width: fit-content;
+            display: inline-block;
+        }
+
+        /* Plain text typing indicator */
+        .chat-simulator .chat-typing-text {
+            padding: 8px 0;
+            color: #666;
+            font-size: 14px;
+            animation: typing 1.5s infinite;
+        }
+
+        @keyframes typing {
+            0%, 20% { opacity: 0.3; }
+            50% { opacity: 1; }
+            80%, 100% { opacity: 0.3; }
+        }
+
+        .simulator-container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            width: 100%;
+            background-color: #f3f3f3;
+            padding: 16px;
+            box-sizing: border-box;
+            overflow: hidden; /* Prevent any overflow from affecting layout */
+            min-height: 0; /* Allow content to shrink */
+            max-height: calc(100vh - 50px); /* Account for header */
+        }
+
+        /* Simulator panels layout */
+        .simulator-panels {
+            display: flex;
+            flex: 1;
+            gap: 16px;
+            min-height: 0;
+            width: 100%;
+            align-items: stretch; /* Ensure panels have equal height */
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .simulator-panels.fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        .simulator-panel {
+            flex: 1;
+            background-color: white;
+            border-radius: 16px;
+            box-sizing: border-box;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-width: 0; /* Allow flex item to shrink below content size */
+            min-height: 0; /* Allow flex item to shrink below content size */
+        }
+
+        /* Panel header and content styling */
+        .panel-header {
+            flex-shrink: 0;
+            padding: 16px;
+            border-bottom: 1px solid #e5e5e5;
+            background-color: white;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            min-height: 0; /* Allow content to shrink */
+            background-color: white;
+        }
+
+        /* Special styling for simulator panel content to ensure proper chat layout */
+        .simulator-panel .panel-content {
+            padding: 0; /* Remove padding to let chat simulator handle its own layout */
+            overflow: hidden; /* Let chat simulator handle scrolling */
+        }
+
+        /* Prevent SLDS from overriding Monaco styles */
+        .code-editor * {
+            font-family: inherit !important;
+            box-sizing: border-box !important;
+        }
+
+        /* Monaco editor container specific overrides */
+        #monaco-editor-container {
+            height: 100% !important;
+            width: 100% !important;
+            min-height: 0 !important;
+            min-width: 0 !important;
+        }
+
+        /* Override any SLDS font or spacing that might affect Monaco */
+        .code-editor .monaco-editor {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+        }
+
+        .code-editor .monaco-editor .monaco-editor-background {
+            background-color: white !important;
+        }
+
+        .code-editor .monaco-editor .margin {
+            background-color: #fff !important;
+        }
+
+        /* Ensure codicon font is loaded and displayed */
+        .codicon {
+            font-family: 'codicon' !important;
+            font-display: block !important;
+        }
+
+        /* Override any slds-plus.css that might affect codicons */
+        .monaco-editor .codicon {
+            font-family: 'codicon' !important;
+            font-weight: normal !important;
+            font-style: normal !important;
+            font-size: 16px !important;
+            line-height: 1 !important;
+            display: inline-block !important;
+            text-decoration: none !important;
+            text-rendering: auto !important;
+            text-align: center !important;
+        }
+
+        /* Ensure folding icons are visible */
+        .monaco-editor .cldr {
+            font-family: 'codicon' !important;
+        }
+
+        .monaco-editor .codicon-folding-expanded,
+        .monaco-editor .codicon-folding-collapsed {
+            font-family: 'codicon' !important;
+            font-size: 16px !important;
+        }
+
+        .ai-assistant {
+            width: 400px;
+            min-width: 400px;
+            background-color: white;
+            border-left: 1px solid #c9c9c9;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s ease, opacity 0.3s ease;
+            height: 100%;
+            flex-shrink: 0; /* Fixed width assistant */
+        }
+
+        .ai-assistant.hidden {
+            width: 0 !important;
+            min-width: 0 !important;
+            opacity: 0 !important;
+            overflow: hidden !important;
+            border-left: none !important;
+        }
+
+        .assistant-header {
+            height: 52px !important;
+            min-height: 52px !important;
+            max-height: 52px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 0 12px !important;
+            border-bottom: 1px solid #e5e5e5 !important;
+            background-color: white !important;
+            box-sizing: border-box !important;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            flex-shrink: 0 !important; /* Fixed header */
+        }
+
+        .assistant-title {
+            flex: 1 !important;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 590 !important;
+            color: #03234d !important;
+            line-height: 19px !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+        }
+
+        .assistant-close-button {
+            width: 24px !important;
+            height: 24px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            background-color: transparent !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            transition: background-color 0.2s ease !important;
+            flex-shrink: 0 !important;
+        }
+
+        .assistant-close-button:hover {
+            background-color: rgba(0, 0, 0, 0.05) !important;
+        }
+
+        .assistant-close-button img {
+            width: 14px !important;
+            height: 14px !important;
+            fill: #5c5c5c !important;
+        }
+
+        .assistant-composer {
+            padding: 16px !important;
+            border-top: 1px solid #e5e5e5 !important;
+            background-color: white !important;
+            flex-shrink: 0 !important; /* Fixed footer */
+        }
+
+        .assistant-content {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 0 16px !important;
+            box-sizing: border-box !important;
+            overflow-y: auto !important;
+        }
+
+        .assistant-messages {
+            flex: 1 !important;
+            padding: 16px 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 24px !important;
+            justify-content: flex-end !important; /* Bottom align messages */
+        }
+
+        .message {
+            display: flex !important;
+            gap: 16px;
+            align-items: flex-start !important;
+        }
+
+        /* Middle align typing indicator with avatar */
+        .message.typing-indicator {
+            align-items: center !important;
+        }
+
+        .message-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+        }
+
+        .message-avatar img {
+            width: 16px !important;
+            height: 16px !important;
+            fill: #032d60 !important;
+        }
+
+        .message-content {
+            flex: 1 !important;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            line-height: 18px !important;
+            letter-spacing: 0.13px !important;
+            max-width: 280px !important;
+            border-radius: 12px !important;
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+        }
+
+        .message-content.user-message {
+            margin-left: 0 !important;
+        }
+
+        .message-content.assistant-message {
+            color: #2e2e2e !important;
+        }
+
+        /* Markdown styling for assistant messages */
+        .message-content.assistant-message strong {
+            font-weight: 600 !important;
+        }
+
+        .message-content.assistant-message em {
+            font-style: italic !important;
+        }
+
+        .message-content.assistant-message code {
+            background-color: #f3f3f3 !important;
+            padding: 2px 4px !important;
+            border-radius: 3px !important;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+            font-size: 11px !important;
+        }
+
+        .message-content.assistant-message a {
+            color: #0250d9 !important;
+            text-decoration: none !important;
+        }
+
+        .message-content.assistant-message a:hover {
+            text-decoration: underline !important;
+        }
+
+        .message-content.assistant-message ul,
+        .message-content.assistant-message ol {
+            margin: 8px 0 !important;
+            padding-left: 20px !important;
+            list-style-position: outside !important;
+        }
+
+        .message-content.assistant-message ul {
+            list-style-type: disc !important;
+        }
+
+        .message-content.assistant-message ol {
+            list-style-type: decimal !important;
+        }
+
+        .message-content.assistant-message li {
+            margin: 4px 0 !important;
+            line-height: 18px !important;
+            display: list-item !important;
+        }
+
+        .message-content.assistant-message h1,
+        .message-content.assistant-message h2,
+        .message-content.assistant-message h3 {
+            margin: 12px 0 8px 0 !important;
+            font-weight: 600 !important;
+            line-height: 1.2 !important;
+        }
+
+        .message-content.assistant-message h1 {
+            font-size: 16px !important;
+        }
+
+        .message-content.assistant-message h2 {
+            font-size: 15px !important;
+        }
+
+        .message-content.assistant-message h3 {
+            font-size: 14px !important;
+        }
+
+        /* Override any SLDS interference with bounce animation */
+        .message-content.assistant-message .bounce-animation,
+        .typing-indicator .message-content.assistant-message .bounce-animation,
+        .message.typing-indicator .message-content.assistant-message .bounce-animation {
+            display: flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: auto !important;
+            height: auto !important;
+            background: none !important;
+        }
+
+        .message-content.assistant-message .bounce-animation .dot,
+        .typing-indicator .message-content.assistant-message .bounce-animation .dot,
+        .message.typing-indicator .message-content.assistant-message .bounce-animation .dot {
+            width: 6px !important;
+            height: 6px !important;
+            border-radius: 50% !important;
+            background-color: #0250d9 !important;
+            animation: bounce 1.4s ease-in-out infinite both !important;
+            display: block !important;
+            flex-shrink: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            /* Override any SLDS typing dot styles */
+            background-image: none !important;
+            background-size: auto !important;
+            background-position: initial !important;
+            background-repeat: initial !important;
+            /* Ensure our animation takes precedence */
+            animation-name: bounce !important;
+            animation-duration: 1.4s !important;
+            animation-timing-function: ease-in-out !important;
+            animation-iteration-count: infinite !important;
+            animation-direction: both !important;
+        }
+
+        .typing-animation {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+        .typing-animation .pulse {
+            width: 8px !important;
+            height: 8px !important;
+            border-radius: 50% !important;
+            background: linear-gradient(45deg, #0250d9, #066afe) !important;
+            animation: pulse 1.5s ease-in-out infinite !important;
+        }
+
+        .typing-animation .pulse:nth-child(1) {
+            animation-delay: 0s !important;
+        }
+
+        .typing-animation .pulse:nth-child(2) {
+            animation-delay: 0.2s !important;
+        }
+
+        .typing-animation .pulse:nth-child(3) {
+            animation-delay: 0.4s !important;
+        }
+
+        .typing-animation .pulse:nth-child(4) {
+            animation-delay: 0.6s !important;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(0.8) !important;
+                opacity: 0.3 !important;
+            }
+            50% {
+                transform: scale(1.2) !important;
+                opacity: 1 !important;
+            }
+        }
+
+        /* Alternative: Wave animation */
+        .wave-animation {
+            display: flex !important;
+            align-items: center !important;
+            gap: 3px !important;
+        }
+
+        .wave-animation .bar {
+            width: 3px !important;
+            height: 20px !important;
+            background: linear-gradient(45deg, #0250d9, #066afe) !important;
+            border-radius: 2px !important;
+            animation: wave 1.2s ease-in-out infinite !important;
+        }
+
+        .wave-animation .bar:nth-child(1) {
+            animation-delay: 0s !important;
+        }
+
+        .wave-animation .bar:nth-child(2) {
+            animation-delay: 0.1s !important;
+        }
+
+        .wave-animation .bar:nth-child(3) {
+            animation-delay: 0.2s !important;
+        }
+
+        .wave-animation .bar:nth-child(4) {
+            animation-delay: 0.3s !important;
+        }
+
+        .wave-animation .bar:nth-child(5) {
+            animation-delay: 0.4s !important;
+        }
+
+        @keyframes wave {
+            0%, 40%, 100% {
+                transform: scaleY(0.4) !important;
+            }
+            20% {
+                transform: scaleY(1) !important;
+            }
+        }
+
+        /* Alternative: Spinning loader */
+        .spinner-animation {
+            display: inline-block !important;
+            width: 20px !important;
+            height: 20px !important;
+            border: 2px solid #e5e5e5 !important;
+            border-radius: 50% !important;
+            border-top-color: #0250d9 !important;
+            animation: spin 1s ease-in-out infinite !important;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg) !important;
+            }
+        }
+
+        /* Alternative: Bouncing dots */
+        .message .bounce-animation,
+        .assistant-message .bounce-animation,
+        .typing-indicator .bounce-animation {
+            display: flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .message .bounce-animation .dot,
+        .assistant-message .bounce-animation .dot,
+        .typing-indicator .bounce-animation .dot {
+            width: 6px !important;
+            height: 6px !important;
+            border-radius: 50% !important;
+            background-color: #0250d9 !important;
+            animation: bounce 1.4s ease-in-out infinite both !important;
+            display: block !important;
+            flex-shrink: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .message .bounce-animation .dot:nth-child(1),
+        .assistant-message .bounce-animation .dot:nth-child(1),
+        .typing-indicator .bounce-animation .dot:nth-child(1) {
+            animation-delay: -0.32s !important;
+        }
+
+        .message .bounce-animation .dot:nth-child(2),
+        .assistant-message .bounce-animation .dot:nth-child(2),
+        .typing-indicator .bounce-animation .dot:nth-child(2) {
+            animation-delay: -0.16s !important;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0) !important;
+                opacity: 0.3 !important;
+                background-color: #0250d9 !important;
+            }
+            40% {
+                transform: scale(1) !important;
+                opacity: 1 !important;
+                background-color: #0250d9 !important;
+            }
+        }
+
+        /* Additional override to ensure our animation works */
+        .bounce-animation .dot {
+            animation: bounce 1.4s ease-in-out infinite both !important;
+        }
+
+
+
+        .input-container {
+            position: relative !important;
+            width: 100% !important;
+            height: 72px !important;
+        }
+
+        .input-field {
+            width: 100% !important;
+            height: 100% !important;
+            border: 1px solid #5c5c5c !important;
+            border-radius: 8px !important;
+            padding: 8px 12px !important;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            color: #2e2e2e !important;
+            line-height: 18px !important;
+            letter-spacing: 0.13px !important;
+            resize: none !important;
+            box-sizing: border-box !important;
+            background-color: white !important;
+        }
+
+        .input-field:focus {
+            outline: none !important;
+            border-color: #0250d9 !important;
+        }
+
+        .input-field::placeholder {
+            color: #5c5c5c !important;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            line-height: 18px !important;
+            letter-spacing: 0.13px !important;
+        }
+
+        .input-icon {
+            position: absolute !important;
+            right: 8px !important;
+            bottom: 8px !important;
+            width: 24px !important;
+            height: 24px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            border-radius: 50% !important;
+            background-color: #0250d9 !important;
+            transition: background-color 0.2s ease !important;
+        }
+
+        .input-icon:hover {
+            background-color: #0056cc !important;
+        }
+
+        .input-icon img {
+            width: 12px !important;
+            height: 12px !important;
+            filter: brightness(0) invert(1) !important; /* Make icon white */
+        }
+
+        /* Override SLDS button styles with more specific selectors */
+        .builder-toolbar .button,
+        .summary-actions button {
+            padding: 0 16px;
+            height: 32px;
+            border-radius: 9999px;
+            border: 1px solid #5c5c5c;
+            background-color: white;
+            color: #0250d9;
+            font-size: 14px;
+            font-weight: 590;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 19px;
+            text-align: center;
+            white-space: nowrap;
+            transition: background-color 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .builder-toolbar .button:hover,
+        .summary-actions button:hover {
+            background-color: #f3f3f3;
+        }
+
+        .builder-toolbar .button-primary {
+            background-color: #066afe;
+            color: white;
+            border-color: #066afe;
+        }
+
+        .builder-toolbar .button-primary:hover {
+            background-color: #0056cc;
+        }
+
+        .builder-toolbar .button-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .builder-toolbar .button-group .button:first-child {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            margin-right: -1px;
+        }
+
+        .builder-toolbar .button-group .button:last-child {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            margin-left: -1px;
+        }
+
+        .builder-toolbar .button-group .button:first-child:last-child {
+            border-radius: 9999px;
+            margin: 0;
+        }
+
+        /* Mode toggle button specific styling */
+        .builder-toolbar .mode-toggle {
+            padding: 0 16px;
+            height: 32px;
+            border-radius: 9999px;
+            border: 1px solid #5c5c5c;
+            background-color: white;
+            color: #0250d9;
+            font-size: 14px;
+            font-weight: 590;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 19px;
+            text-align: center;
+            white-space: nowrap;
+            transition: background-color 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .builder-toolbar .mode-toggle:hover {
+            background-color: #f3f3f3;
+        }
+
+        /* Icon button group styling */
+        .builder-toolbar .icon-button-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .builder-toolbar .icon-button-group .icon-button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #5c5c5c;
+            background-color: #066afe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .builder-toolbar .icon-button-group .icon-button:first-child {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            border-top-left-radius: 9999px;
+            border-bottom-left-radius: 9999px;
+            margin-right: -1px;
+        }
+
+        .builder-toolbar .icon-button-group .icon-button:last-child {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            border-top-right-radius: 9999px;
+            border-bottom-right-radius: 9999px;
+            margin-left: -1px;
+        }
+
+        .builder-toolbar .icon-button-group .icon-button svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+        }
+
+        /* Split button group styling */
+        .builder-toolbar .split-button-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .builder-toolbar .split-button-group .button {
+            border-radius: 9999px;
+        }
+
+        .builder-toolbar .split-button-group .button:first-child {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            margin-right: -1px;
+        }
+
+        .builder-toolbar .split-button-group .dropdown-button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #5c5c5c;
+            background-color: white;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            border-top-right-radius: 9999px;
+            border-bottom-right-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            box-sizing: border-box;
+            margin-left: -1px;
+        }
+
+        .builder-toolbar .split-button-group .dropdown-button:hover {
+            background-color: #f3f3f3;
+        }
+
+        .builder-toolbar .split-button-group .dropdown-button svg {
+            width: 14px;
+            height: 14px;
+            fill: #5c5c5c;
+        }
+
+        .icon-button {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .icon-button:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Syntax highlighting colors */
+        .keyword { color: #0066cc; }
+        .string { color: #e3056b; }
+        .number { color: #e59900; }
+        .comment { color: #3ba654; }
+        .type { color: #9933cc; }
+        .operator { color: #747474; }
+    </style>
+</head>
+<body>
+    <div class="agentforce-builder">
+        <!-- Builder Header -->
+        <div class="builder-header">
+            <div class="nav-item">
+                <img src="img/Utility Icons/B/back.svg" alt="Back" class="nav-icon">
+            </div>
+            <div class="nav-item">
+                <img src="img/Utility Icons/A/agent_astro.svg" alt="Agent" class="nav-icon">
+                <span class="nav-text">Agentforce Builder</span>
+            </div>
+            <div class="nav-item version-dropdown">
+                <span class="nav-text">Hotel Concierge - Version 1</span>
+                <img src="img/Utility Icons/S/switch.svg" alt="Switch" class="nav-icon">
+                <div class="version-dropdown-content" id="versionDropdown">
+                    <div class="version-item active" data-version="1">
+                        <div class="version-info">
+                            <div class="version-name">Version 1</div>
+                            <div class="version-timestamp">Last modified: 06/04/2025, 09:41 AM</div>
+                        </div>
+                        <div class="version-checkmark">
+                            <img src="img/Utility Icons/C/check.svg" alt="Active Version">
+                        </div>
+                    </div>
+                    <div class="version-item" data-version="2">
+                        <div class="version-info">
+                            <div class="version-name">Version 2</div>
+                            <div class="version-timestamp">Last modified: 06/03/2025, 14:22 PM</div>
+                        </div>
+                    </div>
+                    <div class="version-item" data-version="3">
+                        <div class="version-info">
+                            <div class="version-name">Version 3</div>
+                            <div class="version-timestamp">Last modified: 06/02/2025, 11:15 AM</div>
+                        </div>
+                    </div>
+                    <div class="version-item" data-version="4">
+                        <div class="version-info">
+                            <div class="version-name">Version 4</div>
+                            <div class="version-timestamp">Last modified: 06/01/2025, 16:30 PM</div>
+                        </div>
+                    </div>
+                    <div class="version-item" data-version="5">
+                        <div class="version-info">
+                            <div class="version-name">Version 5</div>
+                            <div class="version-timestamp">Last modified: 05/31/2025, 10:45 AM</div>
+                        </div>
+                    </div>
+                    <div class="version-item" data-version="6">
+                        <div class="version-info">
+                            <div class="version-name">Version 6</div>
+                            <div class="version-timestamp">Last modified: 05/30/2025, 13:20 PM</div>
+                        </div>
+                    </div>
+                    <div class="version-item" data-version="7">
+                        <div class="version-info">
+                            <div class="version-name">Version 7</div>
+                            <div class="version-timestamp">Last modified: 05/29/2025, 08:55 AM</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-spacer"></div>
+            <div class="nav-item">
+                <img src="img/Utility Icons/S/settings.svg" alt="Settings" class="nav-icon">
+                <span class="nav-text">Settings</span>
+            </div>
+            <div class="nav-item">
+                <img src="img/Utility Icons/H/help.svg" alt="Help" class="nav-icon">
+                <span class="nav-text">Help</span>
+            </div>
+        </div>
+
+        <!-- Builder Toolbar -->
+        <div class="builder-toolbar">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="icon-button-group" id="panel-toggles">
+                    <button class="icon-button" id="file-tree-toggle">
+                        <img src="img/Utility Icons/T/toggle_panel_left.svg" alt="Toggle File Explorer">
+                    </button>
+                    <button class="icon-button" id="ai-assistant-toggle">
+                        <img src="img/Utility Icons/T/toggle_panel_right.svg" alt="Toggle AI Assistant">
+                    </button>
+                </div>
+                <div class="mode-dropdown">
+                    <button class="mode-toggle">
+                        <img src="img/Utility Icons/D/display_text.svg" alt="Canvas Icon">
+                        <span>Canvas</span>
+                        <img src="img/Utility Icons/D/down.svg" alt="Down Arrow Icon">
+                    </button>
+                    <div class="mode-dropdown-content" id="modeDropdown">
+                        <div class="mode-item" data-mode="script">
+                            <div class="mode-info">
+                                <div class="mode-name">
+                                    <img src="img/Utility Icons/I/insert_tag_field.svg" alt="Script Icon" class="mode-icon">
+                                    Script
+                                </div>
+                                <div class="mode-description">Edit in AF Script</div>
+                            </div>
+                        </div>
+                        <div class="mode-item active" data-mode="canvas">
+                            <div class="mode-info">
+                                <div class="mode-name">
+                                    <img src="img/Utility Icons/D/display_text.svg" alt="Canvas Icon" class="mode-icon">
+                                    Canvas
+                                </div>
+                                <div class="mode-description">Edit in a document</div>
+                            </div>
+                            <div class="mode-checkmark">
+                                <img src="img/Utility Icons/C/check.svg" alt="Active Mode">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="save-status" style="margin-right: 8px; font-size: 13px; color: #5c5c5c; font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 18px;">Last saved on 06/04/2025, 09:41 AM</span>
+                <div class="split-button-group">
+                    <button class="button">
+                        <span>Save Draft</span>
+                    </button>
+                    <button class="dropdown-button">
+                        <img src="img/Utility Icons/D/down.svg" alt="Down Arrow Icon">
+                    </button>
+                </div>
+                <button class="button button-primary">
+                    <span>Activate</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- File Tree -->
+            <div class="file-tree">
+                <div class="file-tree-header">
+                    <div class="title">Explorer</div>
+                    <div class="right-actions">
+                        <button class="action-button">
+                            <img src="img/Utility Icons/A/add.svg" alt="Add Icon">
+                        </button>
+                        <button class="action-button">
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                        </button>
+                    </div>
+                </div>
+                <div class="file-tree-search">
+                    <input type="text" placeholder="Search files..." style="width: 100%; height: 32px; border: 1px solid #5c5c5c; border-radius: 8px; padding: 0 8px; font-size: 13px;">
+                </div>
+                <div class="file-tree-content" id="fileTreeContent">
+                    <!-- File tree items will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Editor Area -->
+            <div class="editor-area">
+                <div class="editor-tabs">
+                    <div class="tabs-container">
+                        <div class="editor-tab" id="simulator-tab" data-tab="simulator">
+                            <img src="img/Utility Icons/P/play.svg" alt="Play Icon">
+                            <span class="tab-text">Simulator</span>
+                            <img src="img/Utility Icons/C/chevrondown.svg" alt="Down Icon">
+                        </div>
+                        <div class="editor-tab active" id="agent-summary-tab" data-tab="agent-summary">
+                            <img src="img/Standard Icons/D/display_text.svg" alt="Display Text Icon">
+                            <span class="tab-text">Agent Summary</span>
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                        </div>
+                        <div class="editor-tab" id="room-services-tab" data-tab="room-services">
+                            <img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon">
+                            <span class="tab-text">Room Services</span>
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                        </div>
+                    </div>
+                    <div class="right-actions">
+                        <button class="action-button">
+                            <img src="img/Utility Icons/T/threedots_vertical.svg" alt="Menu Icon">
+                        </button>
+                    </div>
+                </div>
+                <div class="editor-content">
+                    <div class="code-editor" id="monaco-editor-container" style="display: none;"></div>
+                    <div class="canvas-content active" id="canvas-content">
+                        <iframe src="agent-summary.html" frameborder="0" style="width: 100%; height: 100%; border: none;"></iframe>
+                    </div>
+                    <div class="room-services-content" id="room-services-content">
+                        <iframe src="room-services.html" frameborder="0" style="width: 100%; height: 100%; border: none;"></iframe>
+                    </div>
+                    <div class="simulator-content" id="simulator-content">
+                        <div class="simulator-container">
+                            <div class="simulator-panels">
+                                <div class="simulator-panel" id="simulator-left-panel">
+                                    <!-- Chat simulator will be initialized here by JavaScript -->
+                                </div>
+                                <div class="simulator-panel" id="simulator-right-panel">
+                                    <!-- Interaction details will be initialized here by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Debugging Panel -->
+                        <div class="debugging-panel" id="debugging-panel">
+                            <div class="debugging-tabs">
+                                <div class="tabs-container">
+                                    <div class="debugging-tab active" data-tab="trace">
+                                        <span class="tab-text">Trace</span>
+                    </div>
+                                    <div class="debugging-tab" data-tab="variables">
+                                        <span class="tab-text">Variables</span>
+                                    </div>
+                                    <div class="debugging-tab" data-tab="data-sources">
+                                        <span class="tab-text">Data Sources</span>
+                                    </div>
+                                </div>
+                                <div class="right-actions">
+                                    <button class="action-button" id="debugging-expand">
+                                        <img src="img/Utility Icons/E/expand.svg" alt="Expand to Full" id="debugging-expand-icon">
+                                    </button>
+                                    <button class="action-button" id="debugging-toggle">
+                                        <img src="img/Utility Icons/C/chevronup.svg" alt="Expand Icon" id="debugging-toggle-icon">
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="debugging-content" id="debugging-content">
+                                <!-- Trace Tab Content -->
+                                <div class="trace-content" id="trace-content">
+                                    <!-- Control Bar -->
+                                    <div class="trace-controls">
+                                        <div class="search-container">
+                                            <input type="text" placeholder="Search events..." class="search-input">
+                                        </div>
+                                        <div class="filter-container">
+                                            <select class="filter-dropdown">
+                                                <option>Any Status</option>
+                                                <option>Success</option>
+                                                <option>Error</option>
+                                                <option>Warning</option>
+                                            </select>
+                                            <select class="filter-dropdown">
+                                                <option>Any Type</option>
+                                                <option>Intent Recognition</option>
+                                                <option>Topic Classification</option>
+                                                <option>Variable Update</option>
+                                                <option>Response Generation</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Event List -->
+                                    <div class="event-list" id="event-list">
+                                        <!-- Events will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Variables Tab Content -->
+                                <div class="variables-content" id="variables-content" style="display: none;">
+                                    <!-- Variables content will be added later -->
+                                </div>
+                                
+                                <!-- Data Sources Tab Content -->
+                                <div class="data-sources-content" id="data-sources-content" style="display: none;">
+                                    <!-- Data sources content will be added later -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant -->
+            <div class="ai-assistant">
+                <!-- Header -->
+                <div class="assistant-header">
+                    <div class="assistant-title">Assistant</div>
+                    <div class="assistant-close-button">
+                        <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                    </div>
+                </div>
+                
+                <!-- Content -->
+                <div class="assistant-content">
+                    <div class="assistant-messages">
+                        <div class="message">
+                            <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Agent Avatar">
+                            <div class="message-content">
+                                Welcome back, Geeta. How can I assist you today?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Composer -->
+                <div class="assistant-composer">
+                    <div class="input-container">
+                        <textarea class="input-field" placeholder="Type a message..."></textarea>
+                        <div class="input-icon">
+                            <img src="img/Utility Icons/P/play.svg" alt="Send Icon">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monaco Editor CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/editor/editor.main.css">
+    <script>
+        // Version Dropdown Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const versionDropdown = document.querySelector('.version-dropdown');
+            const dropdownContent = document.getElementById('versionDropdown');
+            const versionItems = document.querySelectorAll('.version-item');
+            const versionText = document.querySelector('.version-dropdown .nav-text');
+
+            // Toggle dropdown on click
+            versionDropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdownContent.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!versionDropdown.contains(e.target)) {
+                    dropdownContent.classList.remove('show');
+                }
+            });
+
+            // Handle version selection
+            versionItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    // Remove active class from all items
+                    versionItems.forEach(i => {
+                        i.classList.remove('active');
+                        const checkmark = i.querySelector('.version-checkmark');
+                        if (checkmark) {
+                            checkmark.remove();
+                        }
+                    });
+
+                    // Add active class to selected item
+                    this.classList.add('active');
+                    
+                    // Add checkmark to selected item
+                    const checkmark = document.createElement('div');
+                    checkmark.className = 'version-checkmark';
+                    checkmark.innerHTML = '<img src="img/Utility Icons/C/check.svg" alt="Active Version">';
+                    this.appendChild(checkmark);
+
+                    // Update header text
+                    const versionName = this.querySelector('.version-name').textContent;
+                    versionText.textContent = `Hotel Concierge - ${versionName}`;
+
+                    // Close dropdown
+                    dropdownContent.classList.remove('show');
+                });
+            });
+        });
+
+        // Mode Dropdown Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const modeDropdown = document.querySelector('.mode-dropdown');
+            const modeDropdownContent = document.getElementById('modeDropdown');
+            const modeItems = document.querySelectorAll('.mode-item');
+            const modeToggleButton = document.querySelector('.mode-toggle');
+            const modeToggleText = modeToggleButton.querySelector('span');
+
+            // Initialize icon colors and states
+            function initializeModeIcons() {
+                modeItems.forEach(item => {
+                    const icon = item.querySelector('.mode-icon');
+                    const modeType = item.getAttribute('data-mode');
+                    if (item.classList.contains('active')) {
+                        // Set selected icon color (#0250D9)
+                        if (modeType === 'script') {
+                            icon.src = 'img/Utility Icons/I/insert_tag_field - blue.svg';
+                        } else if (modeType === 'canvas') {
+                            icon.src = 'img/Utility Icons/D/display_text - blue.svg';
+                        }
+                        
+                        // Set button icon color to selected state
+                        const buttonIcon = modeToggleButton.querySelector('img[alt="Script Icon"], img[alt="Canvas Icon"]');
+                        if (modeType === 'script') {
+                            buttonIcon.src = 'img/Utility Icons/I/insert_tag_field - blue.svg';
+                        } else if (modeType === 'canvas') {
+                            buttonIcon.src = 'img/Utility Icons/D/display_text - blue.svg';
+                        }
+                    } else {
+                        // Set deselected icon color (#5C5C5C)
+                        if (modeType === 'script') {
+                            icon.src = 'img/Utility Icons/I/insert_tag_field - grey.svg';
+                        } else if (modeType === 'canvas') {
+                            icon.src = 'img/Utility Icons/D/display_text - grey.svg';
+                        }
+                    }
+                });
+            }
+
+            // Initialize on page load
+            initializeModeIcons();
+
+            // Set default mode to Canvas and Room Services tab on page load
+            setTimeout(() => {
+                // Ensure Canvas mode is active
+                const canvasModeItem = document.querySelector('.mode-item[data-mode="canvas"]');
+                const scriptModeItem = document.querySelector('.mode-item[data-mode="script"]');
+                
+                if (canvasModeItem && !canvasModeItem.classList.contains('active')) {
+                    // Remove active from script mode
+                    scriptModeItem.classList.remove('active');
+                    const scriptCheckmark = scriptModeItem.querySelector('.mode-checkmark');
+                    if (scriptCheckmark) {
+                        scriptCheckmark.remove();
+                    }
+                    
+                    // Add active to canvas mode
+                    canvasModeItem.classList.add('active');
+                    if (!canvasModeItem.querySelector('.mode-checkmark')) {
+                        const checkmark = document.createElement('div');
+                        checkmark.className = 'mode-checkmark';
+                        checkmark.innerHTML = '<img src="img/Utility Icons/C/check.svg" alt="Active Mode">';
+                        canvasModeItem.appendChild(checkmark);
+                    }
+                    
+                    // Update button
+                    const buttonIcon = modeToggleButton.querySelector('img[alt="Script Icon"], img[alt="Canvas Icon"]');
+                    buttonIcon.src = 'img/Utility Icons/D/display_text.svg';
+                    buttonIcon.alt = 'Canvas Icon';
+                    modeToggleText.textContent = 'Canvas';
+                }
+                
+                // Ensure Agent Summary tab is active
+                const roomServicesTab = document.getElementById('room-services-tab');
+                const agentSummaryTab = document.getElementById('agent-summary-tab');
+                const simulatorTab = document.getElementById('simulator-tab');
+                const simulatorContent = document.getElementById('simulator-content');
+                const canvasContent = document.getElementById('canvas-content');
+                const roomServicesContent = document.getElementById('room-services-content');
+                const codeEditor = document.getElementById('monaco-editor-container');
+                
+                if (agentSummaryTab && !agentSummaryTab.classList.contains('active')) {
+                    // Remove active from other tabs
+                    simulatorTab.classList.remove('active');
+                    roomServicesTab.classList.remove('active');
+                    simulatorContent.classList.remove('active');
+                    roomServicesContent.classList.remove('active');
+                    roomServicesContent.style.display = 'none';
+                    codeEditor.style.display = 'none';
+                    
+                    // Add active to agent summary tab
+                    agentSummaryTab.classList.add('active');
+                    canvasContent.style.display = 'block';
+                    canvasContent.classList.add('active');
+                    
+                    console.log('[INIT] Set default mode to Canvas and Agent Summary tab');
+                }
+            }, 100);
+
+            // Toggle dropdown on click
+            modeDropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+                modeDropdownContent.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!modeDropdown.contains(e.target)) {
+                    modeDropdownContent.classList.remove('show');
+                }
+            });
+
+            // Handle mode selection
+            modeItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    // Remove active class from all items and reset icon colors
+                    modeItems.forEach(i => {
+                        i.classList.remove('active');
+                        const checkmark = i.querySelector('.mode-checkmark');
+                        if (checkmark) {
+                            checkmark.remove();
+                        }
+                        // Reset icon color to deselected state
+                        const icon = i.querySelector('.mode-icon');
+                        const modeType = i.getAttribute('data-mode');
+                        if (icon) {
+                            if (modeType === 'script') {
+                                icon.src = 'img/Utility Icons/I/insert_tag_field - grey.svg';
+                            } else if (modeType === 'canvas') {
+                                icon.src = 'img/Utility Icons/D/display_text - grey.svg';
+                            }
+                        }
+                    });
+
+                    // Add active class to selected item
+                    this.classList.add('active');
+                    
+                    // Add checkmark to selected item
+                    const checkmark = document.createElement('div');
+                    checkmark.className = 'mode-checkmark';
+                    checkmark.innerHTML = '<img src="img/Utility Icons/C/check.svg" alt="Active Mode">';
+                    this.appendChild(checkmark);
+
+                    // Set selected icon color
+                    const selectedIcon = this.querySelector('.mode-icon');
+                    const modeType = this.getAttribute('data-mode');
+                    if (selectedIcon) {
+                        if (modeType === 'script') {
+                            selectedIcon.src = 'img/Utility Icons/I/insert_tag_field - blue.svg';
+                        } else if (modeType === 'canvas') {
+                            selectedIcon.src = 'img/Utility Icons/D/display_text - blue.svg';
+                        }
+                    }
+
+                    // Update button text and icon
+                    const modeName = this.querySelector('.mode-name').textContent.trim();
+                    modeToggleText.textContent = modeName;
+                    
+                    // Update button icon based on selected mode
+                    const buttonIcon = modeToggleButton.querySelector('img[alt="Script Icon"], img[alt="Canvas Icon"]');
+                    if (modeType === 'script') {
+                        buttonIcon.src = 'img/Utility Icons/I/insert_tag_field - blue.svg';
+                        buttonIcon.alt = 'Script Icon';
+                    } else if (modeType === 'canvas') {
+                        buttonIcon.src = 'img/Utility Icons/D/display_text - blue.svg';
+                        buttonIcon.alt = 'Canvas Icon';
+                    }
+
+                    // Close dropdown
+                    modeDropdownContent.classList.remove('show');
+
+                    // Handle mode switching for Agent Summary tab
+                    handleModeSwitch(modeType);
+                });
+            });
+        });
+
+        // Mode switching functionality
+        function handleModeSwitch(modeType) {
+            console.log(`[MODE] Switching to ${modeType} mode`);
+            
+            // Get current active tab
+            const activeTab = document.querySelector('.editor-tab.active');
+            const currentTabType = activeTab ? activeTab.getAttribute('data-tab') : null;
+            
+            // Only switch modes if we're on the Agent Summary tab (not Simulator)
+            if (currentTabType === 'agent-summary') {
+                const codeEditor = document.getElementById('monaco-editor-container');
+                const canvasContent = document.getElementById('canvas-content');
+                
+                if (modeType === 'script') {
+                    // Show Monaco editor, hide canvas
+                    codeEditor.style.display = 'block';
+                    canvasContent.style.display = 'none';
+                    canvasContent.classList.remove('active');
+                    console.log('[MODE] Switched to Script mode - showing Monaco editor');
+                } else if (modeType === 'canvas') {
+                    // Show canvas, hide Monaco editor
+                    codeEditor.style.display = 'none';
+                    canvasContent.style.display = 'block';
+                    canvasContent.classList.add('active');
+                    console.log('[MODE] Switched to Canvas mode - showing canvas view');
+                }
+                    } else {
+                console.log(`[MODE] Mode switch ignored - current tab is ${currentTabType} (not Agent Summary)`);
+            }
+        }
+
+        // Initialize Monaco Editor
+        require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs' } });
+        
+        // File tree data structure
+        const fileTreeData = [
+            {
+                name: "Agent Summary",
+                type: "file",
+                icon: "img/Standard Icons/D/display_text.svg",
+                iconBg: "#939393",
+                active: false
+            },
+            {
+                name: "Settings",
+                type: "folder",
+                expanded: false,
+                children: [
+                    {
+                        name: "Global Instructions",
+                        type: "file",
+                        icon: "img/Standard Icons/S/settings.svg",
+                        iconBg: "#396547"
+                    },
+                    {
+                        name: "System Messages",
+                        type: "file",
+                        icon: "img/Standard Icons/S/settings.svg",
+                        iconBg: "#396547"
+                    },
+                    {
+                        name: "Language Settings",
+                        type: "file",
+                        icon: "img/Standard Icons/S/settings.svg",
+                        iconBg: "#396547"
+                    }
+                ]
+            },
+            {
+                name: "Topics",
+                type: "folder",
+                expanded: true,
+                children: [
+                    {
+                        name: "Topic Selector",
+                        type: "file",
+                        icon: "img/Standard Icons/T/topic2.svg",
+                        iconBg: "#1b96ff"
+                    },
+                    {
+                        name: "Room Services",
+                        type: "folder",
+                        expanded: true,
+                        children: [
+                            {
+                                name: "Room Services",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff",
+                                active: false
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: true,
+                                children: [
+                                    {
+                                        name: "Get Room Service Menu",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Request Housekeeping",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Update Guest Preferences",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                                        {
+                        name: "Dining Reservations",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Dining Reservations",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                    name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Get Restaurant Availability",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Get Restaurant Recommendations",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Cancel Dining Reservation",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "Spa Wellness",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Spa Wellness",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Get Spa Services",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Book Spa Appointment",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Get Wellness Activities",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "Transportation Services",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Transportation Services",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Request Airport Transfer",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Get Local Transportation",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Book Car Service",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "Local Attractions",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Local Attractions",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Get Local Attractions",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Book Attraction Tickets",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Get Event Recommendations",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "Hotel Amenities",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Hotel Amenities",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: true,
+                                children: [
+                                    {
+                                        name: "Get Hotel Amenities",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Reserve Facility",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Get Business Services",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "Billing Questions",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Billing Questions",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Get Guest Billing",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Process Payment",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Dispute Charge",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "General Inquiries",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "General Inquiries",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: []
+                            }
+                        ]
+                    },
+                    {
+                        name: "Emergency Assistance",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Emergency Assistance",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Emergency Contact",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Medical Assistance",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "Off Topic",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Topic",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                name: "Connections",
+                type: "folder",
+                expanded: false,
+                children: [
+                    {
+                        name: "Messaging",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Configuration",
+                                type: "file",
+                                icon: "img/Standard Icons/M/messaging_session.svg",
+                                iconBg: "#06a59a"
+                            },
+                            {
+                                name: "Instructions",
+                                type: "file",
+                                icon: "img/Standard Icons/M/messaging_session.svg",
+                                iconBg: "#06a59a"
+                            },
+                            {
+                                name: "Response Formats",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Rich Link Response",
+                                        type: "file",
+                                        icon: "img/Standard Icons/P/post.svg",
+                                        iconBg: "#1b96ff"
+                                    },
+                                    {
+                                        name: "Time Picker",
+                                        type: "file",
+                                        icon: "img/Standard Icons/P/post.svg",
+                                        iconBg: "#1b96ff"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "Slack",
+                        type: "file",
+                        icon: "img/Standard Icons/M/messaging_session.svg",
+                        iconBg: "#06a59a"
+                    }
+                ]
+            },
+            {
+                name: "Resources",
+                type: "folder",
+                expanded: false,
+                children: [
+                    {
+                        name: "Data Libraries",
+                        type: "file",
+                        icon: "img/Standard Icons/E/entity.svg",
+                        iconBg: "#022ac0"
+                    },
+                    {
+                        name: "MCP Resources",
+                        type: "file",
+                        icon: "img/Standard Icons/O/outcome_activity.svg",
+                        iconBg: "#06a59a"
+                    }
+                ]
+            },
+            {
+                name: "Connected Agents",
+                type: "folder",
+                expanded: false,
+                children: [
+                    {
+                        name: "Agent 1",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Configuration",
+                                type: "file",
+                                icon: "img/Standard Icons/A/agent_astro.svg",
+                                iconBg: "#032d60"
+                            },
+                            {
+                                name: "Instructions",
+                                type: "file",
+                                icon: "img/Standard Icons/A/agent_astro.svg",
+                                iconBg: "#032d60"
+                            }
+                        ]
+                    },
+                    {
+                        name: "Agent 2",
+                        type: "file",
+                        icon: "img/Standard Icons/A/agent_astro.svg",
+                        iconBg: "#032d60"
+                    }
+                ]
+            },
+            {
+                name: "Variables",
+                type: "file",
+                icon: "img/Standard Icons/V/variable.svg",
+                iconBg: "#107cad"
+            },
+            {
+                name: "Tests",
+                type: "file",
+                icon: "img/Standard Icons/T/table.svg",
+                iconBg: "#ff5d2d"
+            }
+        ];
+
+
+
+        // Function to render file tree
+        function renderFileTree(data, level = 0) {
+            let html = '';
+            data.forEach(item => {
+                const indent = level * 24;
+                const isExpanded = item.expanded || false;
+                const hasChildren = item.children && item.children.length > 0;
+                const isActive = item.active || false;
+                
+                html += `<div class="file-tree-item${isActive ? ' active' : ''}" style="padding-left: ${indent + 4}px;" data-name="${item.name}">
+                    ${hasChildren ? 
+                        `<img src="img/Utility Icons/C/${isExpanded ? 'chevrondown' : 'chevronright'}.svg" alt="${isExpanded ? 'Collapse' : 'Expand'}" style="width: 12px; height: 12px; margin-right: 8px; flex-shrink: 0;">` : 
+                        `<div class="file-tree-item-icon">
+                            <img src="${item.icon}" alt="" style="width: 14px; height: 14px;">
+                        </div>`
+                    }
+                    <span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</span>
+                </div>`;
+                
+                // Always render children, but hide them if parent is not expanded
+                if (hasChildren) {
+                    const childrenHtml = renderFileTree(item.children, level + 1);
+                    if (!isExpanded) {
+                        // Wrap children in a container that can be hidden
+                        html += `<div class="file-tree-children" style="display: none;">${childrenHtml}</div>`;
+                    } else {
+                        html += childrenHtml;
+                    }
+                }
+            });
+            return html;
+        }
+
+
+
+        // Function to attach click handlers for file tree items
+        function reattachFileTreeHandlers() {
+            console.log('[FILE TREE] Attaching click handlers...');
+            document.querySelectorAll('.file-tree-item').forEach(item => {
+                // Remove existing listeners to prevent duplicates
+                if (item.fileTreeClickHandler) {
+                    item.removeEventListener('click', item.fileTreeClickHandler);
+                }
+                
+                // Create new handler
+                item.fileTreeClickHandler = function(e) {
+                    e.stopPropagation(); // Prevent event bubbling
+                    const name = this.getAttribute('data-name');
+                    console.log('[FILE TREE] Clicked on:', name);
+                    
+                    // Handle item selection (for files)
+                    if (!this.querySelector('img[src*="chevron"]')) {
+                        // This is a file, not a folder
+                        console.log('[FILE TREE] File clicked, updating active state');
+                        
+                        // Remove active class from all file tree items
+                        document.querySelectorAll('.file-tree-item').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                        
+                        // Add active class to clicked item
+                        this.classList.add('active');
+                        
+                        // Handle file selection logic here
+                        if (name === 'Room Services') {
+                            console.log('[FILE TREE] Room Services file selected');
+                            // Switch to Room Services tab
+                            const roomServicesTab = document.getElementById('room-services-tab');
+                            if (roomServicesTab) {
+                                roomServicesTab.click();
+                            }
+                        }
+                    }
+                    
+                    // Check if this item has children (has a chevron icon)
+                    const chevron = this.querySelector('img[src*="chevron"]');
+                    console.log('[FILE TREE] Found chevron:', chevron);
+                    
+                    if (chevron) {
+                        console.log('[FILE TREE] This is a folder, toggling children...');
+                        
+                        // Look for the children container (either direct children or wrapped in a container)
+                        let childrenContainer = this.nextElementSibling;
+                        
+                        // If the next sibling is a file-tree-children container, use that
+                        if (childrenContainer && childrenContainer.classList.contains('file-tree-children')) {
+                            console.log('[FILE TREE] Found children container');
+                            const isCurrentlyExpanded = childrenContainer.style.display !== 'none';
+                            console.log('[FILE TREE] Currently expanded:', isCurrentlyExpanded);
+                            
+                            // Toggle the container visibility
+                            childrenContainer.style.display = isCurrentlyExpanded ? 'none' : 'block';
+                            
+                            // Update chevron icon
+                            const newIsExpanded = !isCurrentlyExpanded;
+                            chevron.src = `img/Utility Icons/C/${newIsExpanded ? 'chevrondown' : 'chevronright'}.svg`;
+                            chevron.alt = newIsExpanded ? 'Collapse' : 'Expand';
+                            console.log('[FILE TREE] Updated chevron to:', newIsExpanded ? 'down' : 'right');
+                        } else {
+                            // Fallback: look for direct children (for already expanded items)
+                            console.log('[FILE TREE] Looking for direct children...');
+                            const currentLevel = parseInt(this.style.paddingLeft) / 24;
+                            const children = [];
+                            let current = this.nextElementSibling;
+                            
+                            // Find all child items (items with greater indentation)
+                            while (current && current.classList.contains('file-tree-item')) {
+                                const childLevel = parseInt(current.style.paddingLeft) / 24;
+                                if (childLevel > currentLevel) {
+                                    children.push(current);
+                                } else if (childLevel <= currentLevel) {
+                                    break; // We've reached a sibling or parent level
+                                }
+                                current = current.nextElementSibling;
+                            }
+                            
+                            console.log('[FILE TREE] Found', children.length, 'direct children');
+                            
+                            // Toggle visibility of children
+                            const isCurrentlyExpanded = children.length > 0 && children[0].style.display !== 'none';
+                            console.log('[FILE TREE] Currently expanded:', isCurrentlyExpanded);
+                            
+                            children.forEach(child => {
+                                if (isCurrentlyExpanded) {
+                                    child.style.display = 'none';
+                                } else {
+                                    child.style.display = 'flex';
+                                    // Ensure proper alignment is maintained
+                                    child.style.alignItems = 'center';
+                                    child.style.minHeight = '20px';
+                                    child.style.lineHeight = '1';
+                                }
+                            });
+                            
+                            // Update chevron icon
+                            const newIsExpanded = !isCurrentlyExpanded;
+                            chevron.src = `img/Utility Icons/C/${newIsExpanded ? 'chevrondown' : 'chevronright'}.svg`;
+                            chevron.alt = newIsExpanded ? 'Collapse' : 'Expand';
+                            console.log('[FILE TREE] Updated chevron to:', newIsExpanded ? 'down' : 'right');
+                        }
+                    } else {
+                        console.log('[FILE TREE] This is not a folder (no chevron found)');
+                    }
+                };
+                
+                // Attach the handler
+                item.addEventListener('click', item.fileTreeClickHandler);
+            });
+            console.log('[FILE TREE] Click handlers attached to', document.querySelectorAll('.file-tree-item').length, 'items');
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Pre-load User avatar image
+            const userAvatar = new Image();
+            userAvatar.src = 'img/Avatar/User.jpg';
+            userAvatar.onload = function() {
+                console.log('[ASSISTANT] User avatar pre-loaded successfully');
+            };
+            userAvatar.onerror = function() {
+                console.error('[ASSISTANT] Failed to pre-load user avatar');
+            };
+            
+            // Render file tree
+            document.getElementById('fileTreeContent').innerHTML = renderFileTree(fileTreeData);
+            
+            // Attach click handlers after rendering
+            reattachFileTreeHandlers();
+            
+            // Initialize Monaco Editor
+            require(['vs/editor/editor.main'], function() {
+                // Load af-script.yaml content
+                fetch('af-script.yaml')
+                    .then(response => response.text())
+                    .then(yamlContent => {
+                        // Create Monaco editor instance
+                        const editor = monaco.editor.create(document.getElementById('monaco-editor-container'), {
+                            value: yamlContent,
+                            language: 'yaml',
+                            theme: 'vs',
+                            automaticLayout: true,
+                            minimap: { enabled: false },
+                            scrollBeyondLastLine: false,
+                            fontSize: 12,
+                            fontFamily: 'Monaco, Menlo, Ubuntu Mono, monospace',
+                            lineHeight: 18,
+                            padding: { top: 8, bottom: 8 },
+                            renderLineHighlight: 'all',
+                            selectOnLineNumbers: true,
+                            roundedSelection: false,
+                            readOnly: false,
+                            cursorStyle: 'line',
+                            automaticLayout: true,
+                            scrollbar: {
+                                vertical: 'visible',
+                                horizontal: 'visible',
+                                verticalScrollbarSize: 14,
+                                horizontalScrollbarSize: 14
+                            }
+                        });
+
+                        // Ensure editor takes full container size
+                        editor.layout();
+                        
+                        // Handle window resize
+                        window.addEventListener('resize', function() {
+                            editor.layout();
+                        });
+
+                        // Update save status on load
+                        updateSaveStatus('Loaded from file');
+                        
+                        // Track changes for save status with debounced auto-save
+                        let hasUnsavedChanges = false;
+                        let autoSaveTimeout = null;
+                        
+                        editor.onDidChangeModelContent(function() {
+                            console.log('[CLIENT] Editor content changed');
+                            hasUnsavedChanges = true;
+                            updateSaveStatus('Saving changes...');
+                            
+                            // Clear existing timeout
+                            if (autoSaveTimeout) {
+                                console.log('[CLIENT] Clearing existing auto-save timeout');
+                                clearTimeout(autoSaveTimeout);
+                            }
+                            
+                            // Set new timeout for 1 second
+                            autoSaveTimeout = setTimeout(function() {
+                                if (hasUnsavedChanges) {
+                                    console.log('[CLIENT] Auto-save triggered after 1 second of inactivity');
+                                    // Get current editor content
+                                    const currentContent = editor.getValue();
+                                    console.log('[CLIENT] Current content length:', currentContent.length, 'characters');
+                                    
+                                    // Save to server using POST (since Python server doesn't support PUT)
+                                    console.log('[CLIENT] Sending POST request to /save-file');
+                                    fetch('http://localhost:3003/save-file', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                        },
+                                        body: JSON.stringify({
+                                            filename: 'af-script.yaml',
+                                            content: currentContent
+                                        })
+                                    })
+                                    .then(response => {
+                                        console.log('[CLIENT] Server response status:', response.status);
+                                        if (response.ok) {
+                                            console.log('[CLIENT] Auto-save successful');
+                                            hasUnsavedChanges = false;
+                                            updateSaveStatus('Auto-saved');
+                                            
+                                            // Reset to "Saved" after 2 seconds
+                                            setTimeout(function() {
+                                                updateSaveStatus('Saved');
+                                            }, 2000);
+                                        } else {
+                                            console.error('[CLIENT] Auto-save failed:', response.statusText);
+                                            updateSaveStatus('Save failed');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('[CLIENT] Auto-save error:', error);
+                                        updateSaveStatus('Save failed');
+                                    });
+                                } else {
+                                    console.log('[CLIENT] No unsaved changes, skipping auto-save');
+                                }
+                            }, 1000); // 1 second delay
+                        });
+
+                    })
+                    .catch(error => {
+                        console.error('Error loading af-script.yaml:', error);
+                        // Fallback to placeholder content if file can't be loaded
+                        const fallbackContent = `# Error loading af-script.yaml
+# Please ensure the file exists in the same directory as index.html
+
+# Agent Configuration
+name: "Sample Agent"
+version: "1.0"`;
+                        
+                        const editor = monaco.editor.create(document.getElementById('monaco-editor-container'), {
+                            value: fallbackContent,
+                            language: 'yaml',
+                            theme: 'vs',
+                            automaticLayout: true,
+                            minimap: { enabled: false },
+                            scrollBeyondLastLine: false,
+                            fontSize: 12,
+                            fontFamily: 'Monaco, Menlo, Ubuntu Mono, monospace',
+                            lineHeight: 18,
+                            padding: { top: 8, bottom: 8 },
+                            renderLineHighlight: 'all',
+                            selectOnLineNumbers: true,
+                            roundedSelection: false,
+                            readOnly: false,
+                            cursorStyle: 'line',
+                            automaticLayout: true,
+                            scrollbar: {
+                                vertical: 'visible',
+                                horizontal: 'visible',
+                                verticalScrollbarSize: 14,
+                                horizontalScrollbarSize: 14
+                            }
+                        });
+
+                        // Ensure editor takes full container size
+                        editor.layout();
+                        
+                        // Handle window resize
+                        window.addEventListener('resize', function() {
+                            editor.layout();
+                        });
+
+                        updateSaveStatus('Error loading file');
+                    });
+            });
+
+            // Function to update save status in toolbar
+            // Only show "Last saved on ..." and "Saving changes..." statuses
+            function updateSaveStatus(status) {
+                const saveStatusElement = document.querySelector('.save-status');
+                if (!saveStatusElement) {
+                    console.error('[CLIENT] Save status element not found');
+                    return;
+                }
+
+                if (status === 'Saved' || status === 'Auto-saved') {
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString('en-US', { 
+                        hour: '2-digit', 
+                        minute: '2-digit',
+                        hour12: true 
+                    });
+                    const dateString = now.toLocaleDateString('en-US', { 
+                        month: '2-digit', 
+                        day: '2-digit', 
+                        year: 'numeric' 
+                    });
+                    saveStatusElement.textContent = `Last saved on ${dateString}, ${timeString}`;
+                    console.log('[CLIENT] Updated save status:', saveStatusElement.textContent);
+                } else if (status === 'Saving changes...') {
+                    saveStatusElement.textContent = 'Saving changes...';
+                    console.log('[CLIENT] Updated save status: Saving changes...');
+                }
+                // For all other statuses, do not update the save status element
+            }
+            
+            // Add toggle functionality for panels
+            const fileTreeToggle = document.querySelector('img[src*="toggle_panel_left"]').parentElement;
+            const assistantToggle = document.querySelector('img[src*="toggle_panel_right"]').parentElement;
+            const fileTree = document.querySelector('.file-tree');
+            const aiAssistant = document.querySelector('.ai-assistant');
+            
+            console.log('[CLIENT] File tree toggle element:', fileTreeToggle);
+            console.log('[CLIENT] Assistant toggle element:', assistantToggle);
+            console.log('[CLIENT] File tree element:', fileTree);
+            console.log('[CLIENT] AI assistant element:', aiAssistant);
+            
+            // Toggle file explorer panel
+            fileTreeToggle.addEventListener('click', function() {
+                console.log('[CLIENT] File tree toggle clicked');
+                fileTree.classList.toggle('hidden');
+                console.log('[CLIENT] File tree hidden:', fileTree.classList.contains('hidden'));
+                // Update toggle button styling only
+                const icon = this.querySelector('img');
+                if (fileTree.classList.contains('hidden')) {
+                    this.style.backgroundColor = 'white';
+                    icon.src = 'img/Utility Icons/T/toggle_panel_left - blue.svg';
+                } else {
+                    this.style.backgroundColor = '';
+                    icon.src = 'img/Utility Icons/T/toggle_panel_left - white.svg';
+                }
+            });
+            
+            // Toggle AI assistant panel
+            assistantToggle.addEventListener('click', function() {
+                console.log('[CLIENT] Assistant toggle clicked');
+                aiAssistant.classList.toggle('hidden');
+                console.log('[CLIENT] AI assistant hidden:', aiAssistant.classList.contains('hidden'));
+                // Update toggle button styling only
+                const icon = this.querySelector('img');
+                if (aiAssistant.classList.contains('hidden')) {
+                    this.style.backgroundColor = 'white';
+                    icon.src = 'img/Utility Icons/T/toggle_panel_right - blue.svg';
+                } else {
+                    this.style.backgroundColor = '';
+                    icon.src = 'img/Utility Icons/T/toggle_panel_right - white.svg';
+                }
+            });
+
+            // Add close button functionality for panels
+            const fileTreeCloseButton = document.querySelector('.file-tree .right-actions .action-button:last-child');
+            const assistantCloseButton = document.querySelector('.assistant-close-button');
+
+            // File tree close button functionality
+            fileTreeCloseButton.addEventListener('click', function() {
+                console.log('[CLIENT] File tree close button clicked');
+                fileTree.classList.add('hidden');
+                console.log('[CLIENT] File tree hidden:', fileTree.classList.contains('hidden'));
+                
+                // Update toggle button state to "off"
+                fileTreeToggle.style.backgroundColor = 'white';
+                const fileTreeIcon = fileTreeToggle.querySelector('img');
+                fileTreeIcon.src = 'img/Utility Icons/T/toggle_panel_left - blue.svg';
+            });
+
+            // AI assistant close button functionality
+            assistantCloseButton.addEventListener('click', function() {
+                console.log('[CLIENT] AI assistant close button clicked');
+                aiAssistant.classList.add('hidden');
+                console.log('[CLIENT] AI assistant hidden:', aiAssistant.classList.contains('hidden'));
+                
+                // Update toggle button state to "off"
+                assistantToggle.style.backgroundColor = 'white';
+                const assistantIcon = assistantToggle.querySelector('img');
+                assistantIcon.src = 'img/Utility Icons/T/toggle_panel_right - blue.svg';
+            });
+            
+
+            
+
+
+            // Initialize simulator on page load since it's the default tab
+            if (window.simulator && !window.simulator.isInitialized) {
+                window.simulator.init();
+            }
+
+            // Tab switching functionality
+            const simulatorTab = document.getElementById('simulator-tab');
+            const agentSummaryTab = document.getElementById('agent-summary-tab');
+            const roomServicesTab = document.getElementById('room-services-tab');
+            const codeEditor = document.getElementById('monaco-editor-container');
+            const simulatorContent = document.getElementById('simulator-content');
+            const roomServicesContent = document.getElementById('room-services-content');
+
+            if (simulatorTab) {
+                simulatorTab.addEventListener('click', function() {
+                    console.log('[TABS] Switching to Simulator tab');
+                    
+                    // Update tab states
+                    simulatorTab.classList.add('active');
+                    agentSummaryTab.classList.remove('active');
+                    roomServicesTab.classList.remove('active');
+                    
+                    // Show simulator content, hide other content
+                    simulatorContent.classList.add('active');
+                    roomServicesContent.classList.remove('active');
+                    roomServicesContent.style.display = 'none';
+                    codeEditor.style.display = 'none';
+                    const canvasContent = document.getElementById('canvas-content');
+                    canvasContent.style.display = 'none';
+                    canvasContent.classList.remove('active');
+                    
+                    // Initialize simulator if not already done
+                    if (window.simulator && !window.simulator.isInitialized) {
+                        window.simulator.init();
+                    }
+                });
+            }
+
+            if (agentSummaryTab) {
+                agentSummaryTab.addEventListener('click', function() {
+                    console.log('[TABS] Switching to Agent Summary tab');
+                    
+                    // Update tab states
+                    agentSummaryTab.classList.add('active');
+                    simulatorTab.classList.remove('active');
+                    roomServicesTab.classList.remove('active');
+                    
+                    // Hide other content
+                    simulatorContent.classList.remove('active');
+                    roomServicesContent.classList.remove('active');
+                    roomServicesContent.style.display = 'none';
+                    
+                    // Show appropriate content based on current mode
+                    const currentMode = getCurrentMode();
+                    const canvasContent = document.getElementById('canvas-content');
+                    
+                    if (currentMode === 'canvas') {
+                        // Show canvas content, hide code editor
+                        codeEditor.style.display = 'none';
+                        canvasContent.style.display = 'block';
+                        canvasContent.classList.add('active');
+                        console.log('[TABS] Agent Summary tab - showing Canvas mode');
+                    } else {
+                        // Show code editor, hide canvas content (default to Script mode)
+                        codeEditor.style.display = 'block';
+                        canvasContent.style.display = 'none';
+                        canvasContent.classList.remove('active');
+                        console.log('[TABS] Agent Summary tab - showing Script mode');
+                    }
+                });
+            }
+
+            if (roomServicesTab) {
+                roomServicesTab.addEventListener('click', function() {
+                    console.log('[TABS] Switching to Room Services tab');
+                    
+                    // Update tab states
+                    roomServicesTab.classList.add('active');
+                    simulatorTab.classList.remove('active');
+                    agentSummaryTab.classList.remove('active');
+                    
+                    // Show room services content, hide other content
+                    roomServicesContent.style.display = 'block';
+                    roomServicesContent.classList.add('active');
+                    simulatorContent.classList.remove('active');
+                    codeEditor.style.display = 'none';
+                    const canvasContent = document.getElementById('canvas-content');
+                    canvasContent.style.display = 'none';
+                    canvasContent.classList.remove('active');
+                });
+            }
+
+            // Helper function to get current mode
+            function getCurrentMode() {
+                const activeModeItem = document.querySelector('.mode-item.active');
+                return activeModeItem ? activeModeItem.getAttribute('data-mode') : 'canvas';
+            }
+
+            // Debugging Panel Functionality
+            const debuggingPanel = document.getElementById('debugging-panel');
+            const debuggingToggle = document.getElementById('debugging-toggle');
+            const debuggingToggleIcon = document.getElementById('debugging-toggle-icon');
+            const debuggingExpand = document.getElementById('debugging-expand');
+            const debuggingExpandIcon = document.getElementById('debugging-expand-icon');
+            const debuggingTabs = document.querySelectorAll('.debugging-tab');
+            const simulatorPanels = document.querySelector('.simulator-panels');
+
+            // Initialize debugging panel as collapsed
+            if (debuggingPanel) {
+                debuggingPanel.classList.add('collapsed');
+            }
+
+            // Toggle debugging panel expand/collapse
+            if (debuggingToggle) {
+                debuggingToggle.addEventListener('click', function() {
+                    console.log('[DEBUGGING] Toggling debugging panel');
+                    
+                    if (debuggingPanel.classList.contains('collapsed')) {
+                        // Expand panel
+                        debuggingPanel.classList.remove('collapsed');
+                        debuggingPanel.classList.add('expanded');
+                        debuggingToggleIcon.src = 'img/Utility Icons/C/chevrondown - grey.svg';
+                        debuggingToggleIcon.alt = 'Collapse Icon';
+                    } else if (debuggingPanel.classList.contains('full-expanded')) {
+                        // Contract from full to normal expanded
+                        debuggingPanel.classList.remove('full-expanded');
+                        debuggingPanel.classList.add('expanded');
+                        debuggingExpandIcon.src = 'img/Utility Icons/E/expand.svg';
+                        debuggingExpandIcon.alt = 'Expand to Full';
+                        debuggingToggleIcon.src = 'img/Utility Icons/C/chevrondown - grey.svg';
+                        debuggingToggleIcon.alt = 'Collapse Icon';
+                        
+                        // Show simulator panels
+                        if (simulatorPanels) {
+                            simulatorPanels.classList.remove('fade-out');
+                        }
+                    } else {
+                        // Collapse panel completely
+                        debuggingPanel.classList.remove('expanded');
+                        debuggingPanel.classList.add('collapsed');
+                        debuggingToggleIcon.src = 'img/Utility Icons/C/chevronup.svg';
+                        debuggingToggleIcon.alt = 'Expand Icon';
+                    }
+                });
+            }
+
+            // Expand debugging panel to full height
+            if (debuggingExpand) {
+                debuggingExpand.addEventListener('click', function() {
+                    console.log('[DEBUGGING] Expanding debugging panel to full height');
+                    
+                    if (debuggingPanel.classList.contains('expanded')) {
+                        // Expand to full height
+                        debuggingPanel.classList.remove('expanded');
+                        debuggingPanel.classList.add('full-expanded');
+                        debuggingExpandIcon.src = 'img/Utility Icons/C/contract_alt.svg';
+                        debuggingExpandIcon.alt = 'Contract';
+                        
+                        // Hide simulator panels with slight delay for smooth animation
+                        setTimeout(() => {
+                            if (simulatorPanels) {
+                                simulatorPanels.classList.add('fade-out');
+                            }
+                        }, 150);
+                    } else if (debuggingPanel.classList.contains('full-expanded')) {
+                        // Contract from full to normal expanded
+                        debuggingPanel.classList.remove('full-expanded');
+                        debuggingPanel.classList.add('expanded');
+                        debuggingExpandIcon.src = 'img/Utility Icons/E/expand.svg';
+                        debuggingExpandIcon.alt = 'Expand to Full';
+                        
+                        // Show simulator panels immediately
+                        if (simulatorPanels) {
+                            simulatorPanels.classList.remove('fade-out');
+                        }
+                    }
+                });
+            }
+
+            // Debugging tab switching
+            debuggingTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    console.log('[DEBUGGING] Switching to tab:', this.getAttribute('data-tab'));
+                    
+                    // Remove active class from all debugging tabs
+                    debuggingTabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Hide all content areas
+                    const traceContent = document.getElementById('trace-content');
+                    const variablesContent = document.getElementById('variables-content');
+                    const dataSourcesContent = document.getElementById('data-sources-content');
+                    
+                    traceContent.style.display = 'none';
+                    variablesContent.style.display = 'none';
+                    dataSourcesContent.style.display = 'none';
+                    
+                    // Show appropriate content based on selected tab
+                    const selectedTab = this.getAttribute('data-tab');
+                    switch(selectedTab) {
+                        case 'trace':
+                            traceContent.style.display = 'flex';
+                            break;
+                        case 'variables':
+                            variablesContent.style.display = 'block';
+                            break;
+                        case 'data-sources':
+                            dataSourcesContent.style.display = 'block';
+                            break;
+                    }
+                });
+            });
+
+            // Initialize trace content as visible (since Trace tab is active by default)
+            const traceContent = document.getElementById('trace-content');
+            if (traceContent) {
+                traceContent.style.display = 'flex';
+            }
+
+            // Trace Waterfall Diagram Functionality
+            class TraceWaterfall {
+                constructor() {
+                    this.eventList = document.getElementById('event-list');
+                    this.events = [];
+                    this.totalDuration = 0;
+                }
+
+                // Generate sample trace data
+                generateSampleTrace() {
+                    this.events = [
+                        {
+                            id: 'interaction-started',
+                            name: 'Interaction Started',
+                            duration: 1000,
+                            startTime: 0,
+                            children: [
+                                {
+                                    id: 'recognize-intent',
+                                    name: 'recognizeIntentFromUtterance',
+                                    duration: 72,
+                                    startTime: 50
+                                },
+                                {
+                                    id: 'classify-topic',
+                                    name: 'classifyTopic',
+                                    duration: 45,
+                                    startTime: 150,
+                                    children: [
+                                        {
+                                            id: 'evaluate-filter',
+                                            name: 'evaluateTopicFilter',
+                                            duration: 23,
+                                            startTime: 160
+                                        }
+                                    ]
+                                },
+                                {
+                                    id: 'update-variables',
+                                    name: 'updateConversationVariables',
+                                    duration: 89,
+                                    startTime: 220,
+                                    children: [
+                                        {
+                                            id: 'order-number',
+                                            name: 'orderNumber',
+                                            duration: 34,
+                                            startTime: 230
+                                        },
+                                        {
+                                            id: 'email-address',
+                                            name: 'emailAddress',
+                                            duration: 126,
+                                            startTime: 280
+                                        }
+                                    ]
+                                },
+                                {
+                                    id: 'get-record',
+                                    name: 'getRecord',
+                                    duration: 156,
+                                    startTime: 350
+                                },
+                                {
+                                    id: 'generate-response',
+                                    name: 'generateAgentResponse',
+                                    duration: 234,
+                                    startTime: 520
+                                }
+                            ]
+                        }
+                    ];
+                    
+                    this.totalDuration = this.events[0].duration;
+                    this.render();
+                }
+
+                // Render the waterfall diagram
+                render() {
+                    this.eventList.innerHTML = '';
+                    
+                    if (this.events.length === 0) {
+                        // Show empty state
+                        const emptyState = document.createElement('div');
+                        emptyState.className = 'event-item';
+                        emptyState.style.padding = '40px 16px';
+                        emptyState.style.textAlign = 'center';
+                        emptyState.style.color = '#6a737d';
+                        emptyState.style.fontStyle = 'italic';
+                        emptyState.innerHTML = `
+                            <div style="margin-bottom: 8px;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                </svg>
+                            </div>
+                            <div>No trace data available</div>
+                            <div style="font-size: 12px; margin-top: 4px;">Send a message to see the execution trace</div>
+                        `;
+                        this.eventList.appendChild(emptyState);
+                        return;
+                    }
+                    
+                    this.events.forEach(event => {
+                        this.renderEvent(event, 0, this.eventList);
+                    });
+                }
+
+                // Get appropriate icon for event type
+                getEventIcon(eventName) {
+                    const name = eventName.toLowerCase();
+                    
+                    // Interaction Started
+                    if (name.includes('interaction started')) {
+                        return 'img/Standard Icons/P/play.svg';
+                    }
+                    
+                    // Generate Response
+                    if (name.includes('generateagentresponse') || name.includes('generate agent response')) {
+                        return 'img/Standard Icons/L/live_chat.svg';
+                    }
+                    
+                    // Topics
+                    if (name.includes('topic') || name.includes('classify') || name.includes('evaluate')) {
+                        return 'img/Standard Icons/T/topic2.svg';
+                    }
+                    
+                    // Actions/Flow
+                    if (name.includes('action') || name.includes('execute') || name.includes('get') || 
+                        name.includes('retrieve') || name.includes('request') || name.includes('book') ||
+                        name.includes('reserve') || name.includes('process')) {
+                        return 'img/Standard Icons/F/flow.svg';
+                    }
+                    
+                    // Variables
+                    if (name.includes('variable') || name.includes('update') || name.includes('conversation') ||
+                        name.includes('order') || name.includes('email') || name.includes('address') ||
+                        name.includes('name') || name.includes('phone') || name.includes('preference')) {
+                        return 'img/Standard Icons/V/variable.svg';
+                    }
+                    
+                    // Default for everything else
+                    return 'img/Standard Icons/C/cogs.svg';
+                }
+
+                // Render individual event
+                renderEvent(event, level, parentContainer) {
+                    const eventElement = document.createElement('div');
+                    eventElement.className = 'event-item';
+                    eventElement.style.paddingLeft = `${16 + (level * 24)}px`;
+                    
+                    if (event.children && event.children.length > 0) {
+                        eventElement.classList.add('expandable');
+                        eventElement.classList.add('expanded');
+                    }
+
+                    const expandIcon = event.children && event.children.length > 0 
+                        ? `<img src="img/Utility Icons/C/chevrondown.svg" alt="Expand" class="event-expand-icon">`
+                        : '<div style="width: 16px; margin-right: 12px;"></div>';
+
+                    const eventIcon = this.getEventIcon(event.name);
+                    const eventIconHtml = `<img src="${eventIcon}" alt="" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;">`;
+
+                    const timingBarWidth = (event.duration / this.totalDuration) * 100;
+                    const timingBarOffset = (event.startTime / this.totalDuration) * 100;
+                    const timingBarClass = level === 0 ? 'event-timing-fill' : 'event-timing-fill sub-event';
+
+                    eventElement.innerHTML = `
+                        ${expandIcon}
+                        ${eventIconHtml}
+                        <span class="event-name">${event.name}</span>
+                        <span class="event-duration">${event.duration} ms</span>
+                        <div class="event-timing-bar">
+                            <div class="${timingBarClass}" style="width: ${timingBarWidth}%; margin-left: ${timingBarOffset}%; --final-width: ${timingBarWidth}%;"></div>
+                        </div>
+                    `;
+
+                    // Add staggered animation delays
+                    const nameElement = eventElement.querySelector('.event-name');
+                    const durationElement = eventElement.querySelector('.event-duration');
+                    const timingElement = eventElement.querySelector('.event-timing-fill');
+                    
+                    const baseDelay = level * 0.1; // Stagger based on level
+                    nameElement.style.animationDelay = `${baseDelay}s`;
+                    durationElement.style.animationDelay = `${baseDelay + 0.2}s`;
+                    timingElement.style.animationDelay = `${baseDelay + 0.4}s`;
+
+                    // Add click handler for expandable events
+                    if (event.children && event.children.length > 0) {
+                        eventElement.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const isExpanded = eventElement.classList.contains('expanded');
+                            const chevronIcon = eventElement.querySelector('.event-expand-icon');
+                            
+                            if (isExpanded) {
+                                eventElement.classList.remove('expanded');
+                                chevronIcon.src = 'img/Utility Icons/C/chevronright.svg';
+                                chevronIcon.alt = 'Collapse';
+                                chevronIcon.setAttribute('data-expanded', 'false');
+                                
+                                const childrenContainer = eventElement.nextElementSibling;
+                                if (childrenContainer && childrenContainer.classList.contains('event-children')) {
+                                    childrenContainer.classList.remove('expanded');
+                                }
+                            } else {
+                                eventElement.classList.add('expanded');
+                                chevronIcon.src = 'img/Utility Icons/C/chevrondown.svg';
+                                chevronIcon.alt = 'Expand';
+                                chevronIcon.setAttribute('data-expanded', 'true');
+                                
+                                const childrenContainer = eventElement.nextElementSibling;
+                                if (childrenContainer && childrenContainer.classList.contains('event-children')) {
+                                    childrenContainer.classList.add('expanded');
+                                }
+                            }
+                        });
+                    }
+
+                    parentContainer.appendChild(eventElement);
+
+                    // Render children if they exist
+                    if (event.children && event.children.length > 0) {
+                        const childrenContainer = document.createElement('div');
+                        childrenContainer.className = 'event-children expanded';
+                        parentContainer.appendChild(childrenContainer);
+                        
+                        event.children.forEach(child => {
+                            this.renderEvent(child, level + 1, childrenContainer);
+                        });
+                    }
+                }
+
+
+
+
+
+                // Refresh trace with new data (called when agent responds)
+                refreshTrace(newEvents) {
+                    this.events = newEvents || this.events;
+                    this.totalDuration = this.events[0]?.duration || 1000;
+                    this.render();
+                }
+
+                // Generate new trace data for agent response
+                async generateNewTrace() {
+                    try {
+                        // Get interaction details from simulator if available
+                        const interactionDetails = window.simulator?.currentInteractionDetails || null;
+                        
+                        // Generate realistic timing variations
+                        const baseDuration = 800 + Math.random() * 400; // 800-1200ms
+                        
+                        // Start with basic interaction structure
+                        let events = [
+                            {
+                                id: 'interaction-started',
+                                name: 'Interaction Started',
+                                duration: Math.round(baseDuration),
+                                startTime: 0,
+                                children: []
+                            }
+                        ];
+
+                        let currentTime = 50;
+
+                        // ALWAYS add topic classification event
+                        const topicClassificationEvent = {
+                            id: 'classify-topic',
+                            name: 'classifyTopic',
+                            duration: Math.round(30 + Math.random() * 40),
+                            startTime: currentTime,
+                            children: [
+                                {
+                                    id: 'evaluate-filter',
+                                    name: 'evaluateTopicFilter',
+                                    duration: Math.round(15 + Math.random() * 20),
+                                    startTime: currentTime + 10
+                                }
+                            ]
+                        };
+                        events[0].children.push(topicClassificationEvent);
+                        currentTime += topicClassificationEvent.duration + 20;
+
+                        // ALWAYS add a topic event from af-script.yaml
+                        const availableTopics = [
+                            'room_services', 'dining_reservations', 'spa_wellness', 
+                            'transportation_services', 'local_attractions', 'hotel_amenities',
+                            'billing_questions', 'general_inquiries', 'emergency_assistance', 'Off_Topic'
+                        ];
+                        
+                        // Use actual topic from interaction details if available
+                        let selectedTopic = 'general_inquiries'; // default
+                        if (interactionDetails && interactionDetails.topic) {
+                            // Use the actual topic from interaction details
+                            const actualTopic = interactionDetails.topic.toLowerCase();
+                            
+                            // Find matching topic from available topics
+                            const matchedTopic = availableTopics.find(available => 
+                                actualTopic.includes(available.replace('_', ' ')) || 
+                                available.replace('_', ' ').includes(actualTopic)
+                            );
+                            
+                            if (matchedTopic) {
+                                selectedTopic = matchedTopic;
+                            } else {
+                                // If no exact match, try to find partial matches
+                                const partialMatch = availableTopics.find(available => 
+                                    actualTopic.includes(available.split('_')[0]) || 
+                                    actualTopic.includes(available.split('_')[1])
+                                );
+                                if (partialMatch) {
+                                    selectedTopic = partialMatch;
+                                }
+                            }
+                        }
+
+                        const topicEvent = {
+                            id: 'topic-selected',
+                            name: selectedTopic.replace('_', ' '),
+                            duration: Math.round(25 + Math.random() * 30),
+                            startTime: currentTime,
+                            children: []
+                        };
+                        events[0].children.push(topicEvent);
+                        currentTime += topicEvent.duration + 20;
+
+                        // Note: All actions from interaction details will be added in the next section
+
+                        // Add ALL events from actual interaction details
+                        if (interactionDetails) {
+                            // Add ALL actions from interaction details
+                            if (interactionDetails.actions && interactionDetails.actions.length > 0) {
+                                interactionDetails.actions.forEach((action, index) => {
+                                    const actionEvent = {
+                                        id: `action-${index}`,
+                                        name: action,
+                                        duration: Math.round(40 + Math.random() * 60),
+                                        startTime: currentTime,
+                                        children: [
+                                            {
+                                                id: `action-execution-${index}`,
+                                                name: 'executeQuery',
+                                                duration: Math.round(20 + Math.random() * 30),
+                                                startTime: currentTime + 5
+                                            }
+                                        ]
+                                    };
+                                    
+                                    events[0].children.push(actionEvent);
+                                    currentTime += actionEvent.duration + 15;
+                                });
+                            }
+
+                            // Add variables if available
+                            if (interactionDetails.variables && interactionDetails.variables.length > 0) {
+                                const variableEvent = {
+                                    id: 'update-variables',
+                                    name: 'updateConversationVariables',
+                                    duration: Math.round(60 + Math.random() * 60),
+                                    startTime: currentTime,
+                                    children: []
+                                };
+                                
+                                interactionDetails.variables.forEach((variable, index) => {
+                                    variableEvent.children.push({
+                                        id: `variable-${index}`,
+                                        name: variable,
+                                        duration: Math.round(15 + Math.random() * 25),
+                                        startTime: currentTime + (index * 10)
+                                    });
+                                });
+                                
+                                events[0].children.push(variableEvent);
+                                currentTime += variableEvent.duration + 20;
+                            }
+
+                            // Add retrieval event if available
+                            if (interactionDetails.retrieval && interactionDetails.retrieval !== 'None') {
+                                const retrievalEvent = {
+                                    id: 'retrieval',
+                                    name: interactionDetails.retrieval,
+                                    duration: Math.round(50 + Math.random() * 50),
+                                    startTime: currentTime,
+                                    children: [
+                                        {
+                                            id: 'retrieval-query',
+                                            name: 'executeQuery',
+                                            duration: Math.round(25 + Math.random() * 25),
+                                            startTime: currentTime + 5
+                                        }
+                                    ]
+                                };
+                                
+                                events[0].children.push(retrievalEvent);
+                                currentTime += retrievalEvent.duration + 15;
+                            }
+
+                            // Add output event if available
+                            if (interactionDetails.output && interactionDetails.output !== 'Text Response') {
+                                const outputEvent = {
+                                    id: 'output',
+                                    name: interactionDetails.output,
+                                    duration: Math.round(30 + Math.random() * 40),
+                                    startTime: currentTime,
+                                    children: []
+                                };
+                                
+                                events[0].children.push(outputEvent);
+                                currentTime += outputEvent.duration + 15;
+                            }
+                        }
+
+                        // Generate additional realistic events using LLM
+                        const additionalEvents = await this.generateLLMEvents(interactionDetails);
+                        events[0].children.push(...additionalEvents);
+
+                        // ALWAYS add final response generation last
+                        const responseGenerationEvent = {
+                            id: 'generate-response',
+                            name: 'generateAgentResponse',
+                            duration: Math.round(150 + Math.random() * 150),
+                            startTime: Math.max(...events[0].children.map(e => e.startTime + e.duration)) + 20
+                        };
+                        events[0].children.push(responseGenerationEvent);
+
+                        // Update total duration
+                        const maxEndTime = Math.max(...events[0].children.map(e => e.startTime + e.duration));
+                        events[0].duration = maxEndTime + 50;
+                        
+                        this.events = events;
+                        this.totalDuration = events[0].duration;
+                        this.render();
+                        
+                    } catch (error) {
+                        console.error('[TRACE] Error generating trace:', error);
+                        // Fallback to basic trace
+                        this.generateSampleTrace();
+                    }
+                }
+
+                // Generate additional realistic events using LLM
+                async generateLLMEvents(interactionDetails) {
+                    try {
+                        // Get available topics and actions from af-script.yaml
+                        const availableTopics = [
+                            'room_services', 'dining_reservations', 'spa_wellness', 
+                            'transportation_services', 'local_attractions', 'hotel_amenities',
+                            'billing_questions', 'general_inquiries', 'emergency_assistance', 'Off_Topic'
+                        ];
+                        
+                        const availableActions = {
+                            'room_services': ['Get_Room_Service_Menu', 'Request_Housekeeping', 'Update_Guest_Preferences'],
+                            'dining_reservations': ['Get_Restaurant_Availability', 'Get_Restaurant_Recommendations', 'Cancel_Dining_Reservation'],
+                            'spa_wellness': ['Get_Spa_Services', 'Book_Spa_Appointment', 'Get_Wellness_Activities'],
+                            'transportation_services': ['Request_Airport_Transfer', 'Get_Local_Transportation', 'Book_Car_Service'],
+                            'local_attractions': ['Get_Local_Attractions', 'Book_Attraction_Tickets', 'Get_Event_Recommendations'],
+                            'hotel_amenities': ['Get_Hotel_Amenities', 'Reserve_Facility', 'Get_Business_Services'],
+                            'billing_questions': ['Get_Guest_Billing', 'Process_Payment', 'Dispute_Charge'],
+                            'emergency_assistance': ['Emergency_Contact', 'Medical_Assistance'],
+                            'general_inquiries': ['Get_General_Information'],
+                            'Off_Topic': ['Redirect_To_Hotel_Services']
+                        };
+
+                        // Build context from actual interaction details
+                        let context = 'General customer service interaction';
+                        if (interactionDetails) {
+                            const topic = interactionDetails.topic || 'general_inquiries';
+                            const actions = interactionDetails.actions || [];
+                            const variables = interactionDetails.variables || [];
+                            const retrieval = interactionDetails.retrieval || 'None';
+                            const output = interactionDetails.output || 'Text Response';
+                            
+                            context = `Hotel Concierge Agent Interaction:
+- Topic: ${topic}
+- Actions: ${actions.join(', ')}
+- Variables: ${variables.join(', ')}
+- Retrieval: ${retrieval}
+- Output: ${output}
+
+Available Topics: ${availableTopics.join(', ')}
+Available Actions for ${topic}: ${availableActions[topic] ? availableActions[topic].join(', ') : 'Get_General_Information'}`;
+                        }
+
+                        const prompt = `Generate 3-5 realistic AI agent execution events for a hotel concierge interaction. 
+
+${context}
+
+Requirements:
+- Events should be relevant to the specific topic and actions shown above
+- Include timing estimates (duration in ms)
+- Use technical but understandable names
+- Include some events with sub-events
+- Events should complement the existing interaction details
+- Focus on processing steps that would happen between topic classification and response generation
+
+Format as JSON array:
+[{"name": "eventName", "duration": ms, "startTime": ms, "children": []}]
+
+Keep it concise and realistic.`;
+
+                        const response = await fetch('/generate-trace-events', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ prompt })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            return data.events || [];
+                        }
+                    } catch (error) {
+                        console.error('[TRACE] Error generating LLM events:', error);
+                    }
+
+                    // Fallback events if LLM fails
+                    return [
+                        {
+                            id: 'intent-recognition',
+                            name: 'recognizeIntentFromUtterance',
+                            duration: Math.round(50 + Math.random() * 50),
+                            startTime: 30 + Math.round(Math.random() * 40)
+                        },
+                        {
+                            id: 'context-analysis',
+                            name: 'analyzeConversationContext',
+                            duration: Math.round(40 + Math.random() * 40),
+                            startTime: 120 + Math.round(Math.random() * 60)
+                        },
+                        {
+                            id: 'entity-extraction',
+                            name: 'extractEntities',
+                            duration: Math.round(35 + Math.random() * 45),
+                            startTime: 200 + Math.round(Math.random() * 80),
+                            children: [
+                                {
+                                    id: 'entity-validate',
+                                    name: 'validateEntities',
+                                    duration: Math.round(15 + Math.random() * 20),
+                                    startTime: 210 + Math.round(Math.random() * 30)
+                                }
+                            ]
+                        }
+                    ];
+                }
+            }
+
+            // Initialize trace waterfall
+            const traceWaterfall = new TraceWaterfall();
+            // Don't generate sample trace - start empty until message is sent
+
+            // Make traceWaterfall globally available for simulator integration
+            window.traceWaterfall = traceWaterfall;
+        });
+    </script>
+    
+    <!-- Assistant Panel JavaScript -->
+    <script src="assistant.js"></script>
+    
+    <!-- Simulator JavaScript -->
+    <script src="simulator.js"></script>
+</body>
+</html>

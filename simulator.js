@@ -1,0 +1,1529 @@
+/**
+ * Simulator Tab JavaScript
+ * Handles the simulator-specific functionality and interactions
+ */
+
+class Simulator {
+    constructor() {
+        this.leftPanel = document.getElementById('simulator-left-panel');
+        this.rightPanel = document.getElementById('simulator-right-panel');
+        this.isInitialized = false;
+        this.chatMessages = [];
+        this.conversationHistory = [];
+        this.agentName = "Hotel Concierge";
+        this.currentInteractionDetails = null;
+        this.isAnimating = false;
+        this.currentPopover = null;
+        
+        // Performance optimizations
+        this.responseCache = new Map(); // Cache for LLM responses
+        this.cacheTimeout = 5 * 60 * 1000; // 5 minutes cache timeout
+        
+        // Don't auto-init since we'll be called by tab switching
+        console.log('[SIMULATOR] Simulator class created');
+    }
+
+    init() {
+        if (this.isInitialized) return;
+        
+        console.log('[SIMULATOR] Initializing simulator...');
+        
+        // Initialize panels
+        this.initializePanels();
+        
+        // Set up event listeners
+        this.setupEventListeners();
+        
+        this.isInitialized = true;
+        console.log('[SIMULATOR] Simulator initialized successfully');
+    }
+
+    // Helper function to create popover content
+    async createPopoverContent(type, data, interactionDetails) {
+        try {
+            // Generate LLM-powered descriptions
+            const description = await this.generateLLMDescription(type, data, interactionDetails);
+            const subtitle = await this.generateLLMSubtitle(type, data, interactionDetails);
+            
+            const popoverData = {
+                topic: {
+                    icon: 'img/Standard Icons/T/topic2.svg',
+                    title: data,
+                    description: description,
+                    subtitle: subtitle
+                },
+                action: {
+                    icon: 'img/Standard Icons/F/flow.svg',
+                    title: data,
+                    description: description,
+                    subtitle: subtitle
+                },
+                variable: {
+                    icon: 'img/Standard Icons/V/variable.svg',
+                    title: `${interactionDetails.variables.length} variables`,
+                    description: description,
+                    subtitle: subtitle
+                },
+                retrieval: {
+                    icon: 'img/Standard Icons/D/database.svg',
+                    title: data,
+                    description: description,
+                    subtitle: subtitle
+                },
+                output: {
+                    icon: 'img/Standard Icons/L/live_chat.svg',
+                    title: data,
+                    description: description,
+                    subtitle: subtitle
+                }
+            };
+
+            const config = popoverData[type] || popoverData.topic;
+            
+            return `
+                <div class="popover-header">
+                    <div class="popover-icon">
+                        <img src="${config.icon}" alt="${type} Icon">
+                    </div>
+                    <h4 class="popover-title">${config.title}</h4>
+                </div>
+                <div class="popover-description">${config.description}</div>
+                <div class="popover-subtitle">${config.subtitle}</div>
+            `;
+        } catch (error) {
+            console.error('[SIMULATOR] Error generating popover content:', error);
+            // Fallback to basic content
+            return this.createFallbackPopoverContent(type, data, interactionDetails);
+        }
+    }
+
+
+
+    // Fallback methods for when LLM is unavailable
+    getFallbackDescription(type, data) {
+        const fallbacks = {
+            topic: `Classified customer inquiry as "${data}" to route to appropriate handling workflow.`,
+            action: `Executed "${data}" workflow to process customer request.`,
+            variable: `Used contextual variables to personalize response for customer.`,
+            retrieval: `Accessed ${data} to retrieve relevant information.`,
+            output: `Formatted response as ${data} for optimal delivery.`
+        };
+        return fallbacks[type] || fallbacks.topic;
+    }
+
+    getFallbackSubtitle(type, data, interactionDetails) {
+        const fallbacks = {
+            topic: `Selected from ${interactionDetails.actions.length + 3} topics`,
+            action: `Action ${interactionDetails.actions.indexOf(data) + 1} of ${interactionDetails.actions.length}`,
+            variable: `Contextual data used`,
+            retrieval: `Data source accessed`,
+            output: `Response format optimized`
+        };
+        return fallbacks[type] || fallbacks.topic;
+    }
+
+    createFallbackPopoverContent(type, data, interactionDetails) {
+        const config = {
+            topic: {
+                icon: 'img/Standard Icons/T/topic2.svg',
+                title: data,
+                description: this.getFallbackDescription(type, data),
+                subtitle: this.getFallbackSubtitle(type, data, interactionDetails)
+            },
+            action: {
+                icon: 'img/Standard Icons/F/flow.svg',
+                title: data,
+                description: this.getFallbackDescription(type, data),
+                subtitle: this.getFallbackSubtitle(type, data, interactionDetails)
+            },
+            variable: {
+                icon: 'img/Standard Icons/V/variable.svg',
+                title: `${interactionDetails.variables.length} variables`,
+                description: this.getFallbackDescription(type, data),
+                subtitle: this.getFallbackSubtitle(type, data, interactionDetails)
+            },
+            retrieval: {
+                icon: 'img/Standard Icons/D/database.svg',
+                title: data,
+                description: this.getFallbackDescription(type, data),
+                subtitle: this.getFallbackSubtitle(type, data, interactionDetails)
+            },
+            output: {
+                icon: 'img/Standard Icons/L/live_chat.svg',
+                title: data,
+                description: this.getFallbackDescription(type, data),
+                subtitle: this.getFallbackSubtitle(type, data, interactionDetails)
+            }
+        };
+
+        const popoverConfig = config[type] || config.topic;
+        
+        // Clean up description and subtitle by removing quotes
+        const cleanDescription = popoverConfig.description.replace(/^["']|["']$/g, '').trim();
+        const cleanSubtitle = popoverConfig.subtitle.replace(/^["']|["']$/g, '').trim();
+        
+        return `
+            <div class="popover-header">
+                <div class="popover-icon">
+                    <img src="${popoverConfig.icon}" alt="${type} Icon">
+                </div>
+                <h4 class="popover-title">${popoverConfig.title}</h4>
+            </div>
+            <div class="popover-description">${cleanDescription}</div>
+            <div class="popover-subtitle">${cleanSubtitle}</div>
+        `;
+    }
+
+    // Helper function to show popover
+    showPopover(element, content) {
+        console.log('[SIMULATOR] Showing popover');
+        
+        // Hide any existing popover
+        this.hidePopover();
+        
+        // Create popover element
+        const popover = document.createElement('div');
+        popover.className = 'popover';
+        popover.innerHTML = content;
+        document.body.appendChild(popover);
+        
+        // Position the popover
+        const rect = element.getBoundingClientRect();
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+        
+        // Calculate horizontal position, ensuring it stays within viewport
+        let left = rect.left + scrollLeft + rect.width / 2 - popover.offsetWidth / 2;
+        const maxLeft = window.innerWidth - popover.offsetWidth - 20;
+        left = Math.max(20, Math.min(left, maxLeft));
+        
+        // Calculate vertical position
+        const top = rect.top + scrollTop - popover.offsetHeight - 10;
+        
+        popover.style.left = left + 'px';
+        popover.style.top = top + 'px';
+        
+        console.log(`[SIMULATOR] Popover positioned at left: ${left}px, top: ${top}px`);
+        
+        // Show popover with animation
+        setTimeout(() => {
+            popover.classList.add('show');
+            console.log('[SIMULATOR] Popover shown');
+        }, 10);
+        
+        this.currentPopover = popover;
+    }
+
+    // Helper function to hide popover
+    hidePopover() {
+        if (this.currentPopover) {
+            this.currentPopover.remove();
+            this.currentPopover = null;
+        }
+    }
+
+    initializePanels() {
+        // Initialize left panel with chat simulator
+        if (this.leftPanel) {
+            this.leftPanel.innerHTML = `
+                <div class="chat-simulator">
+                    <div class="chat-header">
+                        <h3 class="chat-title">${this.agentName}</h3>
+                    </div>
+                    
+                    <div class="chat-messages" id="chat-messages">
+                        <!-- Messages will be populated here -->
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <div class="chat-input-wrapper">
+                            <input type="text" class="chat-input" placeholder="What can I help with today?" id="chat-input">
+                            <button class="chat-voice-button" id="chat-voice-button">
+                                <img src="img/waveform.svg" alt="Waveform">
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-footer">
+                        <img src="img/powered.svg" alt="Powered by Agentforce">
+                    </div>
+                </div>
+            `;
+            
+            // Initialize with sample conversation
+            this.initializeSampleConversation();
+        }
+
+        // Initialize right panel with empty state
+        if (this.rightPanel) {
+            this.showEmptyState();
+        }
+    }
+
+    async updateInteractionDetails(interactionDetails, summary = '', descriptions = null, subtitles = null) {
+        this.currentInteractionDetails = interactionDetails;
+        
+        if (this.rightPanel) {
+            // Use provided descriptions and subtitles, or generate fallbacks
+            console.log('[SIMULATOR] Using provided descriptions and subtitles...');
+            
+            if (!descriptions || !subtitles) {
+                console.log('[SIMULATOR] Generating fallback descriptions and subtitles...');
+                descriptions = {};
+                subtitles = {};
+                
+                // Generate fallback descriptions
+                descriptions.topic = this.getFallbackDescription('topic', interactionDetails.topic);
+                for (let i = 0; i < interactionDetails.actions.length; i++) {
+                    descriptions[`action_${i}`] = this.getFallbackDescription('action', interactionDetails.actions[i]);
+                }
+                descriptions.variable = this.getFallbackDescription('variable', interactionDetails.variables.length);
+                descriptions.retrieval = this.getFallbackDescription('retrieval', interactionDetails.retrieval);
+                descriptions.output = this.getFallbackDescription('output', interactionDetails.output);
+                
+                // Generate fallback subtitles
+                subtitles.topic = this.getFallbackSubtitle('topic', interactionDetails.topic, interactionDetails);
+                for (let i = 0; i < interactionDetails.actions.length; i++) {
+                    subtitles[`action_${i}`] = this.getFallbackSubtitle('action', interactionDetails.actions[i], interactionDetails);
+                }
+                subtitles.variable = this.getFallbackSubtitle('variable', interactionDetails.variables.length, interactionDetails);
+                subtitles.retrieval = this.getFallbackSubtitle('retrieval', interactionDetails.retrieval, interactionDetails);
+                subtitles.output = this.getFallbackSubtitle('output', interactionDetails.output, interactionDetails);
+            }
+            
+            // Store descriptions and subtitles for popover use
+            this.currentDescriptions = descriptions;
+            this.currentSubtitles = subtitles;
+            
+            console.log('[SIMULATOR] Descriptions and subtitles ready');
+            
+            // Create the base HTML structure
+            const actionsHtml = interactionDetails.actions.map((action, index) => `
+                <div class="simulation-step step-hidden">
+                    <div class="step-checkmark">
+                        <img src="img/Action Icons/C/check.svg" alt="Check Icon">
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Action:</div>
+                        <div class="step-value">
+                            <div class="step-icon"><img src="img/Standard Icons/F/flow.svg" alt="Flow Icon"></div>
+                            <span class="step-link" data-type="action" data-value="${action}" data-index="${index}">${action}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const variablesHtml = interactionDetails.variables.length > 0 ? `
+                <div class="simulation-step step-hidden">
+                    <div class="step-checkmark">
+                        <img src="img/Action Icons/C/check.svg" alt="Check Icon">
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Variable(s):</div>
+                        <div class="step-value">
+                            <div class="step-icon"><img src="img/Standard Icons/V/variable.svg" alt="Variable Icon"></div>
+                            <span class="step-link" data-type="variable" data-value="${interactionDetails.variables.length}">${interactionDetails.variables.length} variables</span>
+                        </div>
+                    </div>
+                </div>
+            ` : '';
+
+            this.rightPanel.innerHTML = `
+                <div class="simulation-output-panel">
+                    <div class="simulation-header">
+                        <h3 class="simulation-title">Interaction Details</h3>
+                        <div class="simulation-metrics-header">
+                            <div class="metric-header-item" title="Response time for this interaction">
+                                <img src="img/Utility Icons/C/clock.svg" alt="Latency Icon">
+                                <span class="metric-header-value">${Math.floor(Math.random() * 500) + 200} ms</span>
+                            </div>
+                            <div class="metric-header-item" title="AI credits consumed for this response">
+                                <img src="img/Utility Icons/S/sparkle.svg" alt="Sparkle Icon">
+                                <span class="metric-header-value">${Math.floor(Math.random() * 31) + 20}</span>
+                            </div>
+                            <div class="simulation-menu">
+                                <button class="action-button">
+                                    <img src="img/Utility Icons/T/threedots_vertical.svg" alt="Menu Icon">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="simulation-content">
+                        <div class="simulation-step step-hidden">
+                            <div class="step-checkmark">
+                                <img src="img/Action Icons/C/check.svg" alt="Check Icon">
+                            </div>
+                            <div class="step-content">
+                                <div class="step-label">Topic:</div>
+                                <div class="step-value">
+                                    <div class="step-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
+                                    <span class="step-link" data-type="topic" data-value="${interactionDetails.topic}">${interactionDetails.topic}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${actionsHtml}
+                        
+                        ${variablesHtml}
+                        
+                        <div class="simulation-step step-hidden">
+                            <div class="step-checkmark">
+                                <img src="img/Action Icons/C/check.svg" alt="Check Icon">
+                            </div>
+                            <div class="step-content">
+                                <div class="step-label">Retrieval:</div>
+                                <div class="step-value">
+                                    <div class="step-icon"><img src="img/Standard Icons/D/database.svg" alt="Database Icon"></div>
+                                    <span class="step-link" data-type="retrieval" data-value="${interactionDetails.retrieval}">${interactionDetails.retrieval}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="simulation-step step-hidden">
+                            <div class="step-checkmark">
+                                <img src="img/Action Icons/C/check.svg" alt="Check Icon">
+                            </div>
+                            <div class="step-content">
+                                <div class="step-label">Output:</div>
+                                <div class="step-value">
+                                    <div class="step-icon"><img src="img/Standard Icons/L/live_chat.svg" alt="Live Chat Icon"></div>
+                                    <span class="step-link" data-type="output" data-value="${interactionDetails.output}">${interactionDetails.output}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="simulation-summary step-hidden">
+                            <div class="summary-header">
+                                <div class="summary-icon"><img src="img/Utility Icons/S/sparkles.svg" alt="Sparkles Icon"></div>
+                                <h4 class="summary-title">Summary</h4>
+                            </div>
+                            <div class="summary-description">
+                                ${summary || 'No interaction summary available.'}
+                            </div>
+                            <div class="summary-actions">
+                                <button class="slds-button slds-button_neutral">
+                                    <span class="summary-icon"><img src="img/Utility Icons/S/sparkles.svg" alt="Sparkles Icon"></span>
+                                    Add to Chat
+                                </button>
+                                <button class="slds-button slds-button_neutral">
+                                    Batch Test
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Animate the steps appearing one by one
+            await this.animateInteractionSteps();
+        }
+    }
+
+    async animateInteractionSteps() {
+        if (this.isAnimating) return;
+        this.isAnimating = true;
+
+        const steps = this.rightPanel.querySelectorAll('.simulation-step, .simulation-summary');
+        const totalSteps = steps.length;
+
+        console.log(`[SIMULATOR] Animating ${totalSteps} interaction steps`);
+
+        for (let i = 0; i < totalSteps; i++) {
+            const step = steps[i];
+            
+            // Reduced delay for faster response
+            await this.delay(100 + Math.random() * 100); // 100-200ms delay
+            
+            // Show the step with animation
+            step.classList.remove('step-hidden');
+            step.classList.add('step-visible');
+            
+            // Add a subtle pulse effect to the checkmark
+            const checkmark = step.querySelector('.step-checkmark');
+            if (checkmark) {
+                checkmark.classList.add('step-pulse');
+                setTimeout(() => {
+                    checkmark.classList.remove('step-pulse');
+                }, 200);
+            }
+
+            // Scroll to keep the latest step visible
+            const content = this.rightPanel.querySelector('.simulation-content');
+            if (content) {
+                content.scrollTop = content.scrollHeight;
+            }
+
+            console.log(`[SIMULATOR] Step ${i + 1}/${totalSteps} appeared`);
+        }
+
+        this.isAnimating = false;
+        console.log('[SIMULATOR] Animation complete');
+        
+        // Generate all popover descriptions after animation is complete
+        await this.generateAllPopoverDescriptions();
+        
+        // Set up popover listeners after descriptions are generated
+        this.setupPopoverListeners();
+    }
+
+    delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    showEmptyState() {
+        if (this.rightPanel) {
+            this.rightPanel.innerHTML = `
+                <div class="simulation-output-panel">
+                    <div class="simulation-header">
+                        <h3 class="simulation-title">Interaction Details</h3>
+                        <div class="simulation-metrics-header">
+                            <div class="metric-header-item">
+                                <img src="img/Utility Icons/C/clock.svg" alt="Latency Icon">
+                                <span class="metric-header-value">--</span>
+                            </div>
+                            <div class="metric-header-item">
+                                <img src="img/Utility Icons/S/sparkle.svg" alt="Sparkle Icon">
+                                <span class="metric-header-value">0</span>
+                            </div>
+                            <div class="simulation-menu">
+                                <button class="action-button">
+                                    <img src="img/Utility Icons/T/threedots_vertical.svg" alt="Menu Icon">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="simulation-content empty-state">
+                        <div class="empty-state-container">
+                            <img src="img/empty-state.svg" alt="Empty State" class="empty-state-image">
+                            <h3 class="empty-state-title">Send a message</h3>
+                            <p class="empty-state-subtitle">Send a message in the Simulate or Live Test panel to see how your agent responds. For more accurate results, set initial context values first.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    initializeSampleConversation() {
+        const sampleMessages = [
+            {
+                type: 'assistant',
+                content: "Hi, I'm an AI-powered Hotel Concierge. How can I help you?",
+                timestamp: this.getCurrentTime(),
+                sender: this.agentName
+            }
+        ];
+
+        this.chatMessages = sampleMessages;
+        this.renderMessages();
+    }
+
+    getCurrentTime() {
+        const now = new Date();
+        return now.toLocaleTimeString('en-US', { 
+            hour: 'numeric', 
+            minute: '2-digit',
+            hour12: true 
+        }).toLowerCase();
+    }
+
+    summarizeConversationHistory() {
+        if (this.conversationHistory.length === 0) {
+            return '';
+        }
+        
+        const summary = this.conversationHistory.map(msg => {
+            const role = msg.role === 'user' ? 'Customer' : 'Agent';
+            return `${role}: ${msg.content}`;
+        }).join('\n');
+        
+        return `Previous conversation:\n${summary}\n\nCurrent customer message: `;
+    }
+
+    async generateLLMResponse(userMessage) {
+        const startTime = performance.now();
+        
+        try {
+            // Check cache first
+            const cacheKey = this.generateCacheKey(userMessage);
+            const cachedResponse = this.responseCache.get(cacheKey);
+            
+            if (cachedResponse && Date.now() - cachedResponse.timestamp < this.cacheTimeout) {
+                console.log('[CHAT SIMULATOR] Using cached response');
+                await this.updateInteractionDetails(
+                    cachedResponse.data.interaction_details,
+                    cachedResponse.data.summary,
+                    cachedResponse.data.descriptions,
+                    cachedResponse.data.subtitles
+                );
+                const cacheTime = performance.now() - startTime;
+                console.log(`[CHAT SIMULATOR] Cached response time: ${cacheTime.toFixed(2)}ms`);
+                return cachedResponse.data.response;
+            }
+            
+            console.log('[CHAT SIMULATOR] Sending message to server:', userMessage);
+            
+            const response = await fetch('http://localhost:3003/simulator-api', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: userMessage,
+                    conversation_history: this.conversationHistory
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log('[CHAT SIMULATOR] Server response:', data);
+            
+            if (data.response && data.interaction_details && data.summary) {
+                // Cache the response
+                this.responseCache.set(cacheKey, {
+                    data: data,
+                    timestamp: Date.now()
+                });
+                
+                // Show agent response immediately
+                const totalTime = performance.now() - startTime;
+                console.log(`[CHAT SIMULATOR] Agent response time: ${totalTime.toFixed(2)}ms`);
+                
+                // Update trace waterfall with new execution trace
+                if (window.traceWaterfall) {
+                    window.traceWaterfall.generateNewTrace().catch(error => {
+                        console.error('[SIMULATOR] Error updating trace:', error);
+                    });
+                }
+                
+                // Update interaction details in background (don't await)
+                this.updateInteractionDetailsInBackground(
+                    data.interaction_details, 
+                    data.summary, 
+                    data.descriptions, 
+                    data.subtitles
+                );
+                
+                return data.response;
+            } else if (data.content) {
+                // Fallback for old format
+                return data.content.trim();
+            } else if (data.error) {
+                throw new Error(data.error);
+            } else {
+                throw new Error('Invalid response format from server');
+            }
+
+        } catch (error) {
+            console.error('[CHAT SIMULATOR] Error calling server:', error);
+            throw error;
+        }
+    }
+
+    generateCacheKey(userMessage) {
+        // Create a simple cache key based on the message content
+        // In a real app, you might want to include conversation history
+        return userMessage.toLowerCase().trim();
+    }
+
+    // Update interaction details in background (non-blocking)
+    async updateInteractionDetailsInBackground(interactionDetails, summary, descriptions, subtitles) {
+        try {
+            // Update interaction details with animation, including descriptions and subtitles
+            await this.updateInteractionDetails(
+                interactionDetails, 
+                summary, 
+                descriptions, 
+                subtitles
+            );
+        } catch (error) {
+            console.error('[SIMULATOR] Error updating interaction details in background:', error);
+        }
+    }
+
+    // Generate dynamic description for popover
+    async generateDynamicDescription(type, value, index) {
+        const prompts = {
+            topic: `You are a customer service AI expert. Generate a concise, specific description for a topic classification step.
+
+TOPIC: "${value}"
+CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+
+REQUIREMENTS:
+- Explain what this topic handles in customer service
+- Give 1-2 specific examples of customer questions
+- Be specific and avoid generic language
+- Keep under 50 words
+
+EXAMPLE GOOD RESPONSE:
+"Handles order tracking and delivery inquiries. Routes to order management system for real-time status updates."
+
+Description:`,
+            
+            action: `You are a customer service AI expert. Generate a concise, specific description for an action step.
+
+ACTION: "${value}"
+WORKFLOW POSITION: Action ${index + 1} of ${this.currentInteractionDetails?.actions?.length || 1}
+CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+
+REQUIREMENTS:
+- Explain what this specific action does
+- Mention the systems it interacts with
+- Be specific and avoid generic language
+- Keep under 50 words
+
+EXAMPLE GOOD RESPONSE:
+"Queries order database for status and tracking info. Updates customer record with inquiry timestamp."
+
+Description:`,
+            
+            variable: `You are a customer service AI expert. Generate a concise description for variables used in this interaction.
+
+VARIABLE COUNT: ${value}
+CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+
+REQUIREMENTS:
+- List 2-3 specific variable names that would be used
+- Explain what they do in this context
+- Be specific and avoid generic language
+- Keep under 50 words
+
+EXAMPLE GOOD RESPONSE:
+"Uses customer_id, order_number, and support_tier to personalize response and access relevant order data."
+
+Description:`,
+            
+            retrieval: `You are a customer service AI expert. Generate a concise description for a data retrieval step.
+
+RETRIEVAL SOURCE: "${value}"
+CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+
+REQUIREMENTS:
+- Explain what information was retrieved
+- Mention the database or system accessed
+- Be specific and avoid generic language
+- Keep under 50 words
+
+EXAMPLE GOOD RESPONSE:
+"Queried order management system for order status and tracking info. Retrieved customer profile with shipping preferences."
+
+Description:`,
+            
+            output: `You are a customer service AI expert. Generate a concise description for an output step.
+
+OUTPUT TYPE: "${value}"
+CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+
+REQUIREMENTS:
+- Explain how the response was formatted
+- Mention the delivery method and format
+- Be specific and avoid generic language
+- Keep under 50 words
+
+EXAMPLE GOOD RESPONSE:
+"Formatted response as structured chat message with order status and tracking link. Included embedded tracking button for easy access."
+
+Description:`
+        };
+
+        const prompt = prompts[type] || prompts.topic;
+        
+        try {
+            const response = await fetch('/api/generate-description', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    prompt: prompt,
+                    max_tokens: 80
+                })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                return result.description || this.getFallbackDescription(type, value);
+            } else {
+                throw new Error('Failed to generate description');
+            }
+        } catch (error) {
+            console.error('[SIMULATOR] Error calling LLM for dynamic description:', error);
+            return this.getFallbackDescription(type, value);
+        }
+    }
+
+    // Generate dynamic subtitle for popover
+    async generateDynamicSubtitle(type, value, index) {
+        const prompts = {
+            topic: `You are a customer service AI expert. Generate a concise, specific subtitle.
+
+TOPIC: "${value}"
+TOTAL TOPICS: ${this.currentInteractionDetails?.actions?.length + 3 || 5}
+
+REQUIREMENTS:
+- Be specific about what this topic does
+- Mention the selection criteria
+- Keep under 40 characters
+- Avoid generic words like "selected" or "chosen"
+
+EXAMPLE GOOD RESPONSES:
+"Order tracking & delivery"
+"Billing & payment support"
+"Technical troubleshooting"
+
+Subtitle:`,
+            
+            action: `You are a customer service AI expert. Generate a concise, specific subtitle.
+
+ACTION: "${value}"
+POSITION: ${index + 1}/${this.currentInteractionDetails?.actions?.length || 1}
+
+REQUIREMENTS:
+- Be specific about what this action does
+- Mention the workflow step
+- Keep under 40 characters
+- Avoid generic words
+
+EXAMPLE GOOD RESPONSES:
+"Query order database"
+"Process refund request"
+"Update customer profile"
+
+Subtitle:`,
+            
+            variable: `You are a customer service AI expert. Generate a concise, specific subtitle.
+
+VARIABLE COUNT: ${value}
+
+REQUIREMENTS:
+- Be specific about the data types
+- Mention the purpose
+- Keep under 40 characters
+- Avoid generic words
+
+EXAMPLE GOOD RESPONSES:
+"Customer & order data"
+"Profile & preference info"
+"Tracking & status vars"
+
+Subtitle:`,
+            
+            retrieval: `You are a customer service AI expert. Generate a concise, specific subtitle.
+
+RETRIEVAL SOURCE: "${value}"
+
+REQUIREMENTS:
+- Be specific about the data source
+- Mention what was accessed
+- Keep under 40 characters
+- Avoid generic words
+
+EXAMPLE GOOD RESPONSES:
+"Order management system"
+"Customer profile DB"
+"Knowledge base search"
+
+Subtitle:`,
+            
+            output: `You are a customer service AI expert. Generate a concise, specific subtitle.
+
+OUTPUT TYPE: "${value}"
+
+REQUIREMENTS:
+- Be specific about the format
+- Mention the delivery method
+- Keep under 40 characters
+- Avoid generic words
+
+EXAMPLE GOOD RESPONSES:
+"Structured chat response"
+"Rich message format"
+"Email template delivery"
+
+Subtitle:`
+        };
+
+        const prompt = prompts[type] || prompts.topic;
+        
+        try {
+            const response = await fetch('/api/generate-subtitle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    prompt: prompt,
+                    max_tokens: 30
+                })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                return result.subtitle || this.getFallbackSubtitle(type, value, this.currentInteractionDetails);
+            } else {
+                throw new Error('Failed to generate subtitle');
+            }
+        } catch (error) {
+            console.error('[SIMULATOR] Error calling LLM for dynamic subtitle:', error);
+            return this.getFallbackSubtitle(type, value, this.currentInteractionDetails);
+        }
+    }
+
+    // Create loading popover content
+    createLoadingPopoverContent(type, value) {
+        const icons = {
+            topic: 'img/Standard Icons/T/topic2.svg',
+            action: 'img/Standard Icons/F/flow.svg',
+            variable: 'img/Standard Icons/V/variable.svg',
+            retrieval: 'img/Standard Icons/D/database.svg',
+            output: 'img/Standard Icons/L/live_chat.svg'
+        };
+        
+        const icon = icons[type] || icons.topic;
+        
+        return `
+            <div class="popover-header">
+                <div class="popover-icon">
+                    <img src="${icon}" alt="${type} Icon">
+                </div>
+                <h4 class="popover-title">${value}</h4>
+            </div>
+            <div class="popover-description">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <span>Generating description...</span>
+                </div>
+            </div>
+        `;
+    }
+
+    // Create basic fallback popover content
+    createBasicPopoverContent(type, value, index) {
+        const icons = {
+            topic: 'img/Standard Icons/T/topic2.svg',
+            action: 'img/Standard Icons/F/flow.svg',
+            variable: 'img/Standard Icons/V/variable.svg',
+            retrieval: 'img/Standard Icons/D/database.svg',
+            output: 'img/Standard Icons/L/live_chat.svg'
+        };
+        
+        const icon = icons[type] || icons.topic;
+        const description = this.getFallbackDescription(type, value);
+        const subtitle = this.getFallbackSubtitle(type, value, this.currentInteractionDetails);
+        
+        return `
+            <div class="popover-header">
+                <div class="popover-icon">
+                    <img src="${icon}" alt="${type} Icon">
+                </div>
+                <h4 class="popover-title">${value}</h4>
+            </div>
+            <div class="popover-description">${description}</div>
+            <div class="popover-subtitle">${subtitle}</div>
+        `;
+    }
+
+    renderMarkdown(text) {
+        // Escape HTML first to prevent XSS
+        let html = this.escapeHtml(text);
+        
+        // Split into lines for better list processing
+        const lines = html.split('\n');
+        const processedLines = [];
+        let inList = false;
+        let listType = '';
+        let listItems = [];
+        
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            
+            // Check for unordered list items
+            const unorderedMatch = line.match(/^(\s*)[-*+]\s+(.+)$/);
+            // Check for ordered list items
+            const orderedMatch = line.match(/^(\s*)(\d+)\.\s+(.+)$/);
+            
+            if (unorderedMatch || orderedMatch) {
+                const match = unorderedMatch || orderedMatch;
+                const indent = match[1];
+                const content = unorderedMatch ? match[2] : match[3];
+                const currentType = unorderedMatch ? 'ul' : 'ol';
+                
+                // If we're starting a new list or continuing the same type
+                if (!inList || listType !== currentType) {
+                    // Close previous list if exists
+                    if (inList && listItems.length > 0) {
+                        processedLines.push(`<${listType}>${listItems.join('')}</${listType}>`);
+                        listItems = [];
+                    }
+                    inList = true;
+                    listType = currentType;
+                }
+                
+                // Process the list item content for inline markdown
+                let processedContent = content;
+                processedContent = this.processInlineMarkdown(processedContent);
+                
+                // For ordered lists, we need to ensure proper numbering
+                if (currentType === 'ol') {
+                    // Extract the original number from the line
+                    const numberMatch = line.match(/^(\s*)(\d+)\.\s+(.+)$/);
+                    if (numberMatch) {
+                        const originalNumber = parseInt(numberMatch[2]);
+                        // Add the number to the content to ensure it displays correctly
+                        listItems.push(`<li>${originalNumber}. ${processedContent}</li>`);
+                    } else {
+                        listItems.push(`<li>${processedContent}</li>`);
+                    }
+                } else {
+                    listItems.push(`<li>${processedContent}</li>`);
+                }
+            } else {
+                // Close list if we were in one
+                if (inList && listItems.length > 0) {
+                    processedLines.push(`<${listType}>${listItems.join('')}</${listType}>`);
+                    listItems = [];
+                    inList = false;
+                }
+                
+                // Process regular line for inline markdown
+                let processedLine = this.processInlineMarkdown(line);
+                processedLines.push(processedLine);
+            }
+        }
+        
+        // Close any remaining list
+        if (inList && listItems.length > 0) {
+            processedLines.push(`<${listType}>${listItems.join('')}</${listType}>`);
+        }
+        
+        // Join lines and process headers
+        html = processedLines.join('\n');
+        
+        // Headers: # Header, ## Header, ### Header
+        html = html.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+        html = html.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+        html = html.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+        
+        // Convert line breaks to <br> tags, but preserve list structure
+        html = html.replace(/\n/g, '<br>');
+        
+        // Clean up excessive line breaks
+        html = html.replace(/(<br>\s*){2,}/g, '<br>');
+        
+        // Remove <br> tags that are directly before or after list tags
+        html = html.replace(/(<br>\s*)(<[uo]l>)/g, '$2');
+        html = html.replace(/(<\/[uo]l>)(\s*<br>)/g, '$1');
+        
+        return html;
+    }
+
+    processInlineMarkdown(text) {
+        // Bold: **text** or __text__
+        text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        text = text.replace(/__(.*?)__/g, '<strong>$1</strong>');
+        
+        // Italic: *text* or _text_ (but not inside code blocks)
+        text = text.replace(/(?<!`)\*(?!`)([^*`]+?)(?<!`)\*(?!`)/g, '<em>$1</em>');
+        text = text.replace(/(?<!`)_(?!`)([^_`]+?)(?<!`)_(?!`)/g, '<em>$1</em>');
+        
+        // Inline code: `text`
+        text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+        
+        // Links: [text](url)
+        text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        
+        return text;
+    }
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    renderMessages() {
+        const messagesContainer = document.getElementById('chat-messages');
+        if (!messagesContainer) {
+            console.error('[CHAT SIMULATOR] Messages container not found');
+            return;
+        }
+
+        console.log('[CHAT SIMULATOR] Rendering', this.chatMessages.length, 'messages');
+        console.log('[CHAT SIMULATOR] Container scrollHeight:', messagesContainer.scrollHeight);
+        console.log('[CHAT SIMULATOR] Container clientHeight:', messagesContainer.clientHeight);
+
+        messagesContainer.innerHTML = this.chatMessages.map(message => {
+            const isAssistant = message.type === 'assistant';
+            const messageClass = isAssistant ? 'chat-message chat-assistant-message' : 'chat-message chat-user-message';
+            const bubbleClass = isAssistant ? 'chat-message-bubble chat-assistant-bubble' : 'chat-message-bubble chat-user-bubble';
+            
+            // Handle typing indicator - render as plain text without bubble
+            if (message.isTyping) {
+                return `
+                    <div class="${messageClass}">
+                        <div class="chat-typing-text">
+                            <div class="message-content">${message.content}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Apply markdown rendering for assistant messages
+            const messageContent = isAssistant ? this.renderMarkdown(message.content) : this.escapeHtml(message.content);
+            
+            return `
+                <div class="${messageClass}">
+                    <div class="${bubbleClass}">
+                        <div class="message-content">${messageContent}</div>
+                    </div>
+                    <div class="chat-message-meta ${isAssistant ? 'chat-assistant-meta' : 'chat-user-meta'}">
+                        ${isAssistant ? `<span class="chat-sender">${message.sender}</span> • ` : ''}
+                        <span class="chat-timestamp">${message.timestamp}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // Scroll to bottom with multiple approaches to ensure it works
+        const scrollToBottom = () => {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            // Also try using scrollIntoView as a fallback
+            const lastMessage = messagesContainer.lastElementChild;
+            if (lastMessage) {
+                lastMessage.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+        };
+        
+        // Use requestAnimationFrame to ensure DOM is updated
+        requestAnimationFrame(() => {
+            scrollToBottom();
+        });
+        
+        console.log('[CHAT SIMULATOR] Scrolled to bottom, scrollTop:', messagesContainer.scrollTop);
+        console.log('[CHAT SIMULATOR] Can scroll:', messagesContainer.scrollHeight > messagesContainer.clientHeight);
+        console.log('[CHAT SIMULATOR] Container dimensions - scrollHeight:', messagesContainer.scrollHeight, 'clientHeight:', messagesContainer.clientHeight, 'offsetHeight:', messagesContainer.offsetHeight);
+    }
+
+    addMessage(content, type = 'user') {
+        const now = new Date();
+        const timestamp = now.toLocaleTimeString('en-US', { 
+            hour: 'numeric', 
+            minute: '2-digit',
+            hour12: true 
+        }).toLowerCase();
+
+        const message = {
+            type: type,
+            content: content,
+            timestamp: timestamp,
+            sender: type === 'assistant' ? this.agentName : undefined
+        };
+
+        this.chatMessages.push(message);
+        
+        // Add to conversation history
+        this.conversationHistory.push({
+            role: type === 'user' ? 'user' : 'assistant',
+            content: content,
+            timestamp: now.toISOString()
+        });
+        
+        this.renderMessages();
+    }
+
+    setupEventListeners() {
+        const chatInput = document.getElementById('chat-input');
+        const voiceButton = document.getElementById('chat-voice-button');
+        const messagesContainer = document.getElementById('chat-messages');
+
+        if (chatInput) {
+            chatInput.addEventListener('keypress', async (e) => {
+                if (e.key === 'Enter' && chatInput.value.trim()) {
+                    const message = chatInput.value.trim();
+                    this.addMessage(message, 'user');
+                    chatInput.value = '';
+                    
+                    // Show typing indicator
+                    this.addTypingIndicator();
+                    
+                    // Generate LLM response
+                    try {
+                        const response = await this.generateLLMResponse(message);
+                        this.removeTypingIndicator();
+                        this.addMessage(response, 'assistant');
+                    } catch (error) {
+                        this.removeTypingIndicator();
+                        this.addMessage("I'm here to help! How can I assist you today?", 'assistant');
+                        
+                        // Update interaction details with error state
+                        await this.updateInteractionDetails({
+                            topic: 'Error',
+                            actions: ['Error Handling'],
+                            variables: [],
+                            retrieval: 'None',
+                            output: 'Error Response'
+                        }, 'The agent encountered an error while processing the request and provided a fallback response.');
+                    }
+                }
+            });
+        }
+
+        if (voiceButton) {
+            voiceButton.addEventListener('click', () => {
+                console.log('[CHAT SIMULATOR] Voice button clicked');
+                // Voice functionality can be added here
+            });
+        }
+
+        // Add global click listener to hide popovers when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.popover') && !e.target.closest('.step-link')) {
+                this.hidePopover();
+            }
+        });
+
+        console.log('[SIMULATOR] Event listeners set up');
+    }
+
+    // Generate all popover descriptions in a single LLM call
+    async generateAllPopoverDescriptions() {
+        console.log('[SIMULATOR] Generating all popover descriptions in single call...');
+        
+        const stepLinks = this.rightPanel.querySelectorAll('.step-link');
+        const descriptions = {};
+        const subtitles = {};
+        
+        try {
+            // Prepare all steps for batch generation
+            const steps = [];
+            for (let i = 0; i < stepLinks.length; i++) {
+                const link = stepLinks[i];
+                const type = link.dataset.type;
+                const value = link.dataset.value;
+                const index = link.dataset.index;
+                
+                if (type && value) {
+                    steps.push({ type, value, index });
+                }
+            }
+            
+            if (steps.length === 0) {
+                console.log('[SIMULATOR] No steps to generate descriptions for');
+                return;
+            }
+            
+            // Generate all descriptions in a single API call
+            const batchResult = await this.generateBatchDescriptions(steps);
+            
+            // Store the results
+            this.currentDescriptions = batchResult.descriptions;
+            this.currentSubtitles = batchResult.subtitles;
+            
+            console.log('[SIMULATOR] All popover descriptions generated successfully in single call');
+            
+        } catch (error) {
+            console.error('[SIMULATOR] Error generating batch descriptions:', error);
+            
+            // Fallback to individual generation
+            console.log('[SIMULATOR] Falling back to individual generation...');
+            await this.generateIndividualDescriptions(stepLinks);
+        }
+    }
+
+    // Generate all descriptions in a single LLM call
+    async generateBatchDescriptions(steps) {
+        const prompt = this.createBatchDescriptionPrompt(steps);
+        
+        try {
+            const response = await fetch('/api/generate-batch-descriptions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    prompt: prompt,
+                    steps: steps,
+                    max_tokens: 500
+                })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                return {
+                    descriptions: result.descriptions || {},
+                    subtitles: result.subtitles || {}
+                };
+            } else {
+                throw new Error('Failed to generate batch descriptions');
+            }
+        } catch (error) {
+            console.error('[SIMULATOR] Error calling LLM for batch descriptions:', error);
+            throw error;
+        }
+    }
+
+    // Create batch prompt for all descriptions
+    createBatchDescriptionPrompt(steps) {
+        let prompt = `You are a customer service AI expert. Generate specific descriptions and subtitles for multiple interaction steps.
+
+IMPORTANT REQUIREMENTS:
+- For TOPIC subtitles: Say "Selected from X topics" (where X is the number of available topics)
+- For ACTION subtitles: Say "Selected from X actions" (where X is the number of available actions)
+- For VARIABLE descriptions: List the actual variable names used, e.g., "Used variables: guest_name, room_number, preferences"
+- For VARIABLE subtitles: Say "X local and Y global variables" (where X and Y are counts)
+- For RETRIEVAL descriptions: Show the retrieved text chunk in quotes with ellipses, e.g., '"...Our hotel services include room service, spa treatments..."'
+- For RETRIEVAL subtitles: Show the document title, e.g., "Hotel Services Guide"
+
+Please provide a JSON response with "descriptions" and "subtitles" objects containing the following keys:`;
+
+        steps.forEach((step, i) => {
+            const key = step.type === 'action' ? `action_${step.index}` : step.type;
+            prompt += `\n- ${key}: ${step.type} "${step.value}"`;
+        });
+
+        prompt += `\n\nExample format:
+{
+  "descriptions": {
+    "topic": "Classified customer inquiry as 'Room Services' to route to appropriate handling workflow.",
+    "action_0": "Executed 'Get Room Service Menu' workflow to process customer request.",
+    "variable": "Used variables: guest_name, room_number, dietary_preferences",
+    "retrieval": '"...Our room service menu includes breakfast, lunch, dinner, and late-night options..."',
+    "output": "Formatted response as Text Response for optimal delivery."
+  },
+  "subtitles": {
+    "topic": "Selected from 10 topics",
+    "action_0": "Selected from 25 actions",
+    "variable": "2 local and 1 global variables",
+    "retrieval": "Hotel Services Guide",
+    "output": "Response format optimized"
+  }
+}
+
+Please generate descriptions and subtitles for:`;
+
+        steps.forEach((step, i) => {
+            const key = step.type === 'action' ? `action_${step.index}` : step.type;
+            prompt += `\n${i + 1}. ${key}: ${step.type} "${step.value}"`;
+        });
+
+        return prompt;
+    }
+
+    // Fallback to individual generation
+    async generateIndividualDescriptions(stepLinks) {
+        const descriptions = {};
+        const subtitles = {};
+        
+        for (let i = 0; i < stepLinks.length; i++) {
+            const link = stepLinks[i];
+            const type = link.dataset.type;
+            const value = link.dataset.value;
+            const index = link.dataset.index;
+            
+            if (type && value) {
+                try {
+                    console.log(`[SIMULATOR] Generating individual description for ${type}: ${value}`);
+                    
+                    // Generate description and subtitle
+                    const description = await this.generateDynamicDescription(type, value, index);
+                    const subtitle = await this.generateDynamicSubtitle(type, value, index);
+                    
+                    // Store with appropriate key
+                    const key = type === 'action' ? `action_${index}` : type;
+                    descriptions[key] = description;
+                    subtitles[key] = subtitle;
+                    
+                    console.log(`[SIMULATOR] Generated individual description for ${key}`);
+                } catch (error) {
+                    console.error(`[SIMULATOR] Error generating individual description for ${type}:`, error);
+                    // Use fallback descriptions
+                    const key = type === 'action' ? `action_${index}` : type;
+                    descriptions[key] = this.getFallbackDescription(type, value);
+                    subtitles[key] = this.getFallbackSubtitle(type, value, this.currentInteractionDetails);
+                }
+            }
+        }
+        
+        // Store the generated descriptions and subtitles
+        this.currentDescriptions = descriptions;
+        this.currentSubtitles = subtitles;
+    }
+
+
+
+    // Method to set up popover event listeners
+    setupPopoverListeners() {
+        const stepLinks = this.rightPanel.querySelectorAll('.step-link');
+        console.log(`[SIMULATOR] Setting up popover listeners for ${stepLinks.length} step links`);
+        
+        stepLinks.forEach(link => {
+            link.addEventListener('mouseenter', (e) => {
+                const type = e.target.dataset.type;
+                const value = e.target.dataset.value;
+                const index = e.target.dataset.index;
+                console.log(`[SIMULATOR] Mouse enter on step link: ${type} = ${value}`);
+                
+                if (type && value && this.currentDescriptions && this.currentSubtitles) {
+                    // Use pre-generated descriptions
+                    const description = this.getDescriptionForStep(type, index);
+                    const subtitle = this.getSubtitleForStep(type, index);
+                    const content = this.createPopoverContentFromData(type, value, description, subtitle);
+                    this.showPopover(e.target, content);
+                }
+            });
+            
+            link.addEventListener('mouseleave', () => {
+                console.log('[SIMULATOR] Mouse leave on step link, hiding popover');
+                this.hidePopover();
+            });
+        });
+    }
+
+    // Helper method to get description for a step
+    getDescriptionForStep(type, index) {
+        if (type === 'action' && index !== undefined) {
+            return this.currentDescriptions[`action_${index}`] || this.getFallbackDescription(type, 'action');
+        }
+        return this.currentDescriptions[type] || this.getFallbackDescription(type, 'value');
+    }
+
+    // Helper method to get subtitle for a step
+    getSubtitleForStep(type, index) {
+        if (type === 'action' && index !== undefined) {
+            return this.currentSubtitles[`action_${index}`] || this.getFallbackSubtitle(type, 'action', this.currentInteractionDetails);
+        }
+        return this.currentSubtitles[type] || this.getFallbackSubtitle(type, 'value', this.currentInteractionDetails);
+    }
+
+    // Create popover content from pre-generated data
+    createPopoverContentFromData(type, data, description, subtitle) {
+        const icons = {
+            topic: 'img/Standard Icons/T/topic2.svg',
+            action: 'img/Standard Icons/F/flow.svg',
+            variable: 'img/Standard Icons/V/variable.svg',
+            retrieval: 'img/Standard Icons/D/database.svg',
+            output: 'img/Standard Icons/L/live_chat.svg'
+        };
+        
+        const icon = icons[type] || icons.topic;
+        
+        // Clean up description and subtitle by removing quotes
+        const cleanDescription = description.replace(/^["']|["']$/g, '').trim();
+        const cleanSubtitle = subtitle.replace(/^["']|["']$/g, '').trim();
+        
+        // For variables, use the full text instead of just the number
+        let title = data;
+        if (type === 'variable') {
+            title = `${data} variables`;
+        }
+        
+        return `
+            <div class="popover-header">
+                <div class="popover-icon">
+                    <img src="${icon}" alt="${type} Icon">
+                </div>
+                <h4 class="popover-title">${title}</h4>
+            </div>
+            <div class="popover-description">${cleanDescription}</div>
+            <div class="popover-subtitle">${cleanSubtitle}</div>
+        `;
+    }
+
+    addTypingIndicator() {
+        // Array of cheeky loading messages
+        const loadingMessages = [
+            "Getting to work...",
+            "One moment...",
+            "Hold tight...",
+            "Working on it...",
+            "Thinking hard...",
+            "Finding the best answer...",
+            "Hang on...",
+            "Just a second...",
+            "Processing...",
+            "Just a moment...",
+            "Please wait...",
+            "Hold on...",
+            "One moment...",
+            "Working on it...",
+            "Just a second..."
+        ];
+        
+        // Randomly select a loading message
+        const randomMessage = loadingMessages[Math.floor(Math.random() * loadingMessages.length)];
+        
+        const typingMessage = {
+            type: 'assistant',
+            content: randomMessage,
+            timestamp: this.getCurrentTime(),
+            sender: this.agentName,
+            isTyping: true
+        };
+        
+        this.chatMessages.push(typingMessage);
+        this.renderMessages();
+    }
+
+    removeTypingIndicator() {
+        this.chatMessages = this.chatMessages.filter(msg => !msg.isTyping);
+        this.renderMessages();
+    }
+
+    // Method to update left panel content
+    updateLeftPanel(content) {
+        if (this.leftPanel) {
+            this.leftPanel.querySelector('.panel-content').innerHTML = content;
+        }
+    }
+
+    // Method to update right panel content
+    updateRightPanel(content) {
+        if (this.rightPanel) {
+            this.rightPanel.querySelector('.panel-content').innerHTML = content;
+        }
+    }
+
+    // Method to reset simulator state
+    reset() {
+        console.log('[SIMULATOR] Resetting simulator...');
+        this.chatMessages = [];
+        this.conversationHistory = [];
+        this.currentInteractionDetails = null;
+        this.isAnimating = false;
+        this.responseCache.clear(); // Clear cache on reset
+        this.initializePanels();
+    }
+
+    // Method to clear cache
+    clearCache() {
+        console.log('[SIMULATOR] Clearing response cache...');
+        this.responseCache.clear();
+    }
+
+    // Method to clear interaction details and show empty state
+    clearInteractionDetails() {
+        this.currentInteractionDetails = null;
+        this.isAnimating = false;
+        this.showEmptyState();
+    }
+
+    // Method to destroy simulator instance
+    destroy() {
+        console.log('[SIMULATOR] Destroying simulator...');
+        this.isInitialized = false;
+        // Clean up any resources, event listeners, etc.
+    }
+}
+
+// Create global simulator instance
+window.simulator = new Simulator();
+
+// Export for use in other modules
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = Simulator;
+}

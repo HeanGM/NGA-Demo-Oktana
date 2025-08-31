@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mention System Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 20px;
+        }
+        
+        .test-editor {
+            border: 1px solid #ccc;
+            padding: 10px;
+            min-height: 100px;
+            margin-bottom: 20px;
+        }
+        
+        /* Mention Menu Styles */
+        .mention-menu {
+            position: absolute;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            min-width: 250px;
+        }
+
+        .mention-menu-group {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .mention-menu-group:last-child {
+            border-bottom: none;
+        }
+
+        .mention-menu-group-header {
+            padding: 8px 12px;
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mention-menu-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.15s ease;
+        }
+
+        .mention-menu-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .mention-menu-item.selected {
+            background-color: #e3f2fd;
+        }
+
+        .mention-menu-item-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .mention-menu-item-text {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mention-menu-item-type {
+            font-size: 11px;
+            color: #6c757d;
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: auto;
+        }
+
+        code.inline-code {
+            background-color: #EDF4FF;
+            padding: 0px 8px 0px 4px !important;
+            border-radius: 99px !important;
+            font-size: 13px !important;
+            font-weight: 550 !important;
+            color: #0250D9 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        code.inline-code img {
+            width: 13px !important;
+            height: 13px;
+            border-radius: 100%;
+        }
+
+        code.inline-code:hover {
+            background-color: #D6E6FF !important;
+            cursor: pointer !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mention System Test</h1>
+    <p>Type "@" in the editor below to test the mention system:</p>
+    
+    <div class="test-editor" contenteditable="true">
+        Start typing here... Try typing "@" to see the mention menu.
+    </div>
+    
+    <div id="output">
+        <h3>Debug Output:</h3>
+        <div id="debug"></div>
+    </div>
+
+    <script>
+        let mentionMenu = null;
+        let mentionMenuVisible = false;
+        let selectedMentionIndex = 0;
+
+        // Mention data from af-script.yaml
+        const mentionData = {
+            topics: [
+                { name: 'Room Services', value: 'room_services', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'Dining Reservations', value: 'dining_reservations', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'Spa Wellness', value: 'spa_wellness', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'Transportation Services', value: 'transportation_services', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'Local Attractions', value: 'local_attractions', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'Hotel Amenities', value: 'hotel_amenities', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'Billing Questions', value: 'billing_questions', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'General Inquiries', value: 'general_inquiries', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'Emergency Assistance', value: 'emergency_assistance', icon: 'img/Standard Icons/T/topic2.svg' },
+                { name: 'Off Topic', value: 'Off_Topic', icon: 'img/Standard Icons/T/topic2.svg' }
+            ],
+            actions: [
+                { name: 'Get Room Service Menu', value: 'Get_Room_Service_Menu', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Request Housekeeping', value: 'Request_Housekeeping', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Update Guest Preferences', value: 'Update_Guest_Preferences', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Restaurant Availability', value: 'Get_Restaurant_Availability', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Restaurant Recommendations', value: 'Get_Restaurant_Recommendations', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Cancel Dining Reservation', value: 'Cancel_Dining_Reservation', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Spa Services', value: 'Get_Spa_Services', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Book Spa Appointment', value: 'Book_Spa_Appointment', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Wellness Activities', value: 'Get_Wellness_Activities', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Request Airport Transfer', value: 'Request_Airport_Transfer', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Local Transportation', value: 'Get_Local_Transportation', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Book Car Service', value: 'Book_Car_Service', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Local Attractions', value: 'Get_Local_Attractions', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Book Attraction Tickets', value: 'Book_Attraction_Tickets', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Event Recommendations', value: 'Get_Event_Recommendations', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Hotel Amenities', value: 'Get_Hotel_Amenities', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Reserve Facility', value: 'Reserve_Facility', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Business Services', value: 'Get_Business_Services', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Get Guest Billing', value: 'Get_Guest_Billing', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Process Payment', value: 'Process_Payment', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Dispute Charge', value: 'Dispute_Charge', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Emergency Contact', value: 'Emergency_Contact', icon: 'img/Standard Icons/F/flow.svg' },
+                { name: 'Medical Assistance', value: 'Medical_Assistance', icon: 'img/Standard Icons/F/flow.svg' }
+            ]
+        };
+
+        function log(message) {
+            const debug = document.getElementById('debug');
+            debug.innerHTML += '<div>' + new Date().toLocaleTimeString() + ': ' + message + '</div>';
+            debug.scrollTop = debug.scrollHeight;
+        }
+
+        // Mention Menu Functions
+        function createMentionMenu() {
+            const menu = document.createElement('div');
+            menu.className = 'mention-menu';
+            menu.style.display = 'none';
+            document.body.appendChild(menu);
+            return menu;
+        }
+
+        function showMentionMenu(query = '', position = null) {
+            log('Showing menu with query: ' + query);
+            
+            if (!mentionMenu) {
+                mentionMenu = createMentionMenu();
+            }
+
+            // Filter items based on query
+            const filteredTopics = mentionData.topics.filter(item => 
+                item.name.toLowerCase().includes(query.toLowerCase())
+            );
+            const filteredActions = mentionData.actions.filter(item => 
+                item.name.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            log('Filtered topics: ' + filteredTopics.length + ', actions: ' + filteredActions.length);
+
+            // Build menu HTML
+            let menuHTML = '';
+            
+            if (filteredTopics.length > 0) {
+                menuHTML += '<div class="mention-menu-group">';
+                menuHTML += '<div class="mention-menu-group-header">Topics</div>';
+                filteredTopics.forEach((item, index) => {
+                    menuHTML += `
+                        <div class="mention-menu-item" data-type="topic" data-value="${item.value}" data-index="${index}">
+                            <img src="${item.icon}" alt="Topic" class="mention-menu-item-icon">
+                            <span class="mention-menu-item-text">${item.name}</span>
+                            <span class="mention-menu-item-type">Topic</span>
+                        </div>
+                    `;
+                });
+                menuHTML += '</div>';
+            }
+
+            if (filteredActions.length > 0) {
+                menuHTML += '<div class="mention-menu-group">';
+                menuHTML += '<div class="mention-menu-group-header">Actions</div>';
+                filteredActions.forEach((item, index) => {
+                    const actionIndex = index + filteredTopics.length;
+                    menuHTML += `
+                        <div class="mention-menu-item" data-type="action" data-value="${item.value}" data-index="${actionIndex}">
+                            <img src="${item.icon}" alt="Action" class="mention-menu-item-icon">
+                            <span class="mention-menu-item-text">${item.name}</span>
+                            <span class="mention-menu-item-type">Action</span>
+                        </div>
+                    `;
+                });
+                menuHTML += '</div>';
+            }
+
+            mentionMenu.innerHTML = menuHTML;
+
+            // Position menu
+            if (position) {
+                mentionMenu.style.left = position.x + 'px';
+                mentionMenu.style.top = position.y + 'px';
+            }
+
+            mentionMenu.style.display = 'block';
+            mentionMenuVisible = true;
+            selectedMentionIndex = 0;
+            updateMentionSelection();
+
+            // Add event listeners
+            addMentionMenuEventListeners();
+        }
+
+        function hideMentionMenu() {
+            if (mentionMenu) {
+                mentionMenu.style.display = 'none';
+                mentionMenuVisible = false;
+            }
+        }
+
+        function updateMentionSelection() {
+            const items = mentionMenu.querySelectorAll('.mention-menu-item');
+            items.forEach((item, index) => {
+                item.classList.toggle('selected', index === selectedMentionIndex);
+            });
+        }
+
+        function addMentionMenuEventListeners() {
+            const items = mentionMenu.querySelectorAll('.mention-menu-item');
+            
+            items.forEach(item => {
+                item.addEventListener('click', () => {
+                    const value = item.dataset.value;
+                    const type = item.dataset.type;
+                    log('Selected: ' + type + ' - ' + value);
+                    insertMention(value, type);
+                    hideMentionMenu();
+                });
+            });
+        }
+
+        function insertMention(value, type) {
+            const editor = document.querySelector('.test-editor');
+            
+            // Create the mention HTML
+            const iconPath = type === 'topic' ? 'img/Standard Icons/T/topic2.svg' : 'img/Standard Icons/F/flow.svg';
+            const displayName = value.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+            
+            const mentionHTML = `<code class="inline-code"><img src="${iconPath}" alt="${displayName}" />${displayName}<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>`;
+
+            // Get the current selection
+            const selection = window.getSelection();
+            if (selection.rangeCount === 0) return;
+
+            const range = selection.getRangeAt(0);
+            
+            // Remove the @ symbol and any following text
+            const text = range.startContainer.textContent || '';
+            const beforeCursor = text.substring(0, range.startOffset);
+            const atMatch = beforeCursor.match(/@(\w*)$/);
+            
+            if (atMatch) {
+                // Calculate the start position of the @ symbol
+                const atStart = range.startOffset - atMatch[0].length;
+                
+                // Create a new range to delete the @ symbol and following text
+                const deleteRange = document.createRange();
+                deleteRange.setStart(range.startContainer, atStart);
+                deleteRange.setEnd(range.endContainer, range.endOffset);
+                deleteRange.deleteContents();
+                
+                // Insert the mention HTML
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = mentionHTML;
+                
+                // Insert the mention
+                deleteRange.insertNode(tempDiv.firstChild);
+                
+                // Move cursor after the inserted mention
+                deleteRange.collapse(false);
+                selection.removeAllRanges();
+                selection.addRange(deleteRange);
+            }
+        }
+
+        function handleMentionKeydown(event) {
+            if (!mentionMenuVisible) return;
+
+            const items = mentionMenu.querySelectorAll('.mention-menu-item');
+            const itemCount = items.length;
+
+            switch (event.key) {
+                case 'ArrowDown':
+                    event.preventDefault();
+                    selectedMentionIndex = (selectedMentionIndex + 1) % itemCount;
+                    updateMentionSelection();
+                    break;
+                case 'ArrowUp':
+                    event.preventDefault();
+                    selectedMentionIndex = selectedMentionIndex === 0 ? itemCount - 1 : selectedMentionIndex - 1;
+                    updateMentionSelection();
+                    break;
+                case 'Enter':
+                    event.preventDefault();
+                    if (items[selectedMentionIndex]) {
+                        const value = items[selectedMentionIndex].dataset.value;
+                        const type = items[selectedMentionIndex].dataset.type;
+                        insertMention(value, type);
+                        hideMentionMenu();
+                    }
+                    break;
+                case 'Escape':
+                    event.preventDefault();
+                    hideMentionMenu();
+                    break;
+            }
+        }
+
+        function getCaretPosition(element) {
+            const selection = window.getSelection();
+            if (selection.rangeCount === 0) return 0;
+            
+            const range = selection.getRangeAt(0);
+            const preCaretRange = range.cloneRange();
+            preCaretRange.selectNodeContents(element);
+            preCaretRange.setEnd(range.endContainer, range.endOffset);
+            return preCaretRange.toString().length;
+        }
+
+        function getCaretCoordinates(element, position) {
+            const selection = window.getSelection();
+            if (selection.rangeCount === 0) {
+                return { x: 0, y: 0 };
+            }
+            
+            const range = selection.getRangeAt(0);
+            const rect = range.getBoundingClientRect();
+            
+            return {
+                x: rect.left,
+                y: rect.bottom + 5
+            };
+        }
+
+        // Setup mention detection
+        function setupMentionDetection() {
+            const editor = document.querySelector('.test-editor');
+            
+            editor.addEventListener('input', (event) => {
+                const text = editor.textContent || '';
+                const cursorPosition = getCaretPosition(editor);
+                const beforeCursor = text.substring(0, cursorPosition);
+                
+                // Check for @ symbol
+                const atMatch = beforeCursor.match(/@(\w*)$/);
+                if (atMatch) {
+                    const query = atMatch[1];
+                    const position = getCaretCoordinates(editor, cursorPosition);
+                    log('@ detected, query: ' + query);
+                    showMentionMenu(query, position);
+                } else if (mentionMenuVisible) {
+                    hideMentionMenu();
+                }
+            });
+
+            editor.addEventListener('keydown', handleMentionKeydown);
+
+            // Listen for clicks to hide menu when clicking outside
+            document.addEventListener('click', (event) => {
+                if (mentionMenuVisible && !mentionMenu.contains(event.target)) {
+                    hideMentionMenu();
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupMentionDetection();
+            log('Mention system initialized');
+        });
+    </script>
+</body>
+</html>

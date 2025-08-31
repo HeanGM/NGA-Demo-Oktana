@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator</title>
+    <link rel="stylesheet" href="slds-plus.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Simulator specific styles */
+        .simulator-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            background-color: white;
+            padding: 16px;
+            box-sizing: border-box;
+            border-radius: 66px;
+        }
+
+        .simulator-content {
+            display: flex;
+            flex: 1;
+            gap: 16px;
+            min-height: 0; /* Important for flex child */
+        }
+
+        .simulator-panel {
+            flex: 1;
+            box-sizing: border-box;
+            overflow: auto;
+        }
+
+        .simulator-panel-left {
+            background-color: #ffffff;
+        }
+
+        .simulator-panel-right {
+            background-color: #ffffff;
+        }
+
+        /* Ensure proper flex behavior */
+        .simulator-container * {
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div class="simulator-container">
+        <div class="simulator-content">
+            <div class="simulator-panel simulator-panel-left" id="simulator-left-panel">
+                <!-- Left panel content will be added here -->
+            </div>
+            <div class="simulator-panel simulator-panel-right" id="simulator-right-panel">
+                <!-- Right panel content will be added here -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="simulator.js"></script>
+</body>
+</html>

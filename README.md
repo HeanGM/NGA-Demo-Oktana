@@ -1,0 +1,279 @@
+# Agentforce Builder
+
+A modern, high-performance web-based interface for building and configuring AI agents with seamless Salesforce Lightning Design System (SLDS) integration. This tool provides an intuitive environment for creating, testing, and deploying AI agents with enterprise-grade architecture.
+
+## 🚀 Features
+
+### Core Functionality
+- **📁 File Tree Explorer**: Navigate and manage agent configuration files with real-time updates
+- **💻 Monaco Code Editor**: Advanced code editing with syntax highlighting, autocomplete, and error detection
+- **🤖 AI Assistant**: Built-in intelligent assistant for guidance, troubleshooting, and best practices
+- **🧪 Agent Simulator**: Comprehensive testing environment for agent behavior simulation
+- **🎨 SLDS Integration**: Native Salesforce Lightning Design System components and styling
+
+### Advanced Capabilities
+- **🔄 Real-time File Operations**: Save, load, and manage configuration files with instant feedback
+- **📊 Structured Data Generation**: AI-powered generation of descriptions, subtitles, and metadata
+- **🔧 Configuration Management**: Centralized configuration with environment variable support
+- **🌐 API Integration**: Seamless integration with OpenAI API for enhanced AI capabilities
+- **📱 Responsive Design**: Optimized for desktop and mobile devices
+
+## 🏗️ Architecture
+
+### Design Principles
+This codebase follows enterprise-grade architectural best practices:
+
+- **DRY (Don't Repeat Yourself)**: Shared values and logic are centralized in dedicated modules
+- **Single Source of Truth**: Each piece of functionality has one authoritative location
+- **Modular Design**: Components are self-contained with clear interfaces and responsibilities
+- **Performance Optimized**: Minimal redundant calculations and efficient DOM updates
+- **Extensible**: Easy to add new features without modifying existing code
+- **Open/Closed Principle**: Open for extension, closed for modification
+
+### System Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │   Backend       │    │   External      │
+│   (index.html)  │◄──►│   (server.py)   │◄──►│   APIs          │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Monaco Editor │    │   File Handler  │    │   OpenAI API    │
+│   Simulator     │    │   AI Assistant  │    │   SLDS Assets   │
+│   SLDS UI       │    │   Config Mgmt   │    │   Fonts/Icons   │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
+## 🧪 Simulator Tab
+
+The Simulator provides a dedicated testing environment for agent behavior validation:
+
+### Features
+- **Dual Panel Interface**: Left panel for controls, right panel for simulation output
+- **Conversation History**: Maintains context across multiple interactions
+- **Structured Responses**: JSON-formatted responses with detailed interaction metadata
+- **Real-time Processing**: Instant feedback and response generation
+- **Error Handling**: Graceful fallbacks and error recovery
+
+### Usage
+1. Click the **"Simulator"** tab to switch from the code editor view
+2. The simulator interface displays with two side-by-side panels
+3. Enter test messages to simulate agent interactions
+4. View detailed interaction metadata and response analysis
+5. Click **"Agent Summary"** tab to return to the code editor view
+
+### API Endpoints
+- `POST /simulator-api`: Process simulator requests with conversation context
+- `POST /claude-api`: Handle general AI assistant interactions
+- `POST /api/generate-description`: Generate detailed descriptions
+- `POST /api/generate-subtitle`: Generate concise subtitles
+
+## 🛠️ Development
+
+### Prerequisites
+- **Python 3.6+**: Required for server functionality
+- **Modern Browser**: Chrome, Firefox, Safari, or Edge with ES6+ support
+- **Network Access**: For API integrations and external resources
+
+### Installation
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd "NGA Demo"
+   ```
+
+2. **Install dependencies** (Python standard library only):
+   ```bash
+   # No external dependencies required
+   # Python standard library modules are used
+   ```
+
+3. **Configure API keys** (optional):
+   ```bash
+   # Edit server.py or set environment variables
+   export OPENAI_API_KEY="your-api-key-here"
+   ```
+
+### Running the Application
+
+1. **Start the server**:
+   ```bash
+   python server.py
+   ```
+
+2. **Access the application**:
+   ```
+   http://localhost:3003
+   ```
+
+3. **Development mode**:
+   - Server runs on port 3003 by default
+   - Auto-reloads on file changes
+   - CORS enabled for development
+
+### Configuration
+
+The application uses a centralized configuration system:
+
+```python
+# config.py - Central configuration management
+class Config:
+    PORT = 3003
+    OPENAI_API_KEY = 'your-api-key'
+    DEFAULT_MODEL = 'gpt-4o'
+    MAX_TOKENS = 1024
+```
+
+### Environment Variables
+- `PORT`: Server port (default: 3003)
+- `OPENAI_API_KEY`: OpenAI API key for AI features
+- `DEFAULT_MODEL`: AI model to use (default: gpt-4o)
+- `MAX_TOKENS`: Maximum tokens for AI responses
+
+## 📁 File Structure
+
+```
+/
+├── 📄 index.html              # Main application interface
+├── 📄 server.py               # Python HTTP server with API endpoints
+├── 📄 config.py               # Centralized configuration management
+├── 📄 requirements.txt        # Python dependencies (standard library only)
+├── 📄 system_prompt.txt       # AI assistant system prompt
+├── 📄 simulator_prompt.txt    # Simulator-specific AI prompt
+├── 📄 af-script.yaml          # Agent configuration template
+│
+├── 📁 js/                     # JavaScript modules
+│   ├── 📄 assistant.js        # AI assistant functionality
+│   └── 📄 simulator.js        # Simulator tab functionality
+│
+├── 📁 img/                    # Visual assets
+│   ├── 📁 Avatar/            # User and assistant avatars
+│   ├── 📁 Standard Icons/    # SLDS standard icons
+│   ├── 📁 Utility Icons/     # Utility and action icons
+│   └── 📁 Action Icons/      # Action-specific icons
+│
+├── 📁 fonts/                  # Typography assets
+│   └── 📁 Avant Garde/       # Custom fonts
+│
+└── 📁 slds-icons/            # Salesforce Lightning Design System icons
+    ├── 📁 action/            # Action icons
+    ├── 📁 standard/          # Standard icons
+    ├── 📁 utility/           # Utility icons
+    └── 📁 doctype/           # Document type icons
+```
+
+## 🔧 API Reference
+
+### File Operations
+- `POST /save-file`: Save configuration files with validation
+- `GET /`: Serve static files and application interface
+
+### AI Integration
+- `POST /claude-api`: General AI assistant interactions
+- `POST /simulator-api`: Agent simulation with conversation context
+- `POST /api/generate-description`: Generate detailed descriptions
+- `POST /api/generate-subtitle`: Generate concise subtitles
+
+### Response Format
+```json
+{
+  "status": "success",
+  "content": "AI response content",
+  "interaction_details": {
+    "topic": "Order Management",
+    "actions": ["Fetch Order", "Get User"],
+    "variables": ["order_number", "email"],
+    "retrieval": "Database Query",
+    "output": "Text Response"
+  }
+}
+```
+
+## 🎨 Design System
+
+### SLDS Integration
+- **Native Components**: Built with Salesforce Lightning Design System
+- **Consistent Styling**: Unified design language across all interfaces
+- **Accessibility**: WCAG 2.1 AA compliant components
+- **Responsive**: Mobile-first responsive design
+
+### Custom Styling
+- **slds-plus.css**: Extended SLDS styles for custom components
+- **Typography**: Avant Garde font family for enhanced readability
+- **Icons**: Comprehensive icon library with multiple formats
+
+## 🚀 Performance Optimizations
+
+### Frontend
+- **Lazy Loading**: Icons and assets loaded on demand
+- **Efficient DOM Updates**: Minimal re-renders and optimized event handling
+- **Caching**: Browser caching for static assets
+- **Code Splitting**: Modular JavaScript architecture
+
+### Backend
+- **Connection Pooling**: Efficient HTTP connection management
+- **Error Handling**: Graceful error recovery and user feedback
+- **CORS Management**: Proper cross-origin resource sharing
+- **Memory Management**: Optimized for low memory footprint
+
+## 🔒 Security
+
+### API Security
+- **CORS Configuration**: Proper cross-origin request handling
+- **Input Validation**: Server-side validation for all inputs
+- **Error Sanitization**: Safe error messages without sensitive data
+- **API Key Management**: Secure API key handling with environment variables
+
+### Data Protection
+- **Local Storage**: No sensitive data stored in browser
+- **Secure Communication**: HTTPS-ready server configuration
+- **Input Sanitization**: XSS protection for user inputs
+
+## 🤝 Contributing
+
+### Development Guidelines
+1. **Follow Architectural Principles**: Maintain DRY, single source of truth, and modular design
+2. **Use SLDS Components**: Leverage existing Salesforce Lightning Design System
+3. **Test Thoroughly**: Ensure tab switching and responsive behavior work correctly
+4. **Document Changes**: Add inline comments and update documentation
+5. **Performance First**: Optimize for speed and efficiency
+
+### Code Standards
+- **JavaScript**: ES6+ with modular architecture
+- **Python**: PEP 8 compliant with type hints
+- **HTML/CSS**: Semantic HTML with SLDS classes
+- **Documentation**: Clear inline comments and README updates
+
+### Testing
+- **Manual Testing**: Test all tabs and responsive behavior
+- **API Testing**: Verify all endpoints return expected responses
+- **Cross-browser**: Test in Chrome, Firefox, Safari, and Edge
+- **Mobile Testing**: Verify responsive design on mobile devices
+
+## 📝 Changelog
+
+### Recent Updates
+- **Enhanced Simulator**: Added conversation history and structured responses
+- **Improved Configuration**: Centralized configuration management
+- **Performance Optimizations**: Reduced redundant calculations and API calls
+- **Better Error Handling**: Graceful fallbacks and user feedback
+- **Documentation**: Comprehensive README and inline documentation
+
+## 📄 License
+
+This project is proprietary software. All rights reserved.
+
+## 🆘 Support
+
+For technical support or questions:
+- Check the documentation in this README
+- Review the inline code comments
+- Test the simulator for behavior validation
+- Verify API key configuration for AI features
+
+---
+
+**Built with ❤️ using Salesforce Lightning Design System and modern web technologies**
