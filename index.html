@@ -3885,10 +3885,36 @@
                         ]
                     },
                     {
-                        name: "Slack",
-                        type: "file",
-                        icon: "img/Standard Icons/M/messaging_session.svg",
-                        iconBg: "#06a59a"
+                        name: "Email",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Configuration",
+                                type: "file",
+                                icon: "img/Standard Icons/M/messaging_session.svg",
+                                iconBg: "#06a59a"
+                            },
+                            {
+                                name: "Instructions",
+                                type: "file",
+                                icon: "img/Standard Icons/M/messaging_session.svg",
+                                iconBg: "#06a59a"
+                            },
+                            {
+                                name: "Response Formats",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Rich Link Response",
+                                        type: "file",
+                                        icon: "img/Standard Icons/P/post.svg",
+                                        iconBg: "#1b96ff"
+                                    }
+                                ]
+                            }
+                        ]
                     }
                 ]
             },
@@ -3917,7 +3943,7 @@
                 expanded: false,
                 children: [
                     {
-                        name: "Agent 1",
+                        name: "Billing Concierge",
                         type: "folder",
                         expanded: false,
                         children: [
@@ -3934,12 +3960,6 @@
                                 iconBg: "#032d60"
                             }
                         ]
-                    },
-                    {
-                        name: "Agent 2",
-                        type: "file",
-                        icon: "img/Standard Icons/A/agent_astro.svg",
-                        iconBg: "#032d60"
                     }
                 ]
             },
