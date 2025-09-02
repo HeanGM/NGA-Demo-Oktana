@@ -3003,7 +3003,7 @@
                             <span class="tab-text">Agent Summary</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
                         </div>
-                        <div class="editor-tab" id="room-services-tab" data-tab="room-services">
+                        <div class="editor-tab" id="room-services-tab" data-tab="room-services" style="display: none;">
                             <img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon">
                             <span class="tab-text">Room Services</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
@@ -3584,7 +3584,7 @@
             {
                 name: "Topics",
                 type: "folder",
-                expanded: true,
+                expanded: false,
                 children: [
                     {
                         name: "Topic Selector",
@@ -3595,7 +3595,7 @@
                     {
                         name: "Room Services",
                         type: "folder",
-                        expanded: true,
+                        expanded: false,
                         children: [
                             {
                                 name: "Room Services",
@@ -3607,7 +3607,7 @@
                             {
                                 name: "Actions",
                                 type: "folder",
-                                expanded: true,
+                                expanded: false,
                                 children: [
                                     {
                                         name: "Get Room Service Menu",
@@ -3869,12 +3869,6 @@
                                 type: "file",
                                 icon: "img/Standard Icons/T/topic2.svg",
                                 iconBg: "#1b96ff"
-                            },
-                            {
-                                name: "Actions",
-                                type: "folder",
-                                expanded: false,
-                                children: []
                             }
                         ]
                     },
@@ -3920,12 +3914,6 @@
                                 type: "file",
                                 icon: "img/Standard Icons/T/topic2.svg",
                                 iconBg: "#1b96ff"
-                            },
-                            {
-                                name: "Actions",
-                                type: "folder",
-                                expanded: false,
-                                children: []
                             }
                         ]
                     }
@@ -4115,9 +4103,12 @@
                         // Handle file selection logic here
                         if (name === 'Room Services') {
                             console.log('[FILE TREE] Room Services file selected');
-                            // Switch to Room Services tab
+                            // Show and switch to Room Services tab
                             const roomServicesTab = document.getElementById('room-services-tab');
                             if (roomServicesTab) {
+                                // Show the tab if it was hidden
+                                roomServicesTab.style.display = 'flex';
+                                // Switch to Room Services tab
                                 roomServicesTab.click();
                             }
                         }
@@ -4506,6 +4497,8 @@ version: "1.0"`;
                     canvasContent.style.display = 'none';
                     canvasContent.classList.remove('active');
                     
+                    // Keep Room Services tab visible when switching to Simulator
+                    
                     // Initialize simulator if not already done
                     if (window.simulator && !window.simulator.isInitialized) {
                         window.simulator.init();
@@ -4526,6 +4519,8 @@ version: "1.0"`;
                     simulatorContent.classList.remove('active');
                     roomServicesContent.classList.remove('active');
                     roomServicesContent.style.display = 'none';
+                    
+                    // Keep Room Services tab visible when switching back to Agent Summary
                     
                     // Show appropriate content based on current mode
                     const currentMode = getCurrentMode();
