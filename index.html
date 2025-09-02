@@ -2376,45 +2376,20 @@
             font-size: 14px !important;
         }
 
-        /* Override any SLDS interference with bounce animation */
-        .message-content.assistant-message .bounce-animation,
-        .typing-indicator .message-content.assistant-message .bounce-animation,
-        .message.typing-indicator .message-content.assistant-message .bounce-animation {
-            display: flex !important;
-            align-items: center !important;
-            gap: 4px !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            width: auto !important;
-            height: auto !important;
-            background: none !important;
+        /* Loading message styles for typing indicator */
+        .loading-message {
+            font-size: 13px !important;
+            color: #6b7280 !important;
+            animation: fadeInOut 1.5s ease-in-out infinite !important;
         }
 
-        .message-content.assistant-message .bounce-animation .dot,
-        .typing-indicator .message-content.assistant-message .bounce-animation .dot,
-        .message.typing-indicator .message-content.assistant-message .bounce-animation .dot {
-            width: 6px !important;
-            height: 6px !important;
-            border-radius: 50% !important;
-            background-color: #0250d9 !important;
-            animation: bounce 1.4s ease-in-out infinite both !important;
-            display: block !important;
-            flex-shrink: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            border: none !important;
-            box-shadow: none !important;
-            /* Override any SLDS typing dot styles */
-            background-image: none !important;
-            background-size: auto !important;
-            background-position: initial !important;
-            background-repeat: initial !important;
-            /* Ensure our animation takes precedence */
-            animation-name: bounce !important;
-            animation-duration: 1.4s !important;
-            animation-timing-function: ease-in-out !important;
-            animation-iteration-count: infinite !important;
-            animation-direction: both !important;
+        @keyframes fadeInOut {
+            0%, 100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
         }
 
         .typing-animation {
@@ -2519,60 +2494,7 @@
             }
         }
 
-        /* Alternative: Bouncing dots */
-        .message .bounce-animation,
-        .assistant-message .bounce-animation,
-        .typing-indicator .bounce-animation {
-            display: flex !important;
-            align-items: center !important;
-            gap: 4px !important;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
 
-        .message .bounce-animation .dot,
-        .assistant-message .bounce-animation .dot,
-        .typing-indicator .bounce-animation .dot {
-            width: 6px !important;
-            height: 6px !important;
-            border-radius: 50% !important;
-            background-color: #0250d9 !important;
-            animation: bounce 1.4s ease-in-out infinite both !important;
-            display: block !important;
-            flex-shrink: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        .message .bounce-animation .dot:nth-child(1),
-        .assistant-message .bounce-animation .dot:nth-child(1),
-        .typing-indicator .bounce-animation .dot:nth-child(1) {
-            animation-delay: -0.32s !important;
-        }
-
-        .message .bounce-animation .dot:nth-child(2),
-        .assistant-message .bounce-animation .dot:nth-child(2),
-        .typing-indicator .bounce-animation .dot:nth-child(2) {
-            animation-delay: -0.16s !important;
-        }
-
-        @keyframes bounce {
-            0%, 80%, 100% {
-                transform: scale(0) !important;
-                opacity: 0.3 !important;
-                background-color: #0250d9 !important;
-            }
-            40% {
-                transform: scale(1) !important;
-                opacity: 1 !important;
-                background-color: #0250d9 !important;
-            }
-        }
-
-        /* Additional override to ensure our animation works */
-        .bounce-animation .dot {
-            animation: bounce 1.4s ease-in-out infinite both !important;
-        }
 
 
 

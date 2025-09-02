@@ -263,11 +263,7 @@ class AssistantPanel {
         typingDiv.innerHTML = `
             <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Assistant Avatar">
             <div class="message-content assistant-message">
-                <div class="bounce-animation">
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                </div>
+                <div class="loading-message">Getting things ready…</div>
             </div>
         `;
         
@@ -279,21 +275,38 @@ class AssistantPanel {
         
         console.log('[ASSISTANT] Showing typing indicator');
         
-        // Debug: Check if animation is applied
-        setTimeout(() => {
-            const dots = typingDiv.querySelectorAll('.dot');
-            console.log('[ASSISTANT] Found dots:', dots.length);
-            dots.forEach((dot, index) => {
-                const computedStyle = window.getComputedStyle(dot);
-                console.log(`[ASSISTANT] Dot ${index + 1} animation:`, computedStyle.animation);
-                console.log(`[ASSISTANT] Dot ${index + 1} transform:`, computedStyle.transform);
-            });
-        }, 100);
+        // Start cycling through loading messages
+        this.startLoadingMessageCycle(typingDiv);
+    }
+
+    startLoadingMessageCycle(typingDiv) {
+        const messages = [
+            "Working on it…",
+            "Processing your request…",
+            "Almost there now…",
+            "Finishing up…"
+        ];
+        
+        let currentIndex = 0;
+        const messageElement = typingDiv.querySelector('.loading-message');
+        
+        // Change message every 1.5 seconds
+        const messageInterval = setInterval(() => {
+            currentIndex = (currentIndex + 1) % messages.length;
+            messageElement.textContent = messages[currentIndex];
+        }, 1500);
+        
+        // Store the interval ID so we can clear it when hiding the indicator
+        typingDiv.messageIntervalId = messageInterval;
     }
 
     hideTypingIndicator() {
         const typingIndicator = document.getElementById('typing-indicator');
         if (typingIndicator) {
+            // Clear the message interval if it exists
+            if (typingIndicator.messageIntervalId) {
+                clearInterval(typingIndicator.messageIntervalId);
+            }
             typingIndicator.remove();
             console.log('[ASSISTANT] Hidden typing indicator');
         }
