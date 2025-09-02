@@ -627,6 +627,7 @@
             z-index: 1000;
             background-color: white;
             transition: height 0.3s ease, max-height 0.3s ease;
+            height:100%;
         }
 
         .debugging-panel.full-expanded .debugging-content {
@@ -635,6 +636,7 @@
             overflow: hidden;
             max-height: none;
             transition: max-height 0.3s ease;
+            height: 100%;
         }
 
         .debugging-panel.full-expanded .trace-content {
@@ -766,10 +768,244 @@
         /* Trace Content Styles */
         .trace-content {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             height: 100%;
             background-color: white;
             min-height: 0;
+        }
+
+        .trace-main {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+            background-color: white;
+            height: 248px;
+        }
+
+        .debugging-panel.full-expanded .trace-main {
+            height: calc(100% - 46px) !important;
+        }
+
+        .span-details-panel {
+            display: none;
+            width: 400px;
+            background-color: white;
+            border-left: 1px solid #e5e5e5;
+            flex-shrink: 0;
+            flex-direction: column;
+            min-height: 100%;
+        }
+
+        .span-details-panel.open {
+            display: flex;
+            height: 248px;
+        }
+
+        .span-details-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px;
+            background-color: white;
+            flex-shrink: 0;
+        }
+
+        .span-details-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2e2e2e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .span-details-title::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            background-image: url('img/Utility Icons/I/info_alt.svg');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .span-details-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .span-details-action-button {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .span-details-action-button:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .span-details-action-button img {
+            width: 16px;
+            height: 16px;
+        }
+
+        .span-details-tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e5e5;
+            background-color: white;
+            flex-shrink: 0;
+        }
+
+        .span-details-tab {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            background-color: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #5c5c5c;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .span-details-tab:hover {
+            color: #2e2e2e;
+        }
+
+        .span-details-tab.active {
+            color: #2e2e2e;
+            border-bottom-color: #0250D9;
+            border-bottom-width: 2px;
+        }
+
+        .span-details-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .span-details-tab-content {
+            display: none;
+        }
+
+        .span-details-tab-content.active {
+            display: block;
+        }
+
+        /* Span Details Sections */
+        .span-details-sections {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .span-details-section {
+            border-bottom: 1px solid #e5e5e5;
+            overflow: hidden;
+        }
+
+        .span-details-section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            border-bottom: 1px solid #e5e5e5;
+            background: #fafafa;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .span-details-section-header:hover {
+            background-color: #f5f5f5;
+        }
+
+        .span-details-section-header.collapsed {
+            border-bottom: none;
+        }
+
+        .section-chevron {
+            width: 16px;
+            height: 16px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            color: #2e2e2e;
+        }
+
+        .span-details-section-content {
+            padding: 12px;
+            background-color: white;
+        }
+
+        .span-details-section-content.collapsed {
+            display: none;
+        }
+
+        /* Content Styles */
+        .instructions-content,
+        .input-content,
+        .output-content {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #2e2e2e;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Attributes Styles */
+        .attributes-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .attribute-row {
+            display: flex;
+            align-items: center;
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .attribute-row:hover {
+            background-color: #f8f9fa;
+        }
+
+        .attribute-label {
+            width: 50%;
+            font-size: 13px;
+            font-weight: 500;
+            color: #5c5c5c;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-right: 12px;
+        }
+
+        .attribute-value {
+            width: 50%;
+            font-size: 13px;
+            color: #2e2e2e;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        .span-details-section-content .attributes-content {
+            padding: 0px;
         }
 
         .trace-controls {
@@ -847,17 +1083,57 @@
             max-height: 186px; /* 248px - 52px (controls height) - 10px */
         }
 
+
+
         .event-item {
             display: flex;
             align-items: center;
-            padding: 8px 16px 8px 16px;
+            padding: 8px 16px;
             border-bottom: 1px dotted #e1e4e8;
             cursor: pointer;
             transition: background-color 0.2s ease;
+            width: 100%;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .event-left-section {
+            display: flex;
+            align-items: center;
+            width: 50%;
+            min-width: 0;
+            flex-shrink: 0;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .event-right-section {
+            display: flex;
+            align-items: center;
+            width: 50%;
+            min-width: 0;
+            flex-shrink: 0;
+            gap: 16px;
+            padding-left: 0;
         }
 
         .event-item:hover {
-            background-color: #f6f8fa;
+            background-color: #f8f9fa;
+        }
+
+        .event-item.selected {
+            background-color: #EDF4FF;
+        }
+
+        .event-item.selected::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background-color: #0176d3;
+            z-index: 1;
         }
 
         .event-item.expandable {
@@ -880,6 +1156,10 @@
             animation: eventNameSlide 0.6s ease-out forwards;
             opacity: 0;
             transform: translateX(-10px);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
         }
 
         @keyframes eventNameSlide {
@@ -897,10 +1177,13 @@
             font-size: 13px;
             color: #586069;
             margin-right: 16px;
-            min-width: 60px;
+            width: 80px;
+            min-width: 80px;
+            max-width: 80px;
             text-align: right;
             animation: durationCountUp 1s ease-out forwards;
             opacity: 0;
+            flex-shrink: 0;
         }
 
         @keyframes durationCountUp {
@@ -915,13 +1198,17 @@
         }
 
         .event-timing-bar {
-            width: 400px;
-            max-width: 640px;
+            flex: 1;
             height: 8px;
             background-color: #f1f3f4;
             border-radius: 4px;
             position: relative;
             overflow: hidden;
+            min-width: 0;
+        }
+
+        .event-item.selected .event-timing-bar {
+            background: #D6E6FF;
         }
 
         .event-timing-fill {
@@ -2759,7 +3046,7 @@
                                         <span class="tab-text">Variables</span>
                                     </div>
                                     <div class="debugging-tab" data-tab="data-sources">
-                                        <span class="tab-text">Data Sources</span>
+                                        <span class="tab-text">Data</span>
                                     </div>
                                 </div>
                                 <div class="right-actions">
@@ -2774,31 +3061,169 @@
                             <div class="debugging-content" id="debugging-content">
                                 <!-- Trace Tab Content -->
                                 <div class="trace-content" id="trace-content">
-                                    <!-- Control Bar -->
-                                    <div class="trace-controls">
-                                        <div class="search-container">
-                                            <input type="text" placeholder="Search events..." class="search-input">
+                                    <!-- Main Trace Content -->
+                                    <div class="trace-main">
+                                        <!-- Control Bar -->
+                                        <div class="trace-controls">
+                                            <div class="search-container">
+                                                <input type="text" placeholder="Search events..." class="search-input">
+                                            </div>
+                                            <div class="filter-container">
+                                                <select class="filter-dropdown">
+                                                    <option>Any Status</option>
+                                                    <option>Success</option>
+                                                    <option>Error</option>
+                                                    <option>Warning</option>
+                                                </select>
+                                                <select class="filter-dropdown">
+                                                    <option>Any Type</option>
+                                                    <option>Intent Recognition</option>
+                                                    <option>Topic Classification</option>
+                                                    <option>Variable Update</option>
+                                                    <option>Response Generation</option>
+                                                </select>
+                                            </div>
                                         </div>
-                                        <div class="filter-container">
-                                            <select class="filter-dropdown">
-                                                <option>Any Status</option>
-                                                <option>Success</option>
-                                                <option>Error</option>
-                                                <option>Warning</option>
-                                            </select>
-                                            <select class="filter-dropdown">
-                                                <option>Any Type</option>
-                                                <option>Intent Recognition</option>
-                                                <option>Topic Classification</option>
-                                                <option>Variable Update</option>
-                                                <option>Response Generation</option>
-                                            </select>
+                                        
+                                        <!-- Event List -->
+                                        <div class="event-list" id="event-list">
+                                            <!-- Events will be populated by JavaScript -->
                                         </div>
                                     </div>
-                                    
-                                    <!-- Event List -->
-                                    <div class="event-list" id="event-list">
-                                        <!-- Events will be populated by JavaScript -->
+
+                                    <!-- Span Details Panel -->
+                                    <div class="span-details-panel" id="span-details-panel">
+                                        <div class="span-details-header">
+                                            <div class="span-details-title" id="span-details-title">Span Details</div>
+                                            <div class="span-details-actions">
+                                                <button class="span-details-action-button" id="span-details-close">
+                                                    <img src="img/Utility Icons/C/close.svg" alt="Close">
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="span-details-tabs">
+                                            <button class="span-details-tab active" data-tab="details">Details</button>
+                                            <button class="span-details-tab" data-tab="errors">Errors</button>
+                                            <button class="span-details-tab" data-tab="variables">Variables</button>
+                                            <button class="span-details-tab" data-tab="data-sources">Retrieval</button>
+                                        </div>
+                                        
+                                        <div class="span-details-content">
+                                            <div class="span-details-tab-content active" id="span-details-details">
+                                                <div class="span-details-sections">
+                                                    <!-- Instructions Section -->
+                                                    <div class="span-details-section" id="instructions-section" style="display: none;">
+                                                        <div class="span-details-section-header" data-section="instructions">
+                                                            <img src="img/Utility Icons/C/chevrondown - grey.svg" alt="Collapse" class="section-chevron">
+                                                            <span class="section-title">Instructions</span>
+                                                        </div>
+                                                        <div class="span-details-section-content">
+                                                            <div class="instructions-content"></div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Input Section -->
+                                                    <div class="span-details-section">
+                                                        <div class="span-details-section-header" data-section="input">
+                                                            <img src="img/Utility Icons/C/chevrondown - grey.svg" alt="Collapse" class="section-chevron">
+                                                            <span class="section-title">Input</span>
+                                                        </div>
+                                                        <div class="span-details-section-content">
+                                                            <div class="input-content">
+                                                                <div style="height: 200px; padding: 20px; background: linear-gradient(to bottom, #f0f0f0, #e0e0e0);">
+                                                                    <h4>Test Content for Scrolling</h4>
+                                                                    <p>This is test content to demonstrate sticky section headers.</p>
+                                                                    <p>Scroll down to see the section header stick to the top.</p>
+                                                                    <div style="height: 150px; background: #d0d0d0; margin: 10px 0; display: flex; align-items: center; justify-content: center; color: #666;">
+                                                                        Scrollable Content Area
+                                                                    </div>
+                                                                    <p>More content to make this section scrollable...</p>
+                                                                    <p>End of test content.</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Output Section -->
+                                                    <div class="span-details-section">
+                                                        <div class="span-details-section-header" data-section="output">
+                                                            <img src="img/Utility Icons/C/chevrondown - grey.svg" alt="Collapse" class="section-chevron">
+                                                            <span class="section-title">Output</span>
+                                                        </div>
+                                                        <div class="span-details-section-content">
+                                                            <div class="output-content">
+                                                                <div style="height: 200px; padding: 20px; background: linear-gradient(to bottom, #f0f8ff, #e6f3ff);">
+                                                                    <h4>Output Content</h4>
+                                                                    <p>This section contains output information.</p>
+                                                                    <p>Scroll down to test sticky positioning.</p>
+                                                                    <div style="height: 150px; background: #cce7ff; margin: 10px 0; display: flex; align-items: center; justify-content: center; color: #0066cc;">
+                                                                        Output Content Area
+                                                                    </div>
+                                                                    <p>Additional output content...</p>
+                                                                    <p>End of output section.</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Attributes Section -->
+                                                    <div class="span-details-section">
+                                                        <div class="span-details-section-header" data-section="attributes">
+                                                            <img src="img/Utility Icons/C/chevrondown - grey.svg" alt="Collapse" class="section-chevron">
+                                                            <span class="section-title">Attributes</span>
+                                                        </div>
+                                                        <div class="span-details-section-content">
+                                                            <div class="attributes-content">
+                                                                <div style="height: 200px; padding: 20px; background: linear-gradient(to bottom, #fff8f0, #fff2e6);">
+                                                                    <h4>Attributes Information</h4>
+                                                                    <p>This section shows span attributes.</p>
+                                                                    <p>Scroll down to test sticky headers.</p>
+                                                                    <div style="height: 150px; background: #ffe6cc; margin: 10px 0; display: flex; align-items: center; justify-content: center; color: #cc6600;">
+                                                                        Attributes Content Area
+                                                                    </div>
+                                                                    <p>More attribute details...</p>
+                                                                    <p>End of attributes section.</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="span-details-tab-content" id="span-details-errors">
+                                                <div style="color: #6a737d; font-style: italic; text-align: center; padding: 40px 0;">
+                                                    <div style="margin-bottom: 8px;">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                                        </svg>
+                                                    </div>
+                                                    <div>Error information will be displayed here</div>
+                                                    <div style="font-size: 12px; margin-top: 4px;">Errors tab content will be added later</div>
+                                                </div>
+                                            </div>
+                                            <div class="span-details-tab-content" id="span-details-variables">
+                                                <div style="color: #6a737d; font-style: italic; text-align: center; padding: 40px 0;">
+                                                    <div style="margin-bottom: 8px;">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                                        </svg>
+                                                    </div>
+                                                    <div>Variable information will be displayed here</div>
+                                                    <div style="font-size: 12px; margin-top: 4px;">Variables tab content will be added later</div>
+                                                </div>
+                                            </div>
+                                            <div class="span-details-tab-content" id="span-details-data-sources">
+                                                <div style="color: #6a737d; font-style: italic; text-align: center; padding: 40px 0;">
+                                                    <div style="margin-bottom: 8px;">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                                        </svg>
+                                                    </div>
+                                                    <div>Data source information will be displayed here</div>
+                                                    <div style="font-size: 12px; margin-top: 4px;">Data Sources tab content will be added later</div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 
@@ -4419,7 +4844,6 @@ version: "1.0"`;
                 renderEvent(event, level, parentContainer) {
                     const eventElement = document.createElement('div');
                     eventElement.className = 'event-item';
-                    eventElement.style.paddingLeft = `${16 + (level * 24)}px`;
                     
                     if (event.children && event.children.length > 0) {
                         eventElement.classList.add('expandable');
@@ -4438,12 +4862,16 @@ version: "1.0"`;
                     const timingBarClass = level === 0 ? 'event-timing-fill' : 'event-timing-fill sub-event';
 
                     eventElement.innerHTML = `
-                        ${expandIcon}
-                        ${eventIconHtml}
-                        <span class="event-name">${event.name}</span>
-                        <span class="event-duration">${event.duration} ms</span>
-                        <div class="event-timing-bar">
-                            <div class="${timingBarClass}" style="width: ${timingBarWidth}%; margin-left: ${timingBarOffset}%; --final-width: ${timingBarWidth}%;"></div>
+                        <div class="event-left-section" style="padding-left: ${level * 24}px;">
+                            ${expandIcon}
+                            ${eventIconHtml}
+                            <span class="event-name">${event.name}</span>
+                        </div>
+                        <div class="event-right-section">
+                            <span class="event-duration">${event.duration} ms</span>
+                            <div class="event-timing-bar">
+                                <div class="${timingBarClass}" style="width: ${timingBarWidth}%; margin-left: ${timingBarOffset}%; --final-width: ${timingBarWidth}%;"></div>
+                            </div>
                         </div>
                     `;
 
@@ -4457,10 +4885,12 @@ version: "1.0"`;
                     durationElement.style.animationDelay = `${baseDelay + 0.2}s`;
                     timingElement.style.animationDelay = `${baseDelay + 0.4}s`;
 
-                    // Add click handler for expandable events
-                    if (event.children && event.children.length > 0) {
-                        eventElement.addEventListener('click', (e) => {
-                            e.stopPropagation();
+                    // Add click handler for all events (both expandable and non-expandable)
+                    eventElement.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        
+                        // Handle expand/collapse for events with children
+                        if (event.children && event.children.length > 0) {
                             const isExpanded = eventElement.classList.contains('expanded');
                             const chevronIcon = eventElement.querySelector('.event-expand-icon');
                             
@@ -4485,8 +4915,11 @@ version: "1.0"`;
                                     childrenContainer.classList.add('expanded');
                                 }
                             }
-                        });
-                    }
+                        }
+                        
+                        // Open span details panel
+                        this.openSpanDetails(event);
+                    });
 
                     parentContainer.appendChild(eventElement);
 
@@ -4506,6 +4939,148 @@ version: "1.0"`;
 
 
 
+                // Open span details panel
+                openSpanDetails(event) {
+                    const spanDetailsPanel = document.getElementById('span-details-panel');
+                    const spanDetailsTitle = document.getElementById('span-details-title');
+                    
+                    // Remove selected class from all event items
+                    document.querySelectorAll('.event-item').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to the clicked event (find by event name)
+                    const eventItems = document.querySelectorAll('.event-item');
+                    for (let item of eventItems) {
+                        const eventName = item.querySelector('.event-name');
+                        if (eventName && eventName.textContent === event.name) {
+                            item.classList.add('selected');
+                            break;
+                        }
+                    }
+                    
+                    // Update panel title with event name
+                    spanDetailsTitle.textContent = event.name;
+                    
+                    // Populate span details sections
+                    this.populateSpanDetails(event);
+                    
+                    // Open the panel
+                    spanDetailsPanel.classList.add('open');
+                }
+
+                // Populate span details sections with event data
+                populateSpanDetails(event) {
+                    // Show/hide instructions section based on event type
+                    const instructionsSection = document.getElementById('instructions-section');
+                    const isLLMEvent = this.isLLMEvent(event);
+                    instructionsSection.style.display = isLLMEvent ? 'block' : 'none';
+
+                    // Populate Instructions (only for LLM events)
+                    if (isLLMEvent) {
+                        const instructionsContent = document.querySelector('.instructions-content');
+                        instructionsContent.textContent = this.getInstructionsForEvent(event);
+                    }
+
+                    // Populate Input
+                    const inputContent = document.querySelector('.input-content');
+                    inputContent.textContent = this.getInputForEvent(event);
+
+                    // Populate Output
+                    const outputContent = document.querySelector('.output-content');
+                    outputContent.textContent = this.getOutputForEvent(event);
+
+                    // Populate Attributes
+                    const attributesContent = document.querySelector('.attributes-content');
+                    attributesContent.innerHTML = this.getAttributesForEvent(event);
+                }
+
+                // Check if event is an LLM event
+                isLLMEvent(event) {
+                    const llmEventNames = [
+                        'generateAgentResponse',
+                        'recognizeIntentFromUtterance',
+                        'classifyTopic',
+                        'evaluateTopicFilter'
+                    ];
+                    return llmEventNames.some(name => event.name.toLowerCase().includes(name.toLowerCase()));
+                }
+
+                // Get instructions for LLM events
+                getInstructionsForEvent(event) {
+                    return `You are an AI assistant embedded in Salesforce. You help users interact with CRM data by understanding their natural language inputs and taking appropriate actions using all available tools.`;
+                }
+
+                // Get input for event (fallback)
+                getInputForEvent(event) {
+                    // This is now a fallback - span details should be pre-generated
+                    return `Customer inquiry requiring hotel concierge assistance.`;
+                }
+
+                // Get output for event (fallback)
+                getOutputForEvent(event) {
+                    // This is now a fallback - span details should be pre-generated
+                    return `Processed customer request with appropriate assistance and recommendations.`;
+                }
+
+                // Get attributes for event
+                getAttributesForEvent(event) {
+                    const attributes = {
+                        'Span Name': event.name,
+                        'Span ID': this.generateUUID(),
+                        'Parent Span': this.generateUUID(),
+                        'Trace ID': this.generateUUID(),
+                        'Started': new Date().toISOString(),
+                        'Duration': `${event.duration}ms`,
+                        'Agent ID': 'Agentforce_Default_001',
+                        'Topic': 'Topic Name',
+                        'Action Name': 'functionName',
+                        'Status': 'Success',
+                        'Model': 'gpt-4o',
+                        'LLM Input Tokens': '421',
+                        'LLM Output Tokens': '127',
+                        'LLM Latency': '1.38s',
+                        'Functions Invoked': 'DraftEmailTemplate',
+                        'CRM Context Used': 'TRUE',
+                        'Record ID': '0068c00000BXXbZAAX (Opportunity)',
+                        'Inputs Provided': 'recipientName, tone, purpose, additionalContext',
+                        'Output Format': 'structured.emailDraft',
+                        'LLM Confidence': '0.98',
+                        'Grounded in CRM': 'TRUE',
+                        'Temperature': '0.7 (default setting for creative generation)',
+                        'Response Truncated': 'FALSE'
+                    };
+
+                    return Object.entries(attributes)
+                        .map(([label, value]) => `
+                            <div class="attribute-row" data-value="${value}">
+                                <div class="attribute-label">${label}</div>
+                                <div class="attribute-value">${value}</div>
+                            </div>
+                        `)
+                        .join('');
+                }
+
+                // Generate a simple UUID
+                generateUUID() {
+                    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                        const r = Math.random() * 16 | 0;
+                        const v = c == 'x' ? r : (r & 0x3 | 0x8);
+                        return v.toString(16);
+                    });
+                }
+
+                // Close span details panel
+                closeSpanDetails() {
+                    const spanDetailsPanel = document.getElementById('span-details-panel');
+                    spanDetailsPanel.classList.remove('open');
+                    
+                    // Remove selected class from all event items
+                    document.querySelectorAll('.event-item').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                }
+
                 // Refresh trace with new data (called when agent responds)
                 refreshTrace(newEvents) {
                     this.events = newEvents || this.events;
@@ -4514,194 +5089,32 @@ version: "1.0"`;
                 }
 
                 // Generate new trace data for agent response
-                async generateNewTrace() {
+                async generateNewTrace(providedInteractionDetails = null) {
                     try {
-                        // Get interaction details from simulator if available
-                        const interactionDetails = window.simulator?.currentInteractionDetails || null;
+                        // Use provided interaction details first, then fall back to global state
+                        const interactionDetails = providedInteractionDetails || window.simulator?.currentInteractionDetails || null;
+                        console.log('[TRACE] Using interaction details:', interactionDetails);
                         
-                        // Generate realistic timing variations
-                        const baseDuration = 800 + Math.random() * 400; // 800-1200ms
-                        
-                        // Start with basic interaction structure
-                        let events = [
-                            {
-                                id: 'interaction-started',
-                                name: 'Interaction Started',
-                                duration: Math.round(baseDuration),
-                                startTime: 0,
-                                children: []
-                            }
-                        ];
-
-                        let currentTime = 50;
-
-                        // ALWAYS add topic classification event
-                        const topicClassificationEvent = {
-                            id: 'classify-topic',
-                            name: 'classifyTopic',
-                            duration: Math.round(30 + Math.random() * 40),
-                            startTime: currentTime,
-                            children: [
-                                {
-                                    id: 'evaluate-filter',
-                                    name: 'evaluateTopicFilter',
-                                    duration: Math.round(15 + Math.random() * 20),
-                                    startTime: currentTime + 10
-                                }
-                            ]
-                        };
-                        events[0].children.push(topicClassificationEvent);
-                        currentTime += topicClassificationEvent.duration + 20;
-
-                        // ALWAYS add a topic event from af-script.yaml
-                        const availableTopics = [
-                            'room_services', 'dining_reservations', 'spa_wellness', 
-                            'transportation_services', 'local_attractions', 'hotel_amenities',
-                            'billing_questions', 'general_inquiries', 'emergency_assistance', 'Off_Topic'
-                        ];
-                        
-                        // Use actual topic from interaction details if available
-                        let selectedTopic = 'general_inquiries'; // default
-                        if (interactionDetails && interactionDetails.topic) {
-                            // Use the actual topic from interaction details
-                            const actualTopic = interactionDetails.topic.toLowerCase();
-                            
-                            // Find matching topic from available topics
-                            const matchedTopic = availableTopics.find(available => 
-                                actualTopic.includes(available.replace('_', ' ')) || 
-                                available.replace('_', ' ').includes(actualTopic)
-                            );
-                            
-                            if (matchedTopic) {
-                                selectedTopic = matchedTopic;
-                            } else {
-                                // If no exact match, try to find partial matches
-                                const partialMatch = availableTopics.find(available => 
-                                    actualTopic.includes(available.split('_')[0]) || 
-                                    actualTopic.includes(available.split('_')[1])
-                                );
-                                if (partialMatch) {
-                                    selectedTopic = partialMatch;
-                                }
-                            }
-                        }
-
-                        const topicEvent = {
-                            id: 'topic-selected',
-                            name: selectedTopic.replace('_', ' '),
-                            duration: Math.round(25 + Math.random() * 30),
-                            startTime: currentTime,
-                            children: []
-                        };
-                        events[0].children.push(topicEvent);
-                        currentTime += topicEvent.duration + 20;
-
-                        // Note: All actions from interaction details will be added in the next section
-
-                        // Add ALL events from actual interaction details
-                        if (interactionDetails) {
-                            // Add ALL actions from interaction details
-                            if (interactionDetails.actions && interactionDetails.actions.length > 0) {
-                                interactionDetails.actions.forEach((action, index) => {
-                                    const actionEvent = {
-                                        id: `action-${index}`,
-                                        name: action,
-                                        duration: Math.round(40 + Math.random() * 60),
-                                        startTime: currentTime,
-                                        children: [
-                                            {
-                                                id: `action-execution-${index}`,
-                                                name: 'executeQuery',
-                                                duration: Math.round(20 + Math.random() * 30),
-                                                startTime: currentTime + 5
-                                            }
-                                        ]
-                                    };
-                                    
-                                    events[0].children.push(actionEvent);
-                                    currentTime += actionEvent.duration + 15;
-                                });
-                            }
-
-                            // Add variables if available
-                            if (interactionDetails.variables && interactionDetails.variables.length > 0) {
-                                const variableEvent = {
-                                    id: 'update-variables',
-                                    name: 'updateConversationVariables',
-                                    duration: Math.round(60 + Math.random() * 60),
-                                    startTime: currentTime,
-                                    children: []
-                                };
-                                
-                                interactionDetails.variables.forEach((variable, index) => {
-                                    variableEvent.children.push({
-                                        id: `variable-${index}`,
-                                        name: variable,
-                                        duration: Math.round(15 + Math.random() * 25),
-                                        startTime: currentTime + (index * 10)
-                                    });
-                                });
-                                
-                                events[0].children.push(variableEvent);
-                                currentTime += variableEvent.duration + 20;
-                            }
-
-                            // Add retrieval event if available
-                            if (interactionDetails.retrieval && interactionDetails.retrieval !== 'None') {
-                                const retrievalEvent = {
-                                    id: 'retrieval',
-                                    name: interactionDetails.retrieval,
-                                    duration: Math.round(50 + Math.random() * 50),
-                                    startTime: currentTime,
-                                    children: [
-                                        {
-                                            id: 'retrieval-query',
-                                            name: 'executeQuery',
-                                            duration: Math.round(25 + Math.random() * 25),
-                                            startTime: currentTime + 5
-                                        }
-                                    ]
-                                };
-                                
-                                events[0].children.push(retrievalEvent);
-                                currentTime += retrievalEvent.duration + 15;
-                            }
-
-                            // Add output event if available
-                            if (interactionDetails.output && interactionDetails.output !== 'Text Response') {
-                                const outputEvent = {
-                                    id: 'output',
-                                    name: interactionDetails.output,
-                                    duration: Math.round(30 + Math.random() * 40),
-                                    startTime: currentTime,
-                                    children: []
-                                };
-                                
-                                events[0].children.push(outputEvent);
-                                currentTime += outputEvent.duration + 15;
-                            }
-                        }
-
-                        // Generate additional realistic events using LLM
-                        const additionalEvents = await this.generateLLMEvents(interactionDetails);
-                        events[0].children.push(...additionalEvents);
-
-                        // ALWAYS add final response generation last
-                        const responseGenerationEvent = {
-                            id: 'generate-response',
-                            name: 'generateAgentResponse',
-                            duration: Math.round(150 + Math.random() * 150),
-                            startTime: Math.max(...events[0].children.map(e => e.startTime + e.duration)) + 20
-                        };
-                        events[0].children.push(responseGenerationEvent);
-
-                        // Update total duration
-                        const maxEndTime = Math.max(...events[0].children.map(e => e.startTime + e.duration));
-                        events[0].duration = maxEndTime + 50;
-                        
-                        this.events = events;
-                        this.totalDuration = events[0].duration;
-                        this.render();
+                                        // PHASE 1: Generate and display basic trace IMMEDIATELY (no waiting)
+                const basicEvents = this.generateBasicTrace(interactionDetails);
+                this.events = basicEvents;
+                this.totalDuration = basicEvents[0].duration;
+                this.render(); // Show basic trace instantly
+                
+                console.log('[TRACE] Basic trace displayed immediately');
+                
+                // PHASE 2: Enhance with comprehensive LLM data in background (non-blocking)
+                // Use requestIdleCallback for better performance when browser is idle
+                if (window.requestIdleCallback) {
+                    window.requestIdleCallback(() => {
+                        this.enhanceTraceWithLLM(interactionDetails, basicEvents);
+                    }, { timeout: 1000 }); // 1 second timeout
+                } else {
+                    // Fallback for browsers without requestIdleCallback
+                    setTimeout(() => {
+                        this.enhanceTraceWithLLM(interactionDetails, basicEvents);
+                    }, 50); // Very short delay
+                }
                         
                     } catch (error) {
                         console.error('[TRACE] Error generating trace:', error);
@@ -4709,6 +5122,229 @@ version: "1.0"`;
                         this.generateSampleTrace();
                     }
                 }
+
+                // Generate basic trace structure immediately (no LLM calls)
+                generateBasicTrace(interactionDetails) {
+                    // Generate realistic timing variations
+                    const baseDuration = 800 + Math.random() * 400; // 800-1200ms
+                    
+                    // Start with basic interaction structure
+                    let events = [
+                        {
+                            id: 'interaction-started',
+                            name: 'Interaction Started',
+                            duration: Math.round(baseDuration),
+                            startTime: 0,
+                            children: []
+                        }
+                    ];
+
+                    let currentTime = 50;
+
+                    // ALWAYS add topic classification event
+                    const topicClassificationEvent = {
+                        id: 'classify-topic',
+                        name: 'classifyTopic',
+                        duration: Math.round(30 + Math.random() * 40),
+                        startTime: currentTime,
+                        children: [
+                            {
+                                id: 'evaluate-filter',
+                                name: 'evaluateTopicFilter',
+                                duration: Math.round(15 + Math.random() * 20),
+                                startTime: currentTime + 10
+                            }
+                        ]
+                    };
+                    events[0].children.push(topicClassificationEvent);
+                    currentTime += topicClassificationEvent.duration + 20;
+
+                    // ALWAYS add a topic event from af-script.yaml
+                    const availableTopics = [
+                        'room_services', 'dining_reservations', 'spa_wellness', 
+                        'transportation_services', 'local_attractions', 'hotel_amenities',
+                        'billing_questions', 'general_inquiries', 'emergency_assistance', 'Off_Topic'
+                    ];
+                    
+                    // Use actual topic from interaction details if available
+                    let selectedTopic = 'general_inquiries'; // default
+                    if (interactionDetails && interactionDetails.topic) {
+                        // Use the actual topic from interaction details
+                        const actualTopic = interactionDetails.topic.toLowerCase();
+                        
+                        // Find matching topic from available topics
+                        const matchedTopic = availableTopics.find(available => 
+                            actualTopic.includes(available.replace('_', ' ')) || 
+                            available.replace('_', ' ').includes(actualTopic)
+                        );
+                        
+                        if (matchedTopic) {
+                            selectedTopic = matchedTopic;
+                        } else {
+                            // If no exact match, try to find partial matches
+                            const partialMatch = availableTopics.find(available => 
+                                actualTopic.includes(available.split('_')[0]) || 
+                                actualTopic.includes(available.split('_')[1])
+                            );
+                            if (partialMatch) {
+                                selectedTopic = partialMatch;
+                            }
+                        }
+                    }
+
+                    const topicEvent = {
+                        id: 'topic-selected',
+                        name: selectedTopic.replace('_', ' '),
+                        duration: Math.round(25 + Math.random() * 30),
+                        startTime: currentTime,
+                        children: []
+                    };
+                    events[0].children.push(topicEvent);
+                    currentTime += topicEvent.duration + 20;
+
+                    // Add ALL events from actual interaction details
+                    if (interactionDetails) {
+                        // Add ALL actions from interaction details
+                        if (interactionDetails.actions && interactionDetails.actions.length > 0) {
+                            interactionDetails.actions.forEach((action, index) => {
+                                const actionEvent = {
+                                    id: `action-${index}`,
+                                    name: action,
+                                    duration: Math.round(40 + Math.random() * 60),
+                                    startTime: currentTime,
+                                    children: [
+                                        {
+                                            id: `action-execution-${index}`,
+                                            name: 'executeQuery',
+                                            duration: Math.round(20 + Math.random() * 30),
+                                            startTime: currentTime + 5
+                                        }
+                                    ]
+                                };
+                                
+                                events[0].children.push(actionEvent);
+                                currentTime += actionEvent.duration + 15;
+                            });
+                        }
+
+                        // Add variables if available
+                        if (interactionDetails.variables && interactionDetails.variables.length > 0) {
+                            const variableEvent = {
+                                id: 'update-variables',
+                                name: 'updateConversationVariables',
+                                duration: Math.round(60 + Math.random() * 60),
+                                startTime: currentTime,
+                                children: []
+                            };
+                            
+                            interactionDetails.variables.forEach((variable, index) => {
+                                variableEvent.children.push({
+                                    id: `variable-${index}`,
+                                    name: variable,
+                                    duration: Math.round(15 + Math.random() * 25),
+                                    startTime: currentTime + (index * 10)
+                                });
+                            });
+                            
+                            events[0].children.push(variableEvent);
+                            currentTime += variableEvent.duration + 20;
+                        }
+
+                        // Add retrieval event if available
+                        if (interactionDetails.retrieval && interactionDetails.retrieval !== 'None') {
+                            const retrievalEvent = {
+                                id: 'retrieval',
+                                name: interactionDetails.retrieval,
+                                duration: Math.round(50 + Math.random() * 50),
+                                startTime: currentTime,
+                                children: [
+                                    {
+                                        id: 'retrieval-query',
+                                        name: 'executeQuery',
+                                        duration: Math.round(25 + Math.random() * 25),
+                                        startTime: currentTime + 5
+                                    }
+                                ]
+                            };
+                            
+                            events[0].children.push(retrievalEvent);
+                            currentTime += retrievalEvent.duration + 15;
+                        }
+
+                        // Add output event if available
+                        if (interactionDetails.output && interactionDetails.output !== 'Text Response') {
+                            const outputEvent = {
+                                id: 'output',
+                                name: interactionDetails.output,
+                                duration: Math.round(30 + Math.random() * 40),
+                                startTime: currentTime,
+                                children: []
+                            };
+                            
+                            events[0].children.push(outputEvent);
+                            currentTime += outputEvent.duration + 15;
+                        }
+                    }
+
+                    // ALWAYS add final response generation last
+                    const responseGenerationEvent = {
+                        id: 'generate-response',
+                        name: 'generateAgentResponse',
+                        duration: Math.round(150 + Math.random() * 150),
+                        startTime: Math.max(...events[0].children.map(e => e.startTime + e.duration)) + 20
+                    };
+                    events[0].children.push(responseGenerationEvent);
+
+                    // Update total duration
+                    const maxEndTime = Math.max(...events[0].children.map(e => e.startTime + e.duration));
+                    events[0].duration = maxEndTime + 50;
+                    
+                    return events;
+                }
+
+                // Enhance trace with comprehensive LLM data in background
+                async enhanceTraceWithLLM(interactionDetails, basicEvents) {
+                    try {
+                        console.log('[TRACE] Starting LLM enhancement in background...');
+                        
+                        // Generate comprehensive events using LLM (includes span details)
+                        const llmGeneratedEvents = await this.generateLLMEvents(interactionDetails);
+                        console.log('[TRACE] LLM generated events with span details:', llmGeneratedEvents.length, 'events');
+                        
+                        // If LLM generated comprehensive events with span details, replace basic events
+                        if (llmGeneratedEvents.length > 0 && llmGeneratedEvents.some(e => e.spanDetails)) {
+                            console.log('[TRACE] Replacing basic events with comprehensive LLM-generated events');
+                            
+                            // Create new enhanced events structure
+                            const enhancedEvents = [
+                                {
+                                    ...basicEvents[0],
+                                    children: [...llmGeneratedEvents]
+                                }
+                            ];
+                            
+                            // Update total duration
+                            const maxEndTime = Math.max(...enhancedEvents[0].duration, ...enhancedEvents[0].children.map(e => e.startTime + e.duration));
+                            enhancedEvents[0].duration = maxEndTime + 50;
+                            
+                            // Update and re-render with enhanced data
+                            this.events = enhancedEvents;
+                            this.totalDuration = enhancedEvents[0].duration;
+                            this.render();
+                            
+                            console.log('[TRACE] Trace enhanced with comprehensive LLM data');
+                        } else {
+                            console.log('[TRACE] LLM enhancement completed but no comprehensive data available');
+                        }
+                        
+                    } catch (error) {
+                        console.error('[TRACE] Error enhancing trace with LLM:', error);
+                        // Keep the basic trace - no user impact
+                        console.log('[TRACE] Keeping basic trace due to LLM enhancement error');
+                    }
+                }
+
+
 
                 // Generate additional realistic events using LLM
                 async generateLLMEvents(interactionDetails) {
@@ -4733,7 +5369,7 @@ version: "1.0"`;
                             'Off_Topic': ['Redirect_To_Hotel_Services']
                         };
 
-                        // Build context from actual interaction details
+                        // Build comprehensive context from actual interaction details
                         let context = 'General customer service interaction';
                         if (interactionDetails) {
                             const topic = interactionDetails.topic || 'general_inquiries';
@@ -4742,41 +5378,51 @@ version: "1.0"`;
                             const retrieval = interactionDetails.retrieval || 'None';
                             const output = interactionDetails.output || 'Text Response';
                             
-                            context = `Hotel Concierge Agent Interaction:
+                            context = `HOTEL CONCIERGE INTERACTION CONTEXT:
+
+CURRENT INTERACTION:
 - Topic: ${topic}
 - Actions: ${actions.join(', ')}
 - Variables: ${variables.join(', ')}
 - Retrieval: ${retrieval}
 - Output: ${output}
 
-Available Topics: ${availableTopics.join(', ')}
-Available Actions for ${topic}: ${availableActions[topic] ? availableActions[topic].join(', ') : 'Get_General_Information'}`;
+REQUIREMENTS:
+- MUST include events for: topic classification, each action (${actions.join(', ')}), variables processing, data retrieval, output formatting
+- Generate realistic span details for each event including instructions (for LLM steps), input/output, and relevant attributes
+- Use hotel concierge domain terminology
+- Events should reflect the actual business process from customer message to response
+
+AVAILABLE CONTEXT:
+- Topics: ${availableTopics.join(', ')}
+- Actions for ${topic}: ${availableActions[topic] ? availableActions[topic].join(', ') : 'Get_General_Information'}
+
+Ensure all interaction detail steps are represented with comprehensive span data.`;
                         }
 
-                        const prompt = `Generate 3-5 realistic AI agent execution events for a hotel concierge interaction. 
+                        const prompt = `Generate comprehensive trace data for hotel concierge AI agent execution.
 
 ${context}
 
-Requirements:
-- Events should be relevant to the specific topic and actions shown above
-- Include timing estimates (duration in ms)
-- Use technical but understandable names
-- Include some events with sub-events
-- Events should complement the existing interaction details
-- Focus on processing steps that would happen between topic classification and response generation
+Generate a complete trace that includes ALL interaction detail steps plus additional realistic processing events. Each event must have detailed span information for debugging.
 
-Format as JSON array:
-[{"name": "eventName", "duration": ms, "startTime": ms, "children": []}]
+IMPORTANT: This must include events for every step mentioned in the interaction details above.`;
 
-Keep it concise and realistic.`;
+                        // Add timeout to prevent long waits
+                        const timeoutPromise = new Promise((_, reject) => {
+                            setTimeout(() => reject(new Error('LLM request timeout')), 8000); // 8 second timeout
+                        });
 
-                        const response = await fetch('/generate-trace-events', {
+                        const fetchPromise = fetch('/generate-trace-events', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
                             },
                             body: JSON.stringify({ prompt })
                         });
+
+                        // Race between fetch and timeout
+                        const response = await Promise.race([fetchPromise, timeoutPromise]);
 
                         if (response.ok) {
                             const data = await response.json();
@@ -4824,6 +5470,107 @@ Keep it concise and realistic.`;
 
             // Make traceWaterfall globally available for simulator integration
             window.traceWaterfall = traceWaterfall;
+
+            // Initialize span details panel event handlers
+            const spanDetailsClose = document.getElementById('span-details-close');
+            const spanDetailsMaximize = document.getElementById('span-details-maximize');
+            const spanDetailsMinimize = document.getElementById('span-details-minimize');
+            const spanDetailsTabs = document.querySelectorAll('.span-details-tab');
+
+            // Close button handler
+            if (spanDetailsClose) {
+                spanDetailsClose.addEventListener('click', () => {
+                    traceWaterfall.closeSpanDetails();
+                });
+            }
+
+            // Maximize button handler (placeholder for future functionality)
+            if (spanDetailsMaximize) {
+                spanDetailsMaximize.addEventListener('click', () => {
+                    console.log('[SPAN DETAILS] Maximize clicked');
+                    // TODO: Implement maximize functionality
+                });
+            }
+
+            // Minimize button handler (placeholder for future functionality)
+            if (spanDetailsMinimize) {
+                spanDetailsMinimize.addEventListener('click', () => {
+                    console.log('[SPAN DETAILS] Minimize clicked');
+                    // TODO: Implement minimize functionality
+                });
+            }
+
+            // Tab switching handlers
+            spanDetailsTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    console.log('[SPAN DETAILS] Switching to tab:', tabName);
+                    
+                    // Remove active class from all tabs
+                    spanDetailsTabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Hide all tab content
+                    const tabContents = document.querySelectorAll('.span-details-tab-content');
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Show appropriate tab content
+                    const targetContent = document.getElementById(`span-details-${tabName}`);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+
+            // Section collapse/expand handlers
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.span-details-section-header')) {
+                    const header = e.target.closest('.span-details-section-header');
+                    const section = header.closest('.span-details-section');
+                    const content = section.querySelector('.span-details-section-content');
+                    const chevron = header.querySelector('.section-chevron');
+                    
+                    // Toggle collapsed state
+                    const isCollapsed = header.classList.contains('collapsed');
+                    
+                    if (isCollapsed) {
+                        // Expand
+                        header.classList.remove('collapsed');
+                        content.classList.remove('collapsed');
+                        chevron.src = 'img/Utility Icons/C/chevrondown - grey.svg';
+                    } else {
+                        // Collapse
+                        header.classList.add('collapsed');
+                        content.classList.add('collapsed');
+                        chevron.src = 'img/Utility Icons/C/chevronright - grey.svg';
+                    }
+                }
+            });
+
+            // Attribute row click handlers (copy to clipboard)
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.attribute-row')) {
+                    const row = e.target.closest('.attribute-row');
+                    const value = row.getAttribute('data-value');
+                    
+                    if (value) {
+                        // Copy to clipboard
+                        navigator.clipboard.writeText(value).then(() => {
+                            console.log('[SPAN DETAILS] Copied to clipboard:', value);
+                            
+                            // Visual feedback
+                            row.style.backgroundColor = '#e8f4fd';
+                            setTimeout(() => {
+                                row.style.backgroundColor = '';
+                            }, 200);
+                        }).catch(err => {
+                            console.error('[SPAN DETAILS] Failed to copy to clipboard:', err);
+                        });
+                    }
+                }
+            });
         });
     </script>
     

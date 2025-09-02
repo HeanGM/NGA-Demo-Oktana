@@ -5,6 +5,8 @@ class AssistantPanel {
         this.inputField = null;
         this.isProcessing = false;
         this.conversationHistory = [];
+        this.pendingChanges = null;
+        this.originalBlocks = null;
         this.init();
     }
 
@@ -79,7 +81,11 @@ class AssistantPanel {
         try {
             const response = await this.generateLLMResponse(message);
             this.hideTypingIndicator();
-            this.addMessage(response, 'assistant');
+            
+            // Only add message if response is not null (canvas modifications handle their own messaging)
+            if (response !== null) {
+                this.addMessage(response, 'assistant');
+            }
         } catch (error) {
             console.error('[ASSISTANT] Error generating response:', error);
             this.hideTypingIndicator();
@@ -310,9 +316,24 @@ class AssistantPanel {
         try {
             console.log('[ASSISTANT] Sending message to server:', userMessage);
             
-            // Create conversation context
-            const conversationSummary = this.summarizeConversationHistory();
-            const fullMessage = conversationSummary + userMessage;
+            // Check if this is a canvas modification request
+            const isCanvasModification = await this.detectCanvasModification(userMessage);
+            
+            let fullMessage;
+            if (isCanvasModification) {
+                console.log('[ASSISTANT] Detected canvas modification request');
+                const canvasContent = await this.getCanvasContent();
+                if (canvasContent) {
+                    this.originalBlocks = canvasContent.blocks;
+                    fullMessage = this.buildCanvasModificationPrompt(userMessage, canvasContent);
+                } else {
+                    fullMessage = this.summarizeConversationHistory() + userMessage;
+                }
+            } else {
+                // Create conversation context
+                const conversationSummary = this.summarizeConversationHistory();
+                fullMessage = conversationSummary + userMessage;
+            }
             
             console.log('[ASSISTANT] Making request to http://localhost:3003/claude-api');
             const response = await fetch('http://localhost:3003/claude-api', {
@@ -321,7 +342,8 @@ class AssistantPanel {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    message: fullMessage
+                    message: fullMessage,
+                    isCanvasModification: isCanvasModification
                 })
             });
 
@@ -334,7 +356,67 @@ class AssistantPanel {
             console.log('[ASSISTANT] Server response:', data);
             
             if (data.content) {
-                return data.content.trim();
+                let content = data.content.trim();
+                
+                // If this was a canvas modification request, check for modified blocks
+                if (isCanvasModification) {
+                    if (data.modifiedBlocks) {
+                        console.log('[ASSISTANT] Found modified blocks in server response:', data.modifiedBlocks);
+                        
+                        // Extract only the summary part (before MODIFIED_BLOCKS:)
+                        const summaryMatch = content.match(/^([\s\S]*?)(?:MODIFIED_BLOCKS:|```)/);
+                        const summaryContent = summaryMatch ? summaryMatch[1].trim() : content;
+                        
+                        console.log('[ASSISTANT] Summary content:', summaryContent);
+                        console.log('[ASSISTANT] Modified blocks:', data.modifiedBlocks);
+                        
+                        // Debug: Check for img tags in the server response
+                        console.log('[ASSISTANT] Debugging img tags in server response:');
+                        if (data.modifiedBlocks && data.modifiedBlocks.blocks) {
+                            data.modifiedBlocks.blocks.forEach((block, index) => {
+                                if (block.type === 'list' && block.data && block.data.items) {
+                                    block.data.items.forEach((item, itemIndex) => {
+                                        if (item.content && item.content.includes('<img')) {
+                                            console.log(`[ASSISTANT] Server response - Block ${index}, Item ${itemIndex} has img tags:`, item.content);
+                                        }
+                                        if (item.items) {
+                                            item.items.forEach((subItem, subIndex) => {
+                                                if (subItem.content && subItem.content.includes('<img')) {
+                                                    console.log(`[ASSISTANT] Server response - Block ${index}, Item ${itemIndex}, SubItem ${subIndex} has img tags:`, subItem.content);
+                                                }
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                        
+                        await this.handleCanvasModificationResponse(data.modifiedBlocks, summaryContent);
+                        return null; // Don't return content - handleCanvasModificationResponse already added the message
+                    } else {
+                        console.log('[ASSISTANT] Canvas modification request but no modified blocks found in response');
+                        console.log('[ASSISTANT] Response data keys:', Object.keys(data));
+                        
+                        // Extract summary and try to parse JSON manually from response  
+                        const summaryMatch = content.match(/^([\s\S]*?)(?:MODIFIED_BLOCKS:|```)/);
+                        const summaryContent = summaryMatch ? summaryMatch[1].trim() : content;
+                        
+                        // Try to extract JSON manually from the content
+                        console.log('[ASSISTANT] Attempting manual JSON extraction from content...');
+                        const manuallyExtracted = this.extractJSONFromContent(content);
+                        if (manuallyExtracted) {
+                            console.log('[ASSISTANT] Successfully extracted JSON manually:', manuallyExtracted);
+                            await this.handleCanvasModificationResponse(manuallyExtracted, summaryContent);
+                            return null; // Don't return content - handleCanvasModificationResponse already added the message
+                        } else {
+                            // Still treat as canvas modification and show buttons, but without diff
+                            await this.addMessageWithCanvasActions(summaryContent);
+                            return null; // Don't return content - addMessageWithCanvasActions already added the message
+                        }
+                    }
+                } else {
+                    return content;
+                }
             } else if (data.error) {
                 throw new Error(data.error);
             } else {
@@ -359,6 +441,504 @@ class AssistantPanel {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // Canvas modification detection and handling methods
+    async detectCanvasModification(userMessage) {
+        const lowerMessage = userMessage.toLowerCase();
+        
+        // Check if the room-services canvas is currently active
+        const roomServicesContent = document.getElementById('room-services-content');
+        const roomServicesTab = document.getElementById('room-services-tab');
+        
+        // More robust detection of active room services tab
+        const isRoomServicesActive = 
+            (roomServicesContent && roomServicesContent.classList.contains('active')) ||
+            (roomServicesTab && roomServicesTab.classList.contains('active')) ||
+            (roomServicesContent && roomServicesContent.style.display === 'block');
+            
+        console.log('[ASSISTANT] Room services active check:', {
+            contentHasActive: roomServicesContent?.classList.contains('active'),
+            tabHasActive: roomServicesTab?.classList.contains('active'),
+            contentDisplayBlock: roomServicesContent?.style.display === 'block',
+            isRoomServicesActive
+        });
+        
+        // Allow manual override for testing - if user explicitly mentions room services context or agent behavior
+        const roomServicesMentioned = lowerMessage.includes('room service') || 
+                                     lowerMessage.includes('housekeeping') ||
+                                     lowerMessage.includes('hotel') ||
+                                     lowerMessage.includes('guest') ||
+                                     lowerMessage.includes('agent') ||
+                                     lowerMessage.includes('concierge') ||
+                                     lowerMessage.includes('assistance') ||
+                                     lowerMessage.includes('service');
+        
+        if (!isRoomServicesActive && !roomServicesMentioned) {
+            console.log('[ASSISTANT] Room services not active and not mentioned, skipping canvas modification');
+            return false;
+        }
+        
+        if (!isRoomServicesActive && roomServicesMentioned) {
+            console.log('[ASSISTANT] Room services not active but mentioned in context, proceeding with detection');
+        }
+
+        // Enhanced keyword detection for canvas modifications
+        const modificationKeywords = [
+            // Basic modification actions
+            'add', 'remove', 'modify', 'change', 'update', 'require', 'include', 
+            'delete', 'insert', 'create', 'edit', 'replace', 'set', 'make sure',
+            'ensure', 'specify', 'mention', 'note', 'clarify', 'explain',
+            
+            // Agent-focused modification phrases
+            'i want the agent to', 'the agent should', 'make it so that the agent',
+            'have the agent', 'configure the agent to', 'set the agent to',
+            'agent needs to', 'agent must', 'agent will', 'agent can',
+            'make the agent', 'tell the agent to', 'instruct the agent to',
+            
+            // Business process keywords
+            'room service', 'housekeeping', 'guest', 'alcohol', 'ID', 'verification',
+            'when ordering', 'policy', 'rule', 'check', 'confirm', 'procedure',
+            'process', 'workflow', 'step', 'instruction', 'guideline',
+            
+            // Action triggers
+            'whenever', 'always', 'never', 'if', 'when', 'should', 'must',
+            'needs to', 'has to', 'required to', 'supposed to'
+        ];
+        
+        const hasKeyword = modificationKeywords.some(keyword => lowerMessage.includes(keyword));
+        
+        console.log('[ASSISTANT] Canvas modification detection:', {
+            userMessage: userMessage,
+            hasKeyword,
+            matchedKeywords: modificationKeywords.filter(keyword => lowerMessage.includes(keyword))
+        });
+        
+        return hasKeyword;
+    }
+
+    async getCanvasContent() {
+        try {
+            // First try to get room-services content, or fallback to any iframe
+            let roomServicesContent = document.getElementById('room-services-content');
+            
+            // Fallback: try to find any iframe that might contain room services
+            if (!roomServicesContent) {
+                const allIframes = document.querySelectorAll('iframe');
+                for (let iframe of allIframes) {
+                    if (iframe.src && iframe.src.includes('room-services.html')) {
+                        roomServicesContent = iframe.parentElement;
+                        break;
+                    }
+                }
+            }
+            
+            if (!roomServicesContent) {
+                console.log('[ASSISTANT] Room services content not found');
+                return null;
+            }
+
+            const iframe = roomServicesContent.querySelector('iframe') || 
+                          (roomServicesContent.tagName === 'IFRAME' ? roomServicesContent : null);
+            
+            if (!iframe) {
+                console.log('[ASSISTANT] Room services iframe not found');
+                return null;
+            }
+
+            // Wait for iframe to be ready
+            if (!iframe.contentWindow) {
+                console.log('[ASSISTANT] Iframe content window not ready, waiting...');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            if (!iframe.contentWindow) {
+                console.log('[ASSISTANT] Iframe still not ready after waiting');
+                return null;
+            }
+
+            // Access the canvas mode from the iframe
+            let canvasMode = iframe.contentWindow.canvasMode;
+            
+            // Wait for canvas mode to be available
+            if (!canvasMode) {
+                console.log('[ASSISTANT] Canvas mode not found, waiting for initialization...');
+                for (let i = 0; i < 5; i++) {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    canvasMode = iframe.contentWindow.canvasMode;
+                    if (canvasMode) break;
+                }
+            }
+            
+            if (!canvasMode) {
+                console.log('[ASSISTANT] Canvas mode still not found after waiting');
+                return null;
+            }
+
+            // Get content from the actual Editor.js instance (current state), not the static data
+            const content = await canvasMode.getContent();
+            console.log('[ASSISTANT] Retrieved current canvas content from Editor.js:', content);
+            
+            // This should contain the actual blocks as they appear in the editor currently
+            return content.content;
+        } catch (error) {
+            console.error('[ASSISTANT] Error getting canvas content:', error);
+            return null;
+        }
+    }
+
+    buildCanvasModificationPrompt(userMessage, canvasContent) {
+        const prompt = `You are helping modify an Agentforce Builder canvas for room services. The user wants to make changes to the agent's configuration.
+
+Current canvas content (Editor.js blocks):
+${JSON.stringify(canvasContent, null, 2)}
+
+User request: ${userMessage}
+
+IMPORTANT: Make the requested changes immediately. Do not ask follow-up questions. Provide a concise summary of what you changed.
+
+Please provide a brief response that explains the changes you made, and return the modified blocks in a JSON format at the end of your response. Format your response EXACTLY like this:
+
+I've updated the room services configuration to [brief summary of changes].
+
+MODIFIED_BLOCKS:
+{
+  "blocks": [
+    complete modified Editor.js blocks array here - include ALL original blocks plus your changes
+  ]
+}
+
+CRITICAL: Do not wrap the JSON in code blocks or markdown. Return the JSON directly after MODIFIED_BLOCKS:
+
+Requirements:
+1. Act immediately - make the changes the user requested
+2. Keep the existing structure and format of Editor.js blocks
+3. Only modify what's necessary based on the user's request
+4. Maintain proper block types (paragraph, list, header, etc.)
+5. Use proper HTML escaping in block content
+6. ABSOLUTELY CRITICAL - PRESERVE ALL IMAGES: Every inline-code element MUST have EXACTLY this format:
+   <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="ActionName" />ActionName<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>
+   - LEFT IMAGE: Flow icon with alt matching action name  
+   - RIGHT IMAGE: Down arrow ALWAYS present
+   - NEVER EVER remove, modify, or omit any img tags under any circumstances
+7. When adding new actions, copy the EXACT img tag format from existing examples character-for-character
+8. If you accidentally remove images, the system will not work - this is the MOST IMPORTANT requirement
+9. When adding new requirements, integrate them naturally into existing list structures
+10. Be specific and actionable in your modifications
+11. Provide a concise summary in your explanation
+
+Previous conversation:
+${this.summarizeConversationHistory()}`;
+
+        return prompt;
+    }
+
+    async handleCanvasModificationResponse(modifiedBlocks, assistantMessage) {
+        try {
+            console.log('[ASSISTANT] Handling canvas modification response with blocks:', modifiedBlocks);
+            this.pendingChanges = modifiedBlocks;
+            
+            // Add the assistant message with Accept/Decline buttons
+            await this.addMessageWithCanvasActions(assistantMessage);
+            
+        } catch (error) {
+            console.error('[ASSISTANT] Error handling canvas modification response:', error);
+        }
+    }
+
+    async addMessageWithCanvasActions(content) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message';
+        
+        messageDiv.innerHTML = `
+            <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Assistant Avatar">
+            <div class="message-content assistant-message">
+                ${this.renderMarkdown(content)}
+                <div class="canvas-modification-actions" style="margin-top: 16px; display: flex; gap: 12px;">
+                    <button class="slds-button slds-button_brand accept-canvas-changes" data-changes-id="${Date.now()}">
+                        Accept Changes
+                    </button>
+                    <button class="slds-button slds-button_neutral decline-canvas-changes" data-changes-id="${Date.now()}">
+                        Decline
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        this.messagesContainer.appendChild(messageDiv);
+        this.scrollToBottom();
+        
+        // Add event listeners for the buttons
+        const acceptButton = messageDiv.querySelector('.accept-canvas-changes');
+        const declineButton = messageDiv.querySelector('.decline-canvas-changes');
+        
+        if (acceptButton) {
+            acceptButton.addEventListener('click', () => this.acceptCanvasChanges(messageDiv));
+        }
+        
+        if (declineButton) {
+            declineButton.addEventListener('click', () => this.declineCanvasChanges(messageDiv));
+        }
+        
+        // Apply changes with visual diff
+        console.log('[ASSISTANT] About to apply canvas changes with diff, pendingChanges:', this.pendingChanges);
+        await this.applyCanvasChangesWithDiff();
+        
+        // Ensure scroll happens after DOM update
+        setTimeout(() => this.scrollToBottom(), 10);
+        
+        // Add to conversation history
+        this.conversationHistory.push({
+            role: 'assistant',
+            content: content,
+            timestamp: new Date().toISOString()
+        });
+        
+        console.log('[ASSISTANT] Added message with canvas actions');
+    }
+
+    async acceptCanvasChanges(messageDiv) {
+        try {
+            if (!this.pendingChanges) {
+                console.log('[ASSISTANT] No pending changes to accept');
+                return;
+            }
+
+            // Clear diff highlights and apply changes permanently to canvas
+            const roomServicesContent = document.getElementById('room-services-content');
+            if (roomServicesContent) {
+                const iframe = roomServicesContent.querySelector('iframe');
+                if (iframe && iframe.contentWindow && iframe.contentWindow.canvasMode) {
+                    const canvasMode = iframe.contentWindow.canvasMode;
+                    canvasMode.clearDiffHighlights();
+                    
+                    // Apply changes using the same method as the canvas system
+                    console.log('[ASSISTANT] Accepting changes - applying to canvas:', this.pendingChanges);
+                    canvasMode.setContent(this.pendingChanges);
+                }
+            }
+            
+            // Remove the action buttons and show accepted state
+            const actionsDiv = messageDiv.querySelector('.canvas-modification-actions');
+            if (actionsDiv) {
+                actionsDiv.innerHTML = '<div class="slds-text-color_success" style="font-weight: 500;">✓ Changes accepted</div>';
+            }
+            
+            // Clear pending changes
+            this.pendingChanges = null;
+            this.originalBlocks = null;
+            
+            console.log('[ASSISTANT] Canvas changes accepted');
+        } catch (error) {
+            console.error('[ASSISTANT] Error accepting canvas changes:', error);
+        }
+    }
+
+    async declineCanvasChanges(messageDiv) {
+        try {
+            // Restore original content using the iframe's method
+            const roomServicesContent = document.getElementById('room-services-content');
+            if (roomServicesContent) {
+                const iframe = roomServicesContent.querySelector('iframe');
+                if (iframe && iframe.contentWindow && iframe.contentWindow.canvasMode) {
+                    const canvasMode = iframe.contentWindow.canvasMode;
+                    canvasMode.clearDiffHighlights();
+                    if (this.originalBlocks) {
+                        console.log('[ASSISTANT] Declining changes - restoring original blocks:', this.originalBlocks);
+                        canvasMode.setContent({ blocks: this.originalBlocks });
+                    }
+                }
+            }
+            
+            // Remove the action buttons and show declined state
+            const actionsDiv = messageDiv.querySelector('.canvas-modification-actions');
+            if (actionsDiv) {
+                actionsDiv.innerHTML = '<div class="slds-text-color_error" style="font-weight: 500;">✗ Changes declined</div>';
+            }
+            
+            // Clear pending changes
+            this.pendingChanges = null;
+            this.originalBlocks = null;
+            
+            console.log('[ASSISTANT] Canvas changes declined');
+        } catch (error) {
+            console.error('[ASSISTANT] Error declining canvas changes:', error);
+        }
+    }
+
+    async setCanvasContent(content) {
+        try {
+            const roomServicesContent = document.getElementById('room-services-content');
+            if (!roomServicesContent) {
+                console.log('[ASSISTANT] Room services content not found');
+                return;
+            }
+
+            const iframe = roomServicesContent.querySelector('iframe');
+            if (!iframe || !iframe.contentWindow) {
+                console.log('[ASSISTANT] Room services iframe not found');
+                return;
+            }
+
+            // Access the canvas mode from the iframe
+            const canvasMode = iframe.contentWindow.canvasMode;
+            if (!canvasMode) {
+                console.log('[ASSISTANT] Canvas mode not found in iframe');
+                return;
+            }
+
+            canvasMode.setContent(content);
+            console.log('[ASSISTANT] Canvas content updated');
+        } catch (error) {
+            console.error('[ASSISTANT] Error setting canvas content:', error);
+        }
+    }
+
+    async applyCanvasChangesWithDiff() {
+        try {
+            console.log('[ASSISTANT] applyCanvasChangesWithDiff called with:', {
+                pendingChanges: this.pendingChanges ? 'present' : 'missing',
+                originalBlocks: this.originalBlocks ? 'present' : 'missing',
+                pendingChangesType: typeof this.pendingChanges,
+                originalBlocksType: typeof this.originalBlocks
+            });
+
+            if (!this.pendingChanges) {
+                console.log('[ASSISTANT] No pending changes for diff - applying anyway if we have blocks');
+                if (this.pendingChanges && this.pendingChanges.blocks) {
+                    await this.setCanvasContent(this.pendingChanges);
+                }
+                return;
+            }
+
+            const roomServicesContent = document.getElementById('room-services-content');
+            if (!roomServicesContent) {
+                console.log('[ASSISTANT] Room services content not found, trying to find iframe directly');
+                const allIframes = document.querySelectorAll('iframe[src*="room-services"]');
+                if (allIframes.length > 0) {
+                    console.log('[ASSISTANT] Found room-services iframe directly');
+                    const iframe = allIframes[0];
+                    const canvasMode = iframe.contentWindow?.canvasMode;
+                    if (canvasMode) {
+                        canvasMode.setContentWithDiff(this.pendingChanges, { blocks: this.originalBlocks || [] });
+                        console.log('[ASSISTANT] Applied canvas changes via direct iframe access');
+                        return;
+                    }
+                }
+                return;
+            }
+
+            const iframe = roomServicesContent.querySelector('iframe');
+            if (!iframe || !iframe.contentWindow) {
+                console.log('[ASSISTANT] Room services iframe not found or not ready');
+                return;
+            }
+
+            // Access the canvas mode from the iframe
+            const canvasMode = iframe.contentWindow.canvasMode;
+            if (!canvasMode) {
+                console.log('[ASSISTANT] Canvas mode not found in iframe - waiting and retrying');
+                // Wait for canvas mode to be available
+                for (let i = 0; i < 3; i++) {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    if (iframe.contentWindow.canvasMode) {
+                        break;
+                    }
+                }
+                const retryCanvasMode = iframe.contentWindow.canvasMode;
+                if (!retryCanvasMode) {
+                    console.log('[ASSISTANT] Canvas mode still not available after retries');
+                    return;
+                }
+            }
+
+            const finalCanvasMode = iframe.contentWindow.canvasMode;
+            console.log('[ASSISTANT] Applying changes with canvas mode:', {
+                hasDiff: typeof finalCanvasMode.setContentWithDiff === 'function',
+                hasSetContent: typeof finalCanvasMode.setContent === 'function',
+                pendingChangesKeys: this.pendingChanges ? Object.keys(this.pendingChanges) : [],
+                blocksCount: this.pendingChanges?.blocks?.length || 0
+            });
+
+            // Apply changes to canvas using the same method as the mention system
+            console.log('[ASSISTANT] Calling canvas setContentWithDiff with:', {
+                pendingChanges: this.pendingChanges,
+                originalBlocks: this.originalBlocks || []
+            });
+            
+            // Use the diff functionality if available, otherwise fallback to regular set
+            if (typeof finalCanvasMode.setContentWithDiff === 'function') {
+                finalCanvasMode.setContentWithDiff(
+                    this.pendingChanges, 
+                    { blocks: this.originalBlocks || [] }
+                );
+            } else if (typeof finalCanvasMode.setContent === 'function') {
+                finalCanvasMode.setContent(this.pendingChanges);
+            } else {
+                console.error('[ASSISTANT] No canvas content setting method available');
+            }
+            
+            console.log('[ASSISTANT] Applied canvas changes with diff visualization');
+        } catch (error) {
+            console.error('[ASSISTANT] Error applying canvas changes with diff:', error);
+            // Fallback to regular content setting
+            if (this.pendingChanges) {
+                console.log('[ASSISTANT] Using fallback setCanvasContent');
+                await this.setCanvasContent(this.pendingChanges);
+            }
+        }
+    }
+
+    extractJSONFromContent(content) {
+        try {
+            // Try multiple patterns to extract JSON
+            const patterns = [
+                // Pattern 1: MODIFIED_BLOCKS: followed by JSON
+                /MODIFIED_BLOCKS:\s*(\{[\s\S]*?\})\s*$/,
+                // Pattern 2: JSON in code blocks
+                /```(?:json)?\s*(\{[\s\S]*?\})\s*```/,
+                // Pattern 3: Any JSON with blocks array
+                /(\{\s*"blocks"\s*:\s*\[[\s\S]*?\]\s*\})/,
+                // Pattern 4: Large JSON structure
+                /(\{[\s\S]*"blocks"[\s\S]*\})/
+            ];
+
+            for (const pattern of patterns) {
+                const match = content.match(pattern);
+                if (match) {
+                    let jsonStr = match[1].trim();
+                    console.log('[ASSISTANT] Found JSON pattern, attempting to parse:', jsonStr.substring(0, 200) + '...');
+                    
+                    try {
+                        const parsed = JSON.parse(jsonStr);
+                        if (parsed.blocks && Array.isArray(parsed.blocks)) {
+                            console.log('[ASSISTANT] Successfully parsed JSON with', parsed.blocks.length, 'blocks');
+                            return parsed;
+                        }
+                    } catch (e) {
+                        console.log('[ASSISTANT] JSON parse failed, trying cleanup...');
+                        
+                        // Try to clean up common issues
+                        jsonStr = jsonStr.replace(/,(\s*[}\]])/g, '$1'); // Remove trailing commas
+                        try {
+                            const cleaned = JSON.parse(jsonStr);
+                            if (cleaned.blocks && Array.isArray(cleaned.blocks)) {
+                                console.log('[ASSISTANT] Successfully parsed cleaned JSON with', cleaned.blocks.length, 'blocks');
+                                return cleaned;
+                            }
+                        } catch (e2) {
+                            console.log('[ASSISTANT] Cleanup failed too');
+                        }
+                    }
+                }
+            }
+            
+            console.log('[ASSISTANT] No valid JSON found in content');
+            return null;
+        } catch (error) {
+            console.error('[ASSISTANT] Error extracting JSON from content:', error);
+            return null;
+        }
     }
 }
 

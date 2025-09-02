@@ -552,15 +552,23 @@ class Simulator {
             
             if (cachedResponse && Date.now() - cachedResponse.timestamp < this.cacheTimeout) {
                 console.log('[CHAT SIMULATOR] Using cached response');
-                await this.updateInteractionDetails(
-                    cachedResponse.data.interaction_details,
-                    cachedResponse.data.summary,
-                    cachedResponse.data.descriptions,
-                    cachedResponse.data.subtitles
-                );
+                
+                // Return response FIRST so it appears in chat immediately
+                const responseToReturn = cachedResponse.data.response;
+                
+                // Update other components AFTER returning response (non-blocking)
+                setTimeout(() => {
+                    this.updateComponentsAfterResponse(
+                        cachedResponse.data.interaction_details,
+                        cachedResponse.data.summary,
+                        cachedResponse.data.descriptions,
+                        cachedResponse.data.subtitles
+                    );
+                }, 50); // Minimal delay to ensure chat response is displayed first
+                
                 const cacheTime = performance.now() - startTime;
                 console.log(`[CHAT SIMULATOR] Cached response time: ${cacheTime.toFixed(2)}ms`);
-                return cachedResponse.data.response;
+                return responseToReturn;
             }
             
             console.log('[CHAT SIMULATOR] Sending message to server:', userMessage);
@@ -594,22 +602,15 @@ class Simulator {
                 const totalTime = performance.now() - startTime;
                 console.log(`[CHAT SIMULATOR] Agent response time: ${totalTime.toFixed(2)}ms`);
                 
-                // Update trace waterfall with new execution trace
-                if (window.traceWaterfall) {
-                    window.traceWaterfall.generateNewTrace().catch(error => {
-                        console.error('[SIMULATOR] Error updating trace:', error);
-                    });
-                }
+                // Return response FIRST so it appears in chat immediately
+                const responseToReturn = data.response;
                 
-                // Update interaction details in background (don't await)
-                this.updateInteractionDetailsInBackground(
-                    data.interaction_details, 
-                    data.summary, 
-                    data.descriptions, 
-                    data.subtitles
-                );
+                // Update other components AFTER returning response (non-blocking)
+                setTimeout(() => {
+                    this.updateComponentsAfterResponse(data.interaction_details, data.summary, data.descriptions, data.subtitles);
+                }, 50); // Minimal delay to ensure chat response is displayed first
                 
-                return data.response;
+                return responseToReturn;
             } else if (data.content) {
                 // Fallback for old format
                 return data.content.trim();
@@ -643,6 +644,34 @@ class Simulator {
             );
         } catch (error) {
             console.error('[SIMULATOR] Error updating interaction details in background:', error);
+        }
+    }
+
+    // Update all components after agent response is displayed
+    async updateComponentsAfterResponse(interactionDetails, summary, descriptions, subtitles) {
+        try {
+            console.log('[SIMULATOR] Updating components after response display...');
+            
+            // Step 1: Update interaction details
+            await this.updateInteractionDetails(
+                interactionDetails, 
+                summary, 
+                descriptions, 
+                subtitles
+            );
+            
+            console.log('[SIMULATOR] Interaction details updated');
+            
+            // Step 2: Update trace waterfall
+            if (window.traceWaterfall) {
+                await window.traceWaterfall.generateNewTrace(interactionDetails);
+                console.log('[SIMULATOR] Trace waterfall updated');
+            }
+            
+            console.log('[SIMULATOR] All components updated successfully');
+            
+        } catch (error) {
+            console.error('[SIMULATOR] Error updating components after response:', error);
         }
     }
 

@@ -5,6 +5,7 @@ import json
 import os
 import urllib.request
 import urllib.parse
+import re
 from urllib.parse import parse_qs, urlparse
 
 class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
@@ -57,7 +58,9 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 request_data = json.loads(post_data.decode('utf-8'))
                 user_message = request_data.get('message')
+                is_canvas_modification = request_data.get('isCanvasModification', False)
                 print(f"[SERVER] User message: {user_message}")
+                print(f"[SERVER] Canvas modification: {is_canvas_modification}")
                 
                 # API key - replace with your actual key
                 API_KEY = 'sk-Zaya72_-mF3CvxTNeu3bdw'
@@ -87,7 +90,8 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     print(f"[SERVER] Error reading system prompt: {str(e)}")
                     system_prompt = "You are a helpful AI assistant."
                 
-                # Prepare the OpenAI API request
+                # Prepare the OpenAI API request  
+                max_tokens = 3000 if is_canvas_modification else 1024
                 request_data = {
                     "model": "gpt-4o",
                     "messages": [
@@ -100,7 +104,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                             "content": user_message
                         }
                     ],
-                    "max_tokens": 1024
+                    "max_tokens": max_tokens
                 }
                 
                 # Make the request to OpenAI API
@@ -127,13 +131,30 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                         response_text = response_data['choices'][0]['message']['content']
                         print(f"[SERVER] OpenAI response: {response_text[:100]}...")
                         
+                        # Parse response for canvas modifications
+                        modified_blocks = None
+                        if is_canvas_modification:
+                            print(f"[SERVER] Attempting to extract modified blocks from response")
+                            print(f"[SERVER] Response text length: {len(response_text)}")
+                            print(f"[SERVER] Response text preview: {response_text[:500]}...")
+                            modified_blocks = self.extract_modified_blocks(response_text)
+                            if modified_blocks:
+                                print(f"[SERVER] Extracted modified blocks: {len(modified_blocks.get('blocks', []))} blocks")
+                            else:
+                                print(f"[SERVER] No modified blocks found in response")
+                        
                         self.send_response(200)
                         self.send_header('Content-type', 'application/json')
                         self.send_header('Access-Control-Allow-Origin', '*')
                         self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
                         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
                         self.end_headers()
-                        response = json.dumps({'content': response_text})
+                        
+                        response_json = {'content': response_text}
+                        if modified_blocks:
+                            response_json['modifiedBlocks'] = modified_blocks
+                            
+                        response = json.dumps(response_json)
                         self.wfile.write(response.encode())
                     else:
                         raise Exception('Invalid response format from OpenAI API')
@@ -513,7 +534,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                 # API key - replace with your actual key
                 API_KEY = 'sk-Zaya72_-mF3CvxTNeu3bdw'
                 
-                if API_KEY == 'YOUR_OPENAI_API_KEY_HERE' or not API_KEY:
+                if not API_KEY or API_KEY == 'your-openai-api-key-here':
                     print(f"[SERVER] OpenAI API key not set, using fallback events")
                     self.send_response(200)
                     self.send_header('Content-type', 'application/json')
@@ -574,34 +595,56 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     self.wfile.write(response.encode())
                     return
                 
-                # Prepare the OpenAI API request with af-script.yaml context
-                system_prompt = """You are a technical expert in AI agent execution traces for hotel concierge agents. 
+                # Load af-script.yaml context for detailed system prompt
+                try:
+                    with open('af-script.yaml', 'r') as f:
+                        af_script_content = f.read().strip()
+                except FileNotFoundError:
+                    af_script_content = "# AF Script content not available"
+                except Exception as e:
+                    print(f"[SERVER] Error reading af-script.yaml: {str(e)}")
+                    af_script_content = "# AF Script content not available"
 
-Available Topics from af-script.yaml:
-- room_services: Handle room service, housekeeping, and room-related requests
-- dining_reservations: Handle dining reservations and restaurant recommendations  
-- spa_wellness: Handle spa services and wellness activities
-- transportation_services: Handle transportation and travel assistance
-- local_attractions: Provide information about local attractions and entertainment
-- hotel_amenities: Provide information about hotel amenities and facilities
-- billing_questions: Handle billing inquiries and payment questions
-- general_inquiries: Answer general questions about Marriott policies and services
-- emergency_assistance: Handle emergency situations and urgent assistance requests
-- Off_Topic: Redirect off-topic discussions to hotel services
+                system_prompt = f"""You are a technical expert in AI agent execution traces for hotel concierge agents. You must generate comprehensive trace data including both events and detailed span information for each event.
 
-Available Actions by Topic:
-- room_services: Get_Room_Service_Menu, Request_Housekeeping, Update_Guest_Preferences
-- dining_reservations: Get_Restaurant_Availability, Get_Restaurant_Recommendations, Cancel_Dining_Reservation
-- spa_wellness: Get_Spa_Services, Book_Spa_Appointment, Get_Wellness_Activities
-- transportation_services: Request_Airport_Transfer, Get_Local_Transportation, Book_Car_Service
-- local_attractions: Get_Local_Attractions, Book_Attraction_Tickets, Get_Event_Recommendations
-- hotel_amenities: Get_Hotel_Amenities, Reserve_Facility, Get_Business_Services
-- billing_questions: Get_Guest_Billing, Process_Payment, Dispute_Charge
-- emergency_assistance: Emergency_Contact, Medical_Assistance
-- general_inquiries: Get_General_Information
-- Off_Topic: Redirect_To_Hotel_Services
+CONTEXT FROM AF-SCRIPT.YAML:
+{af_script_content}
 
-Generate realistic execution events that complement the specific interaction details provided. Return only valid JSON arrays with the specified format."""
+IMPORTANT REQUIREMENTS:
+1. MUST include ALL steps from interaction details (topic classification, each action, variables processing, retrieval, output)
+2. Generate additional realistic processing events to show complete execution flow
+3. Each event needs comprehensive span details for debugging panel
+4. Events should be hotel concierge domain specific when relevant
+
+RESPONSE FORMAT - Return ONLY valid JSON with this exact structure:
+{{
+  "events": [
+    {{
+      "name": "eventName",
+      "duration": 50,
+      "startTime": 100,
+      "children": [],
+      "spanDetails": {{
+        "instructions": "System prompt or instructions for this step (for LLM events only, None for others)",
+        "input": "What data/context was provided to this step",
+        "output": "What this step produced or determined",
+        "attributes": {{
+          "Topic": "from interaction details if applicable",
+          "Action Name": "from interaction details if applicable", 
+          "Variables": "list of variables processed",
+          "Status": "Success/Error",
+          "Agent ID": "Agentforce_Hotel_Concierge_001",
+          "Model": "gpt-4o (for LLM steps)",
+          "Duration": "actual duration",
+          "Confidence": "0.95 (for ML steps)",
+          "Data Sources": "what systems were queried"
+        }}
+      }}
+    }}
+  ]
+}}
+
+Generate realistic, detailed content that matches the specific interaction context provided."""
 
                 request_data = {
                     "model": "gpt-4o",
@@ -615,100 +658,314 @@ Generate realistic execution events that complement the specific interaction det
                             "content": prompt
                         }
                     ],
-                    "max_tokens": 500,
-                    "temperature": 0.3
+                    "max_tokens": 1000,  # Reduced for faster response
+                    "temperature": 0.3,   # Lower temperature for more consistent, faster generation
+                    "top_p": 0.9,        # Add top_p for faster sampling
+                    "presence_penalty": 0.1,  # Small penalty to avoid repetition
+                    "frequency_penalty": 0.1   # Small penalty for variety
                 }
                 
-                # Make the API request
+                # Make the request to OpenAI API
+                openai_url = 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions'
+                openai_headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': f'Bearer {API_KEY}'
+                }
+                
+                print(f"[SERVER] Making request to OpenAI API for trace events generation")
                 req = urllib.request.Request(
-                    'https://api.openai.com/v1/chat/completions',
+                    openai_url,
                     data=json.dumps(request_data).encode('utf-8'),
-                    headers={
-                        'Content-Type': 'application/json',
-                        'Authorization': f'Bearer {API_KEY}'
-                    }
+                    headers=openai_headers,
+                    method='POST'
                 )
                 
                 with urllib.request.urlopen(req) as response:
-                    response_data = json.loads(response.read().decode('utf-8'))
+                    openai_response = response.read().decode('utf-8')
+                    response_data = json.loads(openai_response)
+                    print(f"[SERVER] OpenAI API response received for trace events generation")
                     content = response_data['choices'][0]['message']['content']
+                    print(f"[SERVER] Generated trace events content: {content}")
                     
                     # Try to parse the JSON response
                     try:
-                        events = json.loads(content)
-                        if isinstance(events, list):
-                            # Validate and clean the events
+                        response_data = json.loads(content)
+                        
+                        # Handle both new comprehensive format and legacy format
+                        if isinstance(response_data, dict) and 'events' in response_data:
+                            # New comprehensive format
+                            events = response_data['events']
+                        elif isinstance(response_data, list):
+                            # Legacy format - just events array
+                            events = response_data
+                        else:
+                            raise ValueError("Invalid response format")
+                        
+                        if isinstance(events, list) and len(events) > 0:
+                            # Validate and clean the comprehensive events with span details
+                            def clean_children(children):
+                                if not isinstance(children, list):
+                                    return []
+                                cleaned_children = []
+                                for child in children:
+                                    if isinstance(child, dict) and 'name' in child:
+                                        cleaned_child = {
+                                            'name': child.get('name', 'Unknown Child Event'),
+                                            'duration': max(5, min(200, child.get('duration', 25))),
+                                            'startTime': max(0, child.get('startTime', 0)),
+                                            'children': clean_children(child.get('children', [])),
+                                            'spanDetails': child.get('spanDetails', {})
+                                        }
+                                        cleaned_children.append(cleaned_child)
+                                return cleaned_children
+                            
                             cleaned_events = []
                             for event in events:
                                 if isinstance(event, dict) and 'name' in event:
                                     cleaned_event = {
                                         'name': event.get('name', 'Unknown Event'),
-                                        'duration': max(10, min(200, event.get('duration', 50))),
+                                        'duration': max(10, min(500, event.get('duration', 50))),
                                         'startTime': max(0, event.get('startTime', 0)),
-                                        'children': event.get('children', [])
+                                        'children': clean_children(event.get('children', [])),
+                                        'spanDetails': event.get('spanDetails', {})
                                     }
                                     cleaned_events.append(cleaned_event)
                             
-                            self.send_response(200)
-                            self.send_header('Content-type', 'application/json')
-                            self.send_header('Access-Control-Allow-Origin', '*')
-                            self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
-                            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-                            self.end_headers()
-                            response = json.dumps({'events': cleaned_events})
-                            self.wfile.write(response.encode())
-                        else:
-                            raise ValueError("Response is not a list")
-                    except (json.JSONDecodeError, ValueError) as e:
-                        print(f"[SERVER] Error parsing LLM response: {str(e)}")
-                        # Return fallback events
+                            if cleaned_events:  # Only proceed if we have valid events
+                                self.send_response(200)
+                                self.send_header('Content-type', 'application/json')
+                                self.send_header('Access-Control-Allow-Origin', '*')
+                                self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                                self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                                self.end_headers()
+                                response_payload = json.dumps({'events': cleaned_events})
+                                self.wfile.write(response_payload.encode())
+                                print(f"[SERVER] Successfully generated {len(cleaned_events)} comprehensive trace events with span details")
+                                return
+                        
+                        # If we get here, parsing failed or no valid events were found
+                        raise ValueError("Failed to generate valid events from LLM response")
+                    except (json.JSONDecodeError, ValueError, KeyError) as e:
+                        print(f"[SERVER] Error parsing LLM response for trace events: {str(e)}")
+                        print(f"[SERVER] Raw LLM response: {content}")
+                        # Return enhanced fallback events that match interaction details
                         self.send_response(200)
                         self.send_header('Content-type', 'application/json')
                         self.send_header('Access-Control-Allow-Origin', '*')
                         self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
                         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
                         self.end_headers()
-                        response = json.dumps({
-                            'events': [
-                                {
-                                    "name": "recognizeIntentFromUtterance",
-                                    "duration": 45,
-                                    "startTime": 30,
-                                    "children": []
+                        # Generate smarter fallback events with comprehensive span details
+                        fallback_events = [
+                            {
+                                "name": "processCustomerIntent",
+                                "duration": 45,
+                                "startTime": 15,
+                                "spanDetails": {
+                                    "instructions": "Analyze customer message to understand intent and extract key information for hotel concierge assistance.",
+                                    "input": "Customer message: [from user interaction]",
+                                    "output": "Intent classification and extracted entities",
+                                    "attributes": {
+                                        "Status": "Success",
+                                        "Agent ID": "Agentforce_Hotel_Concierge_001",
+                                        "Model": "gpt-4o",
+                                        "Confidence": "0.95",
+                                        "Processing Type": "Natural Language Understanding"
+                                    }
                                 },
-                                {
-                                    "name": "analyzeConversationContext",
-                                    "duration": 35,
-                                    "startTime": 120,
-                                    "children": []
-                                },
-                                {
-                                    "name": "extractEntities",
-                                    "duration": 40,
-                                    "startTime": 200,
-                                    "children": [
-                                        {
-                                            "name": "validateEntities",
-                                            "duration": 18,
-                                            "startTime": 210,
-                                            "children": []
+                                "children": [
+                                    {
+                                        "name": "classifyTopic",
+                                        "duration": 20,
+                                        "startTime": 25,
+                                        "children": [],
+                                        "spanDetails": {
+                                            "instructions": None,
+                                            "input": "Parsed customer intent and entities",
+                                            "output": "Topic classification result",
+                                            "attributes": {
+                                                "Status": "Success",
+                                                "Topic": "general_inquiries",
+                                                "Confidence": "0.92"
+                                            }
                                         }
-                                    ]
-                                }
-                            ]
-                        })
-                        self.wfile.write(response.encode())
+                                    },
+                                    {
+                                        "name": "extractKeyEntities",
+                                        "duration": 18,
+                                        "startTime": 35,
+                                        "children": [],
+                                        "spanDetails": {
+                                            "instructions": None,
+                                            "input": "Customer message tokens",
+                                            "output": "Extracted entities and variables",
+                                            "attributes": {
+                                                "Status": "Success",
+                                                "Entities Found": "2",
+                                                "Processing Method": "Named Entity Recognition"
+                                            }
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "executeBusinessLogic",
+                                "duration": 65,
+                                "startTime": 70,
+                                "spanDetails": {
+                                    "instructions": "Execute hotel concierge business logic based on classified topic and extracted information.",
+                                    "input": "Topic, entities, and guest context",
+                                    "output": "Business logic results and data retrieved",
+                                    "attributes": {
+                                        "Status": "Success",
+                                        "Agent ID": "Agentforce_Hotel_Concierge_001",
+                                        "Data Sources": "Hotel Management System, Guest Preferences DB"
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "name": "validateGuestContext",
+                                        "duration": 25,
+                                        "startTime": 80,
+                                        "children": [],
+                                        "spanDetails": {
+                                            "instructions": None,
+                                            "input": "Guest identification and context",
+                                            "output": "Validated guest information and preferences",
+                                            "attributes": {
+                                                "Status": "Success",
+                                                "Guest Verified": "True",
+                                                "Data Source": "PMS Guest Database"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "name": "retrieveHotelData",
+                                        "duration": 30,
+                                        "startTime": 110,
+                                        "children": [],
+                                        "spanDetails": {
+                                            "instructions": None,
+                                            "input": "Query parameters for hotel data",
+                                            "output": "Retrieved hotel information and availability",
+                                            "attributes": {
+                                                "Status": "Success",
+                                                "Records Retrieved": "12",
+                                                "Data Sources": "Hotel Amenities DB, Availability System"
+                                            }
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "generatePersonalizedResponse",
+                                "duration": 35,
+                                "startTime": 140,
+                                "spanDetails": {
+                                    "instructions": "Generate personalized, helpful response for hotel guest based on their inquiry and retrieved data.",
+                                    "input": "Business logic results, guest preferences, available data",
+                                    "output": "Personalized concierge response",
+                                    "attributes": {
+                                        "Status": "Success",
+                                        "Agent ID": "Agentforce_Hotel_Concierge_001",
+                                        "Model": "gpt-4o",
+                                        "LLM Input Tokens": "485",
+                                        "LLM Output Tokens": "127",
+                                        "Temperature": "0.7",
+                                        "Response Quality": "High"
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "name": "formatResponseData",
+                                        "duration": 15,
+                                        "startTime": 150,
+                                        "children": [],
+                                        "spanDetails": {
+                                            "instructions": None,
+                                            "input": "Raw response content and formatting requirements",
+                                            "output": "Formatted, user-friendly response",
+                                            "attributes": {
+                                                "Status": "Success",
+                                                "Format": "Natural Language Text",
+                                                "Length": "127 tokens"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                        
+                        response_payload = json.dumps({'events': fallback_events})
+                        self.wfile.write(response_payload.encode())
+                        print(f"[SERVER] Using enhanced fallback events for trace generation")
                 
                 # Dynamic trace events generation complete
                         
             except Exception as e:
-                print(f"[SERVER] Exception occurred: {str(e)}")
-                self.send_response(500)
-                self.send_header('Content-type', 'application/json')
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.end_headers()
-                response = json.dumps({'error': str(e)})
-                self.wfile.write(response.encode())
+                print(f"[SERVER] Error generating trace events: {str(e)}")
+                print(f"[SERVER] Exception type: {type(e)}")
+                try:
+                    # Even on error, provide fallback trace events
+                    self.send_response(200)  # Changed from 500 to 200 for graceful degradation
+                    self.send_header('Content-type', 'application/json')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                    self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                    self.end_headers()
+                    
+                    # Provide minimal but functional events with span details on complete failure
+                    emergency_events = [
+                        {
+                            "name": "processUserRequest",
+                            "duration": 50,
+                            "startTime": 20,
+                            "children": [],
+                            "spanDetails": {
+                                "instructions": "Process incoming user request and prepare for response generation.",
+                                "input": "User message from chat interface",
+                                "output": "Processed request ready for response generation",
+                                "attributes": {
+                                    "Status": "Success",
+                                    "Agent ID": "Agentforce_Hotel_Concierge_001",
+                                    "Processing Mode": "Emergency Fallback"
+                                }
+                            }
+                        },
+                        {
+                            "name": "generateResponse",
+                            "duration": 40,
+                            "startTime": 80,
+                            "children": [],
+                            "spanDetails": {
+                                "instructions": "Generate helpful response for hotel concierge interaction.",
+                                "input": "Processed user request",
+                                "output": "Generated concierge response",
+                                "attributes": {
+                                    "Status": "Success",
+                                    "Agent ID": "Agentforce_Hotel_Concierge_001",
+                                    "Model": "Emergency Fallback",
+                                    "Response Type": "Standard Concierge Assistance"
+                                }
+                            }
+                        }
+                    ]
+                    
+                    response_payload = json.dumps({'events': emergency_events})
+                    self.wfile.write(response_payload.encode())
+                    print(f"[SERVER] Provided emergency fallback events due to error")
+                except Exception as nested_e:
+                    print(f"[SERVER] Critical error in trace events fallback: {str(nested_e)}")
+                    # At this point, just send a basic error response
+                    try:
+                        self.send_response(500)
+                        self.send_header('Content-type', 'application/json')
+                        self.send_header('Access-Control-Allow-Origin', '*')
+                        self.end_headers()
+                        error_response = json.dumps({'error': 'Unable to generate trace events', 'events': []})
+                        self.wfile.write(error_response.encode())
+                    except:
+                        pass  # Give up gracefully if even basic response fails
 
         elif self.path == '/simulator-api':
             print(f"[SERVER] Received POST request to /simulator-api")
@@ -1040,6 +1297,87 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
             print(f"[SERVER] 404 for path: {self.path}")
             self.send_response(404)
             self.end_headers()
+    
+    def extract_modified_blocks(self, response_text):
+        """Extract modified Editor.js blocks from LLM response"""
+        try:
+            # Look for the MODIFIED_BLOCKS: section in multiple formats
+            patterns = [
+                # Pattern 1: Raw JSON after MODIFIED_BLOCKS:
+                r'MODIFIED_BLOCKS:\s*(\{[\s\S]*?\})\s*(?:\n|$)',
+                # Pattern 2: JSON wrapped in code blocks
+                r'MODIFIED_BLOCKS:\s*```(?:json)?\s*(\{[\s\S]*?\})\s*```',
+                # Pattern 3: Just JSON in code blocks anywhere in response
+                r'```(?:json)?\s*(\{\s*"blocks"[\s\S]*?\})\s*```',
+                # Pattern 4: More flexible - any JSON with blocks array
+                r'(\{\s*"blocks"\s*:\s*\[[\s\S]*?\]\s*\})',
+                # Pattern 5: MODIFIED_BLOCKS followed by any JSON structure
+                r'MODIFIED_BLOCKS:\s*(\{[\s\S]*)',
+                # Pattern 6: Look for any large JSON block that might contain blocks
+                r'(\{[^{]*"blocks"[^{]*\[[^{]*\{[^{]*"type"[\s\S]*?\]\s*\})'
+            ]
+            
+            json_str = None
+            matched_pattern = None
+            for i, pattern in enumerate(patterns):
+                match = re.search(pattern, response_text, re.MULTILINE | re.DOTALL)
+                if match:
+                    json_str = match.group(1).strip()
+                    matched_pattern = f"Pattern {i+1}"
+                    print(f"[SERVER] Found JSON with {matched_pattern}: {pattern[:50]}...")
+                    break
+            
+            if not json_str:
+                print(f"[SERVER] No JSON blocks found with any pattern")
+                print(f"[SERVER] Response text (first 1000 chars): {response_text[:1000]}...")
+                
+                # Try to find ANY JSON-like structure
+                import re
+                json_like = re.search(r'(\{[\s\S]*\})', response_text)
+                if json_like:
+                    print(f"[SERVER] Found JSON-like structure, attempting to parse...")
+                    json_str = json_like.group(1)
+                else:
+                    return None
+                
+            print(f"[SERVER] Extracted JSON ({matched_pattern or 'fallback'}): {json_str[:300]}...")
+            
+            # Try to clean up the JSON string
+            json_str = json_str.strip()
+            if json_str.endswith('```'):
+                json_str = json_str[:-3].strip()
+                
+            # Parse the JSON
+            modified_blocks = json.loads(json_str)
+            
+            # Validate that it has the expected structure
+            if 'blocks' in modified_blocks and isinstance(modified_blocks['blocks'], list):
+                print(f"[SERVER] Successfully parsed {len(modified_blocks['blocks'])} blocks")
+                return modified_blocks
+            else:
+                print(f"[SERVER] Invalid blocks structure in response")
+                print(f"[SERVER] Available keys: {list(modified_blocks.keys()) if isinstance(modified_blocks, dict) else 'not a dict'}")
+                return None
+                
+        except json.JSONDecodeError as e:
+            print(f"[SERVER] JSON decode error: {str(e)}")
+            print(f"[SERVER] JSON string that failed: {json_str[:300]}...")
+            
+            # Try to fix common JSON issues
+            try:
+                # Remove trailing commas
+                cleaned_json = re.sub(r',(\s*[}\]])', r'\1', json_str)
+                modified_blocks = json.loads(cleaned_json)
+                if 'blocks' in modified_blocks and isinstance(modified_blocks['blocks'], list):
+                    print(f"[SERVER] Successfully parsed after cleanup: {len(modified_blocks['blocks'])} blocks")
+                    return modified_blocks
+            except:
+                pass
+                
+            return None
+        except Exception as e:
+            print(f"[SERVER] Error extracting modified blocks: {str(e)}")
+            return None
     
     def do_OPTIONS(self):
         # Handle CORS preflight requests

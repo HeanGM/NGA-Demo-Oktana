@@ -426,6 +426,66 @@
             cursor: pointer !important;
         }
 
+        /* Diff visualization styles */
+        .ce-block.diff-added {
+            background-color: rgba(0, 200, 0, 0.1) !important;
+            border-left: 3px solid #00c800 !important;
+            margin-left: -3px !important;
+            animation: diffFadeIn 0.5s ease-in-out;
+        }
+
+        .ce-block.diff-modified {
+            background-color: rgba(255, 200, 0, 0.1) !important;
+            border-left: 3px solid #ffc800 !important;
+            margin-left: -3px !important;
+            animation: diffFadeIn 0.5s ease-in-out;
+        }
+
+        .ce-block.diff-removed {
+            background-color: rgba(255, 100, 100, 0.1) !important;
+            border-left: 3px solid #ff6464 !important;
+            margin-left: -3px !important;
+            opacity: 0.6 !important;
+            text-decoration: line-through !important;
+            animation: diffFadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes diffFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Diff indicator badges */
+        .diff-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            z-index: 10;
+        }
+
+        .diff-indicator.added {
+            background-color: #00c800;
+        }
+
+        .diff-indicator.modified {
+            background-color: #ffc800;
+        }
+
+        .diff-indicator.removed {
+            background-color: #ff6464;
+        }
+
         /* Ensure Editor.js content uses the same font as the rest of the app */
         .ce-block__content * {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
@@ -495,6 +555,7 @@
         let lastEditableElement = null;
         let mentionPopover = null;
         let popoverTimeout = null;
+        let hasShownFirstTooltip = false;
 
         // Mention data from af-script.yaml
         const mentionData = {
@@ -567,6 +628,8 @@
             console.log('Embed:', typeof Embed !== 'undefined');
             console.log('Table:', typeof Table !== 'undefined');
             console.log('Warning:', typeof Warning !== 'undefined');
+            console.log('InlineCode:', typeof InlineCode !== 'undefined');
+            console.log('Marker:', typeof Marker !== 'undefined');
 
             // Check for essential plugins only
             if (typeof EditorJS === 'undefined') {
@@ -590,35 +653,167 @@
                 holder: 'editorjs',
                 placeholder: 'Start writing your room services configuration...',
                 tools: {
-                    // Only include tools that are actually available
+                    // Inline tools must be defined first
+                    ...(typeof InlineCode !== 'undefined' && {
+                        'inline-code': {
+                            class: InlineCode,
+                            sanitize: false  // Completely disable sanitization for inline-code to preserve images
+                        }
+                    }),
+                    ...(typeof Marker !== 'undefined' && {
+                        marker: {
+                            class: Marker,
+                            sanitize: {
+                                mark: {
+                                    class: true
+                                }
+                            }
+                        }
+                    }),
+                    
+                    // Default paragraph tool with proper sanitize config
+                    paragraph: {
+                        inlineToolbar: ['marker', 'inline-code'],
+                        sanitize: {
+                            text: {
+                                b: true,
+                                i: true,
+                                code: {
+                                    class: true
+                                },
+                                img: {
+                                    src: true,
+                                    alt: true,
+                                    class: true
+                                },
+                                mark: {
+                                    class: true
+                                }
+                            }
+                        }
+                    },
+                    
+                    // Block tools
                     ...(typeof Header !== 'undefined' && {
                         header: {
                             class: Header,
-                            inlineToolbar: ['link', 'marker', 'inline-code']
+                            inlineToolbar: ['marker', 'inline-code'],
+                            sanitize: {
+                                level: true,
+                                text: {
+                                    b: true,
+                                    i: true,
+                                    code: {
+                                        class: true
+                                    },
+                                    img: {
+                                        src: true,
+                                        alt: true,
+                                        class: true
+                                    },
+                                    mark: {
+                                        class: true
+                                    }
+                                }
+                            }
                         }
                     }),
                     ...(typeof EditorjsList !== 'undefined' && {
                         list: {
                             class: EditorjsList,
-                            inlineToolbar: ['link', 'marker', 'inline-code'],
+                            inlineToolbar: ['marker', 'inline-code'],
                             config: {
                                 defaultStyle: 'unordered'
+                            },
+                            sanitize: {
+                                style: true,
+                                items: {
+                                    content: {
+                                        b: true,
+                                        i: true,
+                                        code: {
+                                            class: true,
+                                            img: {
+                                                src: true,
+                                                alt: true,
+                                                class: true,
+                                                style: true
+                                            }
+                                        },
+                                        img: {
+                                            src: true,
+                                            alt: true,
+                                            class: true,
+                                            style: true
+                                        },
+                                        mark: {
+                                            class: true
+                                        }
+                                    },
+                                    meta: true
+                                }
                             }
                         }
                     }),
                     ...(typeof Checklist !== 'undefined' && {
                         checklist: {
                             class: Checklist,
-                            inlineToolbar: ['link', 'marker', 'inline-code']
+                            inlineToolbar: ['marker', 'inline-code'],
+                            sanitize: {
+                                items: {
+                                    text: {
+                                        b: true,
+                                        i: true,
+                                        code: {
+                                            class: true,
+                                            img: {
+                                                src: true,
+                                                alt: true,
+                                                class: true,
+                                                style: true
+                                            }
+                                        },
+                                        img: {
+                                            src: true,
+                                            alt: true,
+                                            class: true,
+                                            style: true
+                                        },
+                                        mark: {
+                                            class: true
+                                        }
+                                    },
+                                    checked: true
+                                }
+                            }
                         }
                     }),
                     ...(typeof Quote !== 'undefined' && {
                         quote: {
                             class: Quote,
-                            inlineToolbar: ['link', 'marker', 'inline-code'],
+                            inlineToolbar: ['marker', 'inline-code'],
                             config: {
                                 quotePlaceholder: 'Enter a quote',
                                 captionPlaceholder: 'Quote\'s author'
+                            },
+                            sanitize: {
+                                text: {
+                                    b: true,
+                                    i: true,
+                                    code: {
+                                        class: true
+                                    },
+                                    mark: {
+                                        class: true
+                                    }
+                                },
+                                caption: {
+                                    b: true,
+                                    i: true,
+                                    mark: {
+                                        class: true
+                                    }
+                                }
                             }
                         }
                     }),
@@ -627,11 +822,17 @@
                             class: CodeTool,
                             config: {
                                 placeholder: 'Enter a code'
+                            },
+                            sanitize: {
+                                code: true
                             }
                         }
                     }),
                     ...(typeof Delimiter !== 'undefined' && {
-                        delimiter: Delimiter
+                        delimiter: {
+                            class: Delimiter,
+                            sanitize: {}
+                        }
                     }),
                     ...(typeof Embed !== 'undefined' && {
                         embed: {
@@ -641,26 +842,74 @@
                                     youtube: true,
                                     coub: true
                                 }
+                            },
+                            sanitize: {
+                                service: true,
+                                source: true,
+                                embed: true,
+                                width: true,
+                                height: true,
+                                caption: {
+                                    b: true,
+                                    i: true,
+                                    mark: {
+                                        class: true
+                                    }
+                                }
                             }
                         }
                     }),
                     ...(typeof Table !== 'undefined' && {
                         table: {
                             class: Table,
-                            inlineToolbar: true,
+                            inlineToolbar: ['marker', 'inline-code'],
                             config: {
                                 rows: 2,
                                 cols: 3
+                            },
+                            sanitize: {
+                                withHeadings: true,
+                                content: {
+                                    '*': {
+                                        b: true,
+                                        i: true,
+                                        code: {
+                                            class: true
+                                        },
+                                        mark: {
+                                            class: true
+                                        }
+                                    }
+                                }
                             }
                         }
                     }),
                     ...(typeof Warning !== 'undefined' && {
                         warning: {
                             class: Warning,
-                            inlineToolbar: true,
+                            inlineToolbar: ['marker', 'inline-code'],
                             config: {
                                 titlePlaceholder: 'Title',
                                 messagePlaceholder: 'Message'
+                            },
+                            sanitize: {
+                                title: {
+                                    b: true,
+                                    i: true,
+                                    mark: {
+                                        class: true
+                                    }
+                                },
+                                message: {
+                                    b: true,
+                                    i: true,
+                                    code: {
+                                        class: true
+                                    },
+                                    mark: {
+                                        class: true
+                                    }
+                                }
                             }
                         }
                     }),
@@ -669,10 +918,66 @@
                             class: SimpleImage,
                             config: {
                                 placeholder: 'Paste image URL'
+                            },
+                            sanitize: {
+                                url: true,
+                                caption: {
+                                    b: true,
+                                    i: true,
+                                    mark: {
+                                        class: true
+                                    }
+                                }
                             }
                         }
                     })
                 },
+                // Add comprehensive global sanitization config
+                sanitizer: {
+                    p: {
+                        b: true,
+                        i: true,
+                        code: {
+                            class: true
+                        },
+                        img: {
+                            src: true,
+                            alt: true,
+                            class: true,
+                            style: true
+                        },
+                        mark: {
+                            class: true
+                        }
+                    },
+                    div: {
+                        class: true
+                    },
+                    code: {
+                        class: true,
+                        img: {
+                            src: true,
+                            alt: true,
+                            class: true,
+                            style: true
+                        }
+                    },
+                    img: {
+                        src: true,
+                        alt: true,
+                        class: true,
+                        style: true
+                    },
+                    mark: {
+                        class: true
+                    },
+                    b: true,
+                    i: true,
+                    strong: true,
+                    em: true
+                },
+                // Add fallback for tools without explicit sanitize config
+                defaultBlock: 'paragraph',
                 data: {
                     blocks: [
                         {
@@ -871,6 +1176,8 @@
 
         // Expose canvas functionality for external access
         window.canvasMode = {
+            originalBlocks: null,
+            
             init: function() {
                 console.log('[CANVAS] Canvas mode initialized');
             },
@@ -905,8 +1212,187 @@
             setContent: function(content) {
                 console.log('[CANVAS] Setting content:', content);
                 if (editor && content && content.blocks) {
-                    editor.render(content);
+                    this.originalBlocks = null; // Clear diff state
+                    this.clearDiffHighlights();
+                    editor.render(content).then(() => {
+                        // Ensure images are preserved in regular content setting too
+                        setTimeout(() => {
+                            this.ensureInlineCodeImages();
+                        }, 100);
+                    });
                 }
+            },
+            
+            setContentWithDiff: function(newContent, originalContent) {
+                console.log('[CANVAS] Setting content with diff visualization');
+                if (!editor || !newContent || !newContent.blocks) {
+                    return;
+                }
+                
+                // Debug: Check for img tags in the content before rendering
+                console.log('[CANVAS] Debugging img tags before render:');
+                newContent.blocks.forEach((block, index) => {
+                    if (block.type === 'list' && block.data && block.data.items) {
+                        block.data.items.forEach((item, itemIndex) => {
+                            if (item.content && item.content.includes('<img')) {
+                                console.log(`[CANVAS] Block ${index}, Item ${itemIndex} has img tags:`, item.content);
+                            }
+                            if (item.items) {
+                                item.items.forEach((subItem, subIndex) => {
+                                    if (subItem.content && subItem.content.includes('<img')) {
+                                        console.log(`[CANVAS] Block ${index}, Item ${itemIndex}, SubItem ${subIndex} has img tags:`, subItem.content);
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+                
+                this.originalBlocks = originalContent ? originalContent.blocks : null;
+                
+                // First render the new content
+                
+                editor.render(newContent).then(() => {
+                    // Debug: Check if img tags are still there after render
+                    console.log('[CANVAS] Checking img tags after render:');
+                    setTimeout(() => {
+                        // Force-restore images in all inline-code elements
+                        this.ensureInlineCodeImages();
+                        
+                        const codeElements = document.querySelectorAll('#editorjs code.inline-code');
+                        codeElements.forEach((codeEl, index) => {
+                            const imgTags = codeEl.querySelectorAll('img');
+                            console.log(`[CANVAS] Code element ${index} has ${imgTags.length} img tags:`, codeEl.innerHTML);
+                        });
+                    }, 100); // Small delay to ensure DOM is updated
+                    
+                    // Then apply diff highlighting
+                    this.applyDiffHighlights(newContent.blocks, originalContent ? originalContent.blocks : []);
+                }).catch(error => {
+                    console.error('[CANVAS] Error rendering content with diff:', error);
+                });
+            },
+            
+            applyDiffHighlights: function(newBlocks, originalBlocks) {
+                console.log('[CANVAS] Applying diff highlights');
+                
+                setTimeout(() => {
+                    const editorBlocks = document.querySelectorAll('.ce-block');
+                    console.log('[CANVAS] Found editor blocks:', editorBlocks.length);
+                    
+                    newBlocks.forEach((newBlock, index) => {
+                        const blockElement = editorBlocks[index];
+                        if (!blockElement) return;
+                        
+                        // Find corresponding original block
+                        const originalBlock = originalBlocks.find(block => this.blocksEqual(block, newBlock));
+                        
+                        if (!originalBlock) {
+                            // Block is new - added
+                            this.addDiffHighlight(blockElement, 'added');
+                        } else if (!this.blocksEqual(originalBlock, newBlock)) {
+                            // Block exists but content is different - modified
+                            this.addDiffHighlight(blockElement, 'modified');
+                        }
+                    });
+                    
+                    // Check for removed blocks (this is more complex for Editor.js)
+                    // For now, we'll handle this in a simpler way
+                }, 100);
+            },
+            
+            addDiffHighlight: function(blockElement, type) {
+                blockElement.classList.add(`diff-${type}`);
+                
+                // Add diff indicator badge
+                const indicator = document.createElement('div');
+                indicator.className = `diff-indicator ${type}`;
+                indicator.textContent = type.toUpperCase();
+                
+                // Make the block element relative positioned
+                blockElement.style.position = 'relative';
+                blockElement.appendChild(indicator);
+                
+                console.log(`[CANVAS] Added ${type} highlight to block`);
+            },
+            
+            clearDiffHighlights: function() {
+                console.log('[CANVAS] Clearing diff highlights');
+                
+                // Remove all diff classes
+                document.querySelectorAll('.ce-block.diff-added, .ce-block.diff-modified, .ce-block.diff-removed')
+                    .forEach(block => {
+                        block.classList.remove('diff-added', 'diff-modified', 'diff-removed');
+                        block.style.position = '';
+                    });
+                
+                // Remove all diff indicators
+                document.querySelectorAll('.diff-indicator').forEach(indicator => {
+                    indicator.remove();
+                });
+            },
+            
+            blocksEqual: function(block1, block2) {
+                // Simple comparison - can be enhanced
+                if (block1.type !== block2.type) return false;
+                
+                // Compare data content
+                return JSON.stringify(block1.data) === JSON.stringify(block2.data);
+            },
+            
+            restoreOriginal: function() {
+                if (this.originalBlocks) {
+                    console.log('[CANVAS] Restoring original content');
+                    this.setContent({ blocks: this.originalBlocks });
+                    this.originalBlocks = null;
+                }
+            },
+            
+            ensureInlineCodeImages: function() {
+                console.log('[CANVAS] Ensuring all inline-code elements have proper images');
+                const codeElements = document.querySelectorAll('#editorjs code.inline-code');
+                
+                codeElements.forEach((codeEl, index) => {
+                    let content = codeEl.innerHTML;
+                    console.log(`[CANVAS] Before fix - Code element ${index}:`, content);
+                    
+                    // If it has no images at all, try to add them based on text content
+                    const hasImages = content.includes('<img');
+                    if (!hasImages) {
+                        // Extract the text content
+                        const textOnly = codeEl.textContent || content;
+                        console.log(`[CANVAS] No images found, text content:`, textOnly);
+                        
+                        // Add standard flow icon and down arrow
+                        const fixedContent = `<img src="img/Standard Icons/F/flow.svg" alt="${textOnly}" />${textOnly}<img src="img/Utility Icons/D/down.svg" alt="Down Icon" />`;
+                        codeEl.innerHTML = fixedContent;
+                        console.log(`[CANVAS] Fixed content for element ${index}:`, fixedContent);
+                    } else {
+                        // Check if it has both left and right images
+                        const leftImg = content.includes('img/Standard Icons/F/flow.svg') || content.includes('alt="');
+                        const rightImg = content.includes('img/Utility Icons/D/down.svg');
+                        
+                        if (!rightImg) {
+                            // Add missing down arrow
+                            const textMatch = content.match(/>([^<]+)(?:<img|$)/);
+                            const text = textMatch ? textMatch[1] : codeEl.textContent;
+                            if (!content.includes('down.svg')) {
+                                content += `<img src="img/Utility Icons/D/down.svg" alt="Down Icon" />`;
+                                codeEl.innerHTML = content;
+                                console.log(`[CANVAS] Added missing down arrow to element ${index}`);
+                            }
+                        }
+                        
+                        if (!leftImg && !content.match(/^<img/)) {
+                            // Add missing left icon  
+                            const textMatch = content.match(/>([^<]+)</);
+                            const text = textMatch ? textMatch[1] : codeEl.textContent;
+                            content = `<img src="img/Standard Icons/F/flow.svg" alt="${text}" />` + content;
+                            codeEl.innerHTML = content;
+                            console.log(`[CANVAS] Added missing left icon to element ${index}`);
+                        }
+                    }
+                });
             }
         };
 
@@ -1022,6 +1508,8 @@
             }
             // Also hide popover when menu is hidden
             hideMentionPopover();
+            // Reset the first tooltip flag when menu is hidden
+            hasShownFirstTooltip = false;
         }
         
         function showMentionPopover(value, type, element) {
@@ -1136,10 +1624,15 @@
                         clearTimeout(popoverTimeout);
                     }
                     
-                    // Show popover after a short delay
+                    // Show popover immediately if first tooltip has been shown, otherwise after delay
+                    const delay = hasShownFirstTooltip ? 0 : 300;
                     popoverTimeout = setTimeout(() => {
                         showMentionPopover(value, type, item);
-                    }, 300);
+                        // Mark that first tooltip has been shown
+                        if (!hasShownFirstTooltip) {
+                            hasShownFirstTooltip = true;
+                        }
+                    }, delay);
                 });
                 
                 item.addEventListener('mouseleave', () => {
