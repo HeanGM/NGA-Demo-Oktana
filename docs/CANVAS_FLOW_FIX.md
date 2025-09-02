@@ -133,6 +133,6 @@ python3 server.py  # Must be port 3003
 
 - **`assistant.js`** - Summary extraction, canvas application fixes
 - **`server.py`** - Enhanced JSON extraction patterns  
-- **`CANVAS_FLOW_FIX.md`** - This implementation guide
+- **`docs/CANVAS_FLOW_FIX.md`** - This implementation guide
 
 The most critical fix is running the correct server on port 3003!

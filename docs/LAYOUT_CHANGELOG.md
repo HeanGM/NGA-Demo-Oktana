@@ -172,8 +172,8 @@ Main content area (stretch)
 
 - `index.html`: Main layout CSS fixes and simulation output panel redesign
 - `simulator.js`: Updated simulation output HTML structure to match new design
-- `LAYOUT_DESIGN_GUIDE.md`: Comprehensive design guide (new)
-- `LAYOUT_CHANGELOG.md`: This changelog (new)
+- `docs/LAYOUT_DESIGN_GUIDE.md`: Comprehensive design guide (new)
+- `docs/LAYOUT_CHANGELOG.md`: This changelog (new)
 
 ## Impact Summary
 

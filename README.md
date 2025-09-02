@@ -189,7 +189,24 @@ Context-aware additional events:
 - **Error Handling**: Graceful fallback to static events if API fails
 - **Performance**: Efficient DOM updates and memory management
 
-For detailed technical documentation, see `DEBUGGING_PANEL_README.md`.
+For detailed technical documentation, see [`docs/DEBUGGING_PANEL_README.md`](docs/DEBUGGING_PANEL_README.md).
+
+## 📚 Documentation
+
+All technical documentation and guides are organized in the `docs/` directory:
+
+- **`docs/DEBUGGING_PANEL_README.md`** - Debugging panel implementation details
+- **`docs/DEBUGGING_GUIDE.md`** - General debugging guidelines
+- **`docs/IMAGE_DEBUGGING_GUIDE.md`** - Image debugging specific instructions
+- **`docs/LAYOUT_CHANGELOG.md`** - Layout changes and version history
+- **`docs/CHAT_SIMULATOR_README.md`** - Chat simulator functionality
+- **`docs/CANVAS_FLOW_FIX.md`** - Canvas flow implementation fixes
+- **`docs/PERFORMANCE_OPTIMIZATIONS.md`** - Performance optimization details
+- **`docs/LAYOUT_DESIGN_GUIDE.md`** - Layout design principles and guidelines
+- **`docs/EDITORJS_SANITIZE_FIX.md`** - Editor.js sanitization fixes
+- **`docs/AGENT_INTENT_TEST_GUIDE.md`** - Agent intent testing guide
+- **`docs/CANVAS_DEBUG_GUIDE.md`** - Canvas debugging instructions
+- **`docs/CANVAS_MODIFICATION_TEST_GUIDE.md`** - Canvas modification testing
 
 ## 🛠️ Development
 
