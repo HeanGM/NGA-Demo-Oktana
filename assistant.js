@@ -634,11 +634,15 @@ Requirements:
    - LEFT IMAGE: Flow icon with alt matching action name  
    - RIGHT IMAGE: Down arrow ALWAYS present
    - NEVER EVER remove, modify, or omit any img tags under any circumstances
-7. When adding new actions, copy the EXACT img tag format from existing examples character-for-character
-8. If you accidentally remove images, the system will not work - this is the MOST IMPORTANT requirement
-9. When adding new requirements, integrate them naturally into existing list structures
-10. Be specific and actionable in your modifications
-11. Provide a concise summary in your explanation
+7. CRITICAL - PRESERVE TOPIC ICON: The header block with "Room Services" MUST ALWAYS contain this exact image:
+   <img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">
+   - This topic icon image MUST NEVER be removed or modified
+   - It must appear BEFORE the "Room Services" text in the header
+8. When adding new actions, copy the EXACT img tag format from existing examples character-for-character
+9. If you accidentally remove images, the system will not work - this is the MOST IMPORTANT requirement
+10. When adding new requirements, integrate them naturally into existing list structures
+11. Be specific and actionable in your modifications
+12. Provide a concise summary in your explanation
 
 Previous conversation:
 ${this.summarizeConversationHistory()}`;

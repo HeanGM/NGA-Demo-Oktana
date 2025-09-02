@@ -22,11 +22,11 @@ variables:
   guest_loyalty_status: string = ""
 
 start_agent topic_selector:
-  description: "Welcome the guest and determine the appropriate topic based on their request"
+  description: "Welcome the guest and determine the appropriate topic based on their needs and requests"
 
   action_definitions:
       set_topic:
-          description: "Sets the next topic based on guest intent."
+          description: "Sets the next topic based on the guest's intent."
           parameters:
               next_topic: string
           implementation:
