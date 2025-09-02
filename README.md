@@ -277,15 +277,26 @@ class Config:
 /
 ├── 📄 index.html              # Main application interface
 ├── 📄 server.py               # Python HTTP server with API endpoints
-├── 📄 config.py               # Centralized configuration management
+├── 📄 README.md               # Main project documentation
 ├── 📄 requirements.txt        # Python dependencies (standard library only)
 ├── 📄 system_prompt.txt       # AI assistant system prompt
 ├── 📄 simulator_prompt.txt    # Simulator-specific AI prompt
 ├── 📄 af-script.yaml          # Agent configuration template
 │
-├── 📁 js/                     # JavaScript modules
-│   ├── 📄 assistant.js        # AI assistant functionality
-│   └── 📄 simulator.js        # Simulator tab functionality
+├── 📁 docs/                   # Technical documentation and guides
+│   ├── DEBUGGING_PANEL_README.md
+│   ├── DEBUGGING_GUIDE.md
+│   ├── IMAGE_DEBUGGING_GUIDE.md
+│   ├── LAYOUT_CHANGELOG.md
+│   ├── CHAT_SIMULATOR_README.md
+│   ├── CANVAS_FLOW_FIX.md
+│   ├── PERFORMANCE_OPTIMIZATIONS.md
+│   ├── LAYOUT_DESIGN_GUIDE.md
+│   ├── EDITORJS_SANITIZE_FIX.md
+│   ├── AGENT_INTENT_TEST_GUIDE.md
+│   ├── CANVAS_DEBUG_GUIDE.md
+│   ├── CANVAS_MODIFICATION_TEST_GUIDE.md
+│   └── system_prompt_examples.md
 │
 ├── 📁 img/                    # Visual assets
 │   ├── 📁 Avatar/            # User and assistant avatars
@@ -395,6 +406,9 @@ class Config:
 ## 📝 Changelog
 
 ### Recent Updates
+- **Documentation Reorganization**: Moved all technical docs to `docs/` directory for better organization
+- **Repository Cleanup**: Removed 27 unused SVG files and 1 PNG file to reduce repository size
+- **Enhanced README**: Added comprehensive Quick Start section and documentation navigation
 - **Debugging Panel**: Added comprehensive trace waterfall with LLM-powered event generation
 - **Enhanced Simulator**: Added conversation history and structured responses
 - **Improved Configuration**: Centralized configuration management
@@ -410,9 +424,17 @@ This project is proprietary software. All rights reserved.
 
 For technical support or questions:
 - Check the documentation in this README
-- Review the inline code comments
+- Review the technical guides in the `docs/` directory
 - Test the simulator for behavior validation
 - Verify API key configuration for AI features
+
+## 🔄 Project Status
+
+This project is **actively maintained** and regularly updated with:
+- Performance improvements and optimizations
+- Enhanced documentation and user guides
+- Bug fixes and security updates
+- New features and capabilities
 
 ---
 
