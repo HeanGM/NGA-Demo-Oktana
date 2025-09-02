@@ -2,6 +2,71 @@
 
 A modern, high-performance web-based interface for building and configuring AI agents with seamless Salesforce Lightning Design System (SLDS) integration. This tool provides an intuitive environment for creating, testing, and deploying AI agents with enterprise-grade architecture.
 
+## 🚀 Quick Start
+
+### Prerequisites
+- **Python 3.6 or higher** (Python 3.8+ recommended)
+
+### Step-by-Step Setup
+
+1. **Download the GitHub repository**
+   - Click the green "Code" button on GitHub
+   - Select "Download ZIP"
+   - Save the ZIP file to your computer
+
+2. **Extract the ZIP file**
+   - Right-click the downloaded ZIP file
+   - Select "Extract All" (Windows) or "Extract" (Mac)
+   - Choose a location (like Desktop)
+   - Click "Extract"
+
+3. **Open Terminal/Command Prompt**
+   - **Windows**: Press `Win + R`, type `cmd`, press Enter
+   - **Mac**: Press `Cmd + Space`, type "Terminal", press Enter
+   - **Linux**: Press `Ctrl + Alt + T`
+
+4. **Navigate to the project folder**
+   ```bash
+   cd Desktop
+   cd "NGA Demo"
+   ```
+
+5. **Verify Python is installed**
+   ```bash
+   python --version
+   ```
+   If you see a version number (like "Python 3.9.5"), you're good to go!
+   
+   If you get an error, install Python from [python.org](https://python.org)
+
+6. **Start the server**
+   ```bash
+   python server.py
+   ```
+
+7. **Open your web browser**
+   - Go to: `http://localhost:3003`
+   - You should see the Agentforce Builder interface!
+
+8. **To stop the server**
+   - Go back to your terminal
+   - Press `Ctrl + C`
+   - Type `Y` if prompted
+
+### What You'll See
+- A modern web interface for building AI agents
+- Code editor with syntax highlighting
+- Agent simulator for testing
+- Debugging panel for troubleshooting
+- File management system
+
+### Troubleshooting
+- **Port already in use**: The server runs on port 3003. If you get an error, make sure no other application is using this port.
+- **Python not found**: Make sure Python is installed and in your PATH
+- **Permission denied**: On macOS/Linux, you might need to use `python3` instead of `python`
+
+---
+
 ## 🚀 Features
 
 ### Core Functionality
