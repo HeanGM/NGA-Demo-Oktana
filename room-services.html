@@ -428,22 +428,22 @@
 
         /* Diff visualization styles */
         .ce-block.diff-added {
-            background-color: rgba(0, 200, 0, 0.1) !important;
-            border-left: 3px solid #00c800 !important;
+            background-color: #DEF9F3 !important;
+            border-left: 3px solid #03B4A7 !important;
             margin-left: -3px !important;
             animation: diffFadeIn 0.5s ease-in-out;
         }
 
         .ce-block.diff-modified {
-            background-color: rgba(255, 200, 0, 0.1) !important;
-            border-left: 3px solid #ffc800 !important;
+            background-color: #F9E3B6 !important;
+            border-left: 3px solid #FCC003 !important;
             margin-left: -3px !important;
             animation: diffFadeIn 0.5s ease-in-out;
         }
 
         .ce-block.diff-removed {
-            background-color: rgba(255, 100, 100, 0.1) !important;
-            border-left: 3px solid #ff6464 !important;
+            background-color: #FEF0F3 !important;
+            border-left: 3px solid #B60554 !important;
             margin-left: -3px !important;
             opacity: 0.6 !important;
             text-decoration: line-through !important;
@@ -475,7 +475,8 @@
         }
 
         .diff-indicator.added {
-            background-color: #00c800;
+            background-color: #03B4A7;
+            color: white !important;
         }
 
         .diff-indicator.modified {
@@ -484,6 +485,7 @@
 
         .diff-indicator.removed {
             background-color: #ff6464;
+            color: white !important;
         }
 
         /* Ensure Editor.js content uses the same font as the rest of the app */
@@ -1218,6 +1220,8 @@
                         // Ensure images are preserved in regular content setting too
                         setTimeout(() => {
                             this.ensureInlineCodeImages();
+                            // CRITICAL: Ensure topic icon is preserved in header blocks
+                            this.ensureTopicIconPreservation();
                         }, 100);
                     });
                 }
@@ -1250,6 +1254,11 @@
                 
                 this.originalBlocks = originalContent ? originalContent.blocks : null;
                 
+                // Debug: Show content comparison before rendering
+                if (this.originalBlocks) {
+                    this.debugContentComparison(newContent.blocks, this.originalBlocks);
+                }
+                
                 // First render the new content
                 
                 editor.render(newContent).then(() => {
@@ -1258,6 +1267,9 @@
                     setTimeout(() => {
                         // Force-restore images in all inline-code elements
                         this.ensureInlineCodeImages();
+                        
+                        // CRITICAL: Ensure topic icon is preserved in header blocks
+                        this.ensureTopicIconPreservation();
                         
                         const codeElements = document.querySelectorAll('#editorjs code.inline-code');
                         codeElements.forEach((codeEl, index) => {
@@ -1275,33 +1287,100 @@
             
             applyDiffHighlights: function(newBlocks, originalBlocks) {
                 console.log('[CANVAS] Applying diff highlights');
+                console.log('[CANVAS] New blocks:', newBlocks.length, 'Original blocks:', originalBlocks.length);
                 
                 setTimeout(() => {
                     const editorBlocks = document.querySelectorAll('.ce-block');
                     console.log('[CANVAS] Found editor blocks:', editorBlocks.length);
                     
-                    newBlocks.forEach((newBlock, index) => {
-                        const blockElement = editorBlocks[index];
-                        if (!blockElement) return;
-                        
-                        // Find corresponding original block
-                        const originalBlock = originalBlocks.find(block => this.blocksEqual(block, newBlock));
-                        
-                        if (!originalBlock) {
-                            // Block is new - added
-                            this.addDiffHighlight(blockElement, 'added');
-                        } else if (!this.blocksEqual(originalBlock, newBlock)) {
-                            // Block exists but content is different - modified
-                            this.addDiffHighlight(blockElement, 'modified');
+                    // Clear any existing highlights first
+                    this.clearDiffHighlights();
+                    
+                    // Track which original blocks have been matched
+                    const matchedOriginalBlocks = new Set();
+                    const matchedNewBlocks = new Set();
+                    
+                    // Step 1: Find exact content matches first (these are definitely unchanged)
+                    newBlocks.forEach((newBlock, newIndex) => {
+                        // Look for exact content matches in original blocks
+                        for (let origIndex = 0; origIndex < originalBlocks.length; origIndex++) {
+                            if (matchedOriginalBlocks.has(origIndex)) continue; // Skip already matched blocks
+                            
+                            if (this.blocksEqual(originalBlocks[origIndex], newBlock)) {
+                                console.log(`[CANVAS] Block ${newIndex} matches original block ${origIndex} exactly (UNCHANGED)`);
+                                matchedOriginalBlocks.add(origIndex);
+                                matchedNewBlocks.add(newIndex);
+                                break;
+                            }
                         }
                     });
                     
-                    // Check for removed blocks (this is more complex for Editor.js)
-                    // For now, we'll handle this in a simpler way
+                    // Step 2: Process remaining blocks
+                    newBlocks.forEach((newBlock, newIndex) => {
+                        if (matchedNewBlocks.has(newIndex)) {
+                            console.log(`[CANVAS] Block ${newIndex} already processed as unchanged, skipping`);
+                            return;
+                        }
+                        
+                        const blockElement = editorBlocks[newIndex];
+                        if (!blockElement) {
+                            console.log(`[CANVAS] No editor block found for new block ${newIndex}`);
+                            return;
+                        }
+                        
+                        console.log(`[CANVAS] Processing unmatched block ${newIndex}:`, {
+                            type: newBlock.type,
+                            content: newBlock.data?.text || newBlock.data?.items?.length || 'N/A'
+                        });
+                        
+                        // Look for similar blocks (partial matches) in original
+                        let bestMatch = null;
+                        let bestMatchIndex = -1;
+                        let bestSimilarity = 0;
+                        
+                        for (let origIndex = 0; origIndex < originalBlocks.length; origIndex++) {
+                            if (matchedOriginalBlocks.has(origIndex)) continue;
+                            
+                            if (originalBlocks[origIndex].type === newBlock.type) {
+                                const similarity = this.calculateBlockSimilarity(originalBlocks[origIndex], newBlock);
+                                if (similarity > bestSimilarity && similarity > 0.7) { // 70% similarity threshold
+                                    bestMatch = originalBlocks[origIndex];
+                                    bestMatchIndex = origIndex;
+                                    bestSimilarity = similarity;
+                                }
+                            }
+                        }
+                        
+                        if (bestMatch) {
+                            // Block is similar but modified
+                            console.log(`[CANVAS] Block ${newIndex} is MODIFIED (similarity: ${bestSimilarity.toFixed(2)})`);
+                            this.addDiffHighlight(blockElement, 'modified');
+                            matchedOriginalBlocks.add(bestMatchIndex);
+                        } else {
+                            // Block is completely new
+                            console.log(`[CANVAS] Block ${newIndex} is NEW (added)`);
+                            this.addDiffHighlight(blockElement, 'added');
+                        }
+                    });
+                    
+                    // Step 3: Identify removed blocks
+                    originalBlocks.forEach((originalBlock, index) => {
+                        if (!matchedOriginalBlocks.has(index)) {
+                            console.log(`[CANVAS] Original block ${index} was REMOVED`);
+                        }
+                    });
+                    
+                    console.log(`[CANVAS] Diff highlighting complete. Matched ${matchedOriginalBlocks.size} original blocks, ${matchedNewBlocks.size} unchanged blocks.`);
                 }, 100);
             },
             
             addDiffHighlight: function(blockElement, type) {
+                // Check if already highlighted
+                if (blockElement.classList.contains(`diff-${type}`)) {
+                    console.log(`[CANVAS] Block already has ${type} highlight, skipping`);
+                    return;
+                }
+                
                 blockElement.classList.add(`diff-${type}`);
                 
                 // Add diff indicator badge
@@ -1313,7 +1392,14 @@
                 blockElement.style.position = 'relative';
                 blockElement.appendChild(indicator);
                 
-                console.log(`[CANVAS] Added ${type} highlight to block`);
+                // Log the block content for debugging
+                const blockContent = blockElement.querySelector('.ce-block__content');
+                const contentText = blockContent ? blockContent.textContent || blockContent.innerHTML : 'No content';
+                console.log(`[CANVAS] Added ${type} highlight to block:`, {
+                    type: type,
+                    content: contentText.substring(0, 100) + (contentText.length > 100 ? '...' : ''),
+                    element: blockElement
+                });
             },
             
             clearDiffHighlights: function() {
@@ -1333,11 +1419,90 @@
             },
             
             blocksEqual: function(block1, block2) {
-                // Simple comparison - can be enhanced
+                // Enhanced comparison for better diff detection
                 if (block1.type !== block2.type) return false;
                 
-                // Compare data content
+                // For header blocks, normalize the content for comparison
+                if (block1.type === 'header') {
+                    const text1 = block1.data.text || '';
+                    const text2 = block2.data.text || '';
+                    
+                    // Remove HTML tags and normalize whitespace for comparison
+                    const normalizeText = (text) => {
+                        return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                    };
+                    
+                    const normalized1 = normalizeText(text1);
+                    const normalized2 = normalizeText(text2);
+                    
+                    console.log('[CANVAS] Header comparison:', {
+                        original1: text1,
+                        original2: text2,
+                        normalized1: normalized1,
+                        normalized2: normalized2,
+                        equal: normalized1 === normalized2
+                    });
+                    
+                    return normalized1 === normalized2;
+                }
+                
+                // For list blocks, compare items recursively
+                if (block1.type === 'list') {
+                    if (!block1.data.items || !block2.data.items) return false;
+                    if (block1.data.items.length !== block2.data.items.length) return false;
+                    
+                    // Compare each item recursively
+                    for (let i = 0; i < block1.data.items.length; i++) {
+                        if (!this.listItemsEqual(block1.data.items[i], block2.data.items[i])) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+                
+                // For paragraph blocks, normalize text content
+                if (block1.type === 'paragraph') {
+                    const text1 = block1.data.text || '';
+                    const text2 = block2.data.text || '';
+                    
+                    // Remove HTML tags and normalize whitespace for comparison
+                    const normalizeText = (text) => {
+                        return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                    };
+                    
+                    const normalized1 = normalizeText(text1);
+                    const normalized2 = normalizeText(text2);
+                    
+                    return normalized1 === normalized2;
+                }
+                
+                // For other block types, use JSON comparison
                 return JSON.stringify(block1.data) === JSON.stringify(block2.data);
+            },
+            
+            listItemsEqual: function(item1, item2) {
+                if (!item1 || !item2) return false;
+                
+                // Compare content
+                if (item1.content !== item2.content) return false;
+                
+                // Compare meta
+                if (JSON.stringify(item1.meta) !== JSON.stringify(item2.meta)) return false;
+                
+                // Compare sub-items recursively
+                if (item1.items && item2.items) {
+                    if (item1.items.length !== item2.items.length) return false;
+                    for (let i = 0; i < item1.items.length; i++) {
+                        if (!this.listItemsEqual(item1.items[i], item2.items[i])) {
+                            return false;
+                        }
+                    }
+                } else if (item1.items || item2.items) {
+                    // One has items, the other doesn't
+                    return false;
+                }
+                
+                return true;
             },
             
             restoreOriginal: function() {
@@ -1393,6 +1558,175 @@
                         }
                     }
                 });
+                
+                // CRITICAL: Ensure the topic icon in the header block is never removed
+                this.ensureTopicIconPreservation();
+            },
+            
+            ensureTopicIconPreservation: function() {
+                console.log('[CANVAS] Ensuring topic icon in header block is preserved');
+                
+                // Find the header block with "Room Services" text
+                const headerBlocks = document.querySelectorAll('#editorjs .ce-header');
+                headerBlocks.forEach((headerBlock, index) => {
+                    const headerContent = headerBlock.querySelector('.ce-header__text');
+                    if (headerContent && headerContent.textContent.includes('Room Services')) {
+                        console.log(`[CANVAS] Found Room Services header block ${index}:`, headerContent.innerHTML);
+                        
+                        // Check if the topic icon is present
+                        const hasTopicIcon = headerContent.innerHTML.includes('img/Standard Icons/T/topic2.svg');
+                        
+                        if (!hasTopicIcon) {
+                            console.log(`[CANVAS] Topic icon missing from header block ${index}, restoring...`);
+                            
+                            // Restore the topic icon
+                            const currentText = headerContent.textContent || headerContent.innerHTML;
+                            const restoredContent = `<img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">${currentText}`;
+                            
+                            headerContent.innerHTML = restoredContent;
+                            console.log(`[CANVAS] Restored topic icon in header block ${index}:`, restoredContent);
+                        } else {
+                            console.log(`[CANVAS] Topic icon already present in header block ${index}`);
+                        }
+                    }
+                });
+            },
+            
+            // Debug function to show content differences
+            debugContentComparison: function(newBlocks, originalBlocks) {
+                console.log('[CANVAS] === CONTENT COMPARISON DEBUG ===');
+                
+                newBlocks.forEach((newBlock, index) => {
+                    const originalBlock = originalBlocks[index];
+                    console.log(`[CANVAS] Block ${index} (${newBlock.type}):`);
+                    
+                    if (originalBlock) {
+                        const isEqual = this.blocksEqual(newBlock, originalBlock);
+                        console.log(`  - Original exists: YES`);
+                        console.log(`  - Equal: ${isEqual}`);
+                        
+                        if (!isEqual) {
+                            console.log(`  - NEW content:`, newBlock.data);
+                            console.log(`  - ORIGINAL content:`, originalBlock.data);
+                        }
+                    } else {
+                        console.log(`  - Original exists: NO (NEW BLOCK)`);
+                        console.log(`  - NEW content:`, newBlock.data);
+                    }
+                });
+                
+                console.log('[CANVAS] === END CONTENT COMPARISON ===');
+            },
+            
+            // Calculate similarity between two blocks (0.0 to 1.0)
+            calculateBlockSimilarity: function(block1, block2) {
+                if (block1.type !== block2.type) return 0.0;
+                
+                // For header blocks, compare text content
+                if (block1.type === 'header') {
+                    const text1 = this.normalizeText(block1.data.text || '');
+                    const text2 = this.normalizeText(block2.data.text || '');
+                    return this.calculateTextSimilarity(text1, text2);
+                }
+                
+                // For paragraph blocks, compare text content
+                if (block1.type === 'paragraph') {
+                    const text1 = this.normalizeText(block1.data.text || '');
+                    const text2 = this.normalizeText(block2.data.text || '');
+                    return this.calculateTextSimilarity(text1, text2);
+                }
+                
+                // For list blocks, compare items
+                if (block1.type === 'list') {
+                    return this.calculateListSimilarity(block1.data.items || [], block2.data.items || []);
+                }
+                
+                // For other block types, use JSON comparison
+                const json1 = JSON.stringify(block1.data);
+                const json2 = JSON.stringify(block2.data);
+                return json1 === json2 ? 1.0 : 0.0;
+            },
+            
+            // Normalize text for comparison
+            normalizeText: function(text) {
+                return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+            },
+            
+            // Calculate text similarity using Levenshtein distance
+            calculateTextSimilarity: function(text1, text2) {
+                if (text1 === text2) return 1.0;
+                if (text1.length === 0 || text2.length === 0) return 0.0;
+                
+                const distance = this.levenshteinDistance(text1, text2);
+                const maxLength = Math.max(text1.length, text2.length);
+                return 1.0 - (distance / maxLength);
+            },
+            
+            // Calculate list similarity
+            calculateListSimilarity: function(items1, items2) {
+                if (items1.length === 0 && items2.length === 0) return 1.0;
+                if (items1.length === 0 || items2.length === 0) return 0.0;
+                
+                let totalSimilarity = 0;
+                const maxItems = Math.max(items1.length, items2.length);
+                
+                for (let i = 0; i < Math.min(items1.length, items2.length); i++) {
+                    const itemSimilarity = this.calculateListItemSimilarity(items1[i], items2[i]);
+                    totalSimilarity += itemSimilarity;
+                }
+                
+                return totalSimilarity / maxItems;
+            },
+            
+            // Calculate list item similarity
+            calculateListItemSimilarity: function(item1, item2) {
+                if (!item1 || !item2) return 0.0;
+                
+                // Compare content
+                const contentSimilarity = this.calculateTextSimilarity(
+                    this.normalizeText(item1.content || ''),
+                    this.normalizeText(item2.content || '')
+                );
+                
+                // Compare sub-items if they exist
+                let subItemSimilarity = 1.0;
+                if (item1.items && item2.items) {
+                    subItemSimilarity = this.calculateListSimilarity(item1.items, item2.items);
+                } else if (item1.items || item2.items) {
+                    subItemSimilarity = 0.0; // One has sub-items, the other doesn't
+                }
+                
+                // Weight content more heavily than sub-items
+                return (contentSimilarity * 0.7) + (subItemSimilarity * 0.3);
+            },
+            
+            // Levenshtein distance calculation
+            levenshteinDistance: function(str1, str2) {
+                const matrix = [];
+                
+                for (let i = 0; i <= str2.length; i++) {
+                    matrix[i] = [i];
+                }
+                
+                for (let j = 0; j <= str1.length; j++) {
+                    matrix[0][j] = j;
+                }
+                
+                for (let i = 1; i <= str2.length; i++) {
+                    for (let j = 1; j <= str1.length; j++) {
+                        if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                            matrix[i][j] = matrix[i - 1][j - 1];
+                        } else {
+                            matrix[i][j] = Math.min(
+                                matrix[i - 1][j - 1] + 1,
+                                matrix[i][j - 1] + 1,
+                                matrix[i - 1][j] + 1
+                            );
+                        }
+                    }
+                }
+                
+                return matrix[str2.length][str1.length];
             }
         };
 
@@ -1402,6 +1736,13 @@
                 editor.resize();
             }
         });
+        
+        // Periodic check to ensure topic icon is always preserved
+        setInterval(() => {
+            if (window.canvasMode && typeof window.canvasMode.ensureTopicIconPreservation === 'function') {
+                window.canvasMode.ensureTopicIconPreservation();
+            }
+        }, 5000); // Check every 5 seconds
 
         // Mention Menu Functions
         function createMentionMenu() {
