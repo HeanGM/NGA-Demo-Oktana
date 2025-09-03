@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="slds-plus.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+
         body {
             margin: 0;
             padding: 0;
@@ -97,6 +98,18 @@
         .builder-header .nav-item .nav-text {
             font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             font-size: 13px;
+            
+        /* Override SLDS html background for iframe content */
+        .canvas-content iframe,
+        .room-services-content iframe {
+            background-color: #ffffff !important;
+        }
+        
+        /* Ensure iframe html elements have white background */
+        .canvas-content iframe html,
+        .room-services-content iframe html {
+            background-color: #ffffff !important;
+        }
             font-weight: 400;
             color: white;
             line-height: 18px;
@@ -2940,10 +2953,10 @@
                 <div class="editor-content">
                     <div class="code-editor" id="monaco-editor-container" style="display: none;"></div>
                     <div class="canvas-content active" id="canvas-content">
-                        <iframe src="agent-summary.html" frameborder="0" style="width: 100%; height: 100%; border: none;"></iframe>
+                        <iframe src="agent-summary.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="room-services-content" id="room-services-content">
-                        <iframe src="room-services.html" frameborder="0" style="width: 100%; height: 100%; border: none;"></iframe>
+                        <iframe src="room-services.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="simulator-content" id="simulator-content">
                         <div class="simulator-container">

@@ -49,75 +49,441 @@
             overflow: hidden;
         }
 
-        .builder-header {
-            background-color: #032d60 !important;
-            color: white !important;
-            height: 50px !important;
-            min-height: 50px !important;
-            max-height: 50px !important;
-            display: flex !important;
+        /* White Navigation Bar */
+        .white-nav-bar {
+            background-color: white;
+            height: 104px;
+            min-height: 104px;
+            max-height: 104px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 0px -1px 1px 0px rgba(0,0,0,0.043), 0px 1.4px 1.5px 0px rgba(0,0,0,0.09), 0px 0px 1.49px 0px rgba(0,0,0,0.09);
+        }
+
+        .global-header {
+            height: 64px;
+            min-height: 64px;
+            max-height: 64px;
+            display: flex;
             align-items: center;
-            padding: 0 !important;
-            position: relative;
-            box-sizing: border-box !important;
-            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            justify-content: space-between;
+            padding: 0 12px;
             flex-shrink: 0;
         }
 
-        .builder-header .nav-item {
-            background-color: #032d60 !important;
-            height: 50px !important;
-            display: flex !important;
+        .nav-logo {
+            display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 0 16px;
-            border-right: 1px solid #03234d;
-            position: relative;
-            box-sizing: border-box !important;
+            justify-content: center;
+            height: 42px;
         }
 
-        .builder-header .nav-item:last-child {
-            border-right: none;
+        .nav-logo img {
+            width: 61px;
+            height: 42px;
         }
 
-        .builder-header .nav-item .nav-icon {
+        .search-container {
+            width: 482px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 32px;
+            background-color: white;
+            border: 1px solid #5c5c5c;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            gap: 8px;
+        }
+
+        .search-icon {
             width: 16px;
             height: 16px;
             flex-shrink: 0;
         }
 
-        .builder-header .nav-item .nav-text {
+        .search-placeholder {
+            flex: 1;
             font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             font-size: 13px;
-            font-weight: 400;
-            color: white;
+            color: #5c5c5c;
             line-height: 18px;
-            white-space: nowrap;
+            border: none;
+            outline: none;
+            background: transparent;
         }
 
-        .builder-header .nav-item {
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 16px;
+        }
+
+        .split-button {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            align-items: start;
+            justify-content: start;
+        }
+
+        .main-button, .menu-button {
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: clip;
+            position: relative;
+            border-radius: 100px;
+            border: 1px solid #5c5c5c;
+            background-color: white;
+            padding: 5px;
+        }
+
+        .main-button {
+            border-radius: 100px 0 0 100px;
+            margin-right: -1px;
+        }
+
+        .menu-button {
+            border-radius: 0 100px 100px 0;
+        }
+
+        .header-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
             cursor: pointer;
         }
 
-        .builder-header .nav-item:hover {
-            background-color: rgba(255, 255, 255, 0.1);
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            flex-shrink: 0;
         }
 
-        .builder-header .nav-spacer {
+        .global-navigation {
+            height: 40px;
+            min-height: 40px;
+            max-height: 40px;
+            display: flex;
+            align-items: center;
+            padding: 0;
+            flex-shrink: 0;
+            border-top: 1px solid #e5e5e5;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .app-name {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 16px 0 16px;
+        }
+
+        .waffle-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .app-title {
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 20px;
+            font-weight: 400;
+            color: #03234d;
+            line-height: 28px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 32px;
+            background-color: #c9c9c9;
+            margin: 0 16px;
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 220px;
+            min-width: 120px;
+            height: 100%;
+        }
+
+        .nav-tab-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 0 8px;
+        }
+
+        .nav-tab-text {
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: 590;
+            color: #0250d9;
+            line-height: 19px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-tab-indicator {
+            width: 100%;
+            height: 3px;
+            background-color: #0250d9;
+            margin-top: -3px;
+        }
+
+        .nav-item {
+            padding: 8px 16px;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: #5c5c5c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background-color: #f3f3f3;
+            color: #2e2e2e;
+        }
+
+        .nav-item.active {
+            background-color: #e5f1ff;
+            color: #0250d9;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid #c9c9c9;
+            background-color: white;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: #2e2e2e;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-button:hover {
+            background-color: #f3f3f3;
+            border-color: #a8a8a8;
+        }
+
+        .nav-button.primary {
+            background-color: #0250d9;
+            color: white;
+            border-color: #0250d9;
+        }
+
+        .nav-button.primary:hover {
+            background-color: #0147b3;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Left Navigation Panel */
+        .left-nav {
+            width: 267px;
+            min-width: 267px;
+            background-color: white;
+            border-right: 1px solid #c9c9c9;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding-bottom: 8px;
+        }
+
+        .left-nav-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 8px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            height: 36px;
+            min-height: 36px;
+            max-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: start;
+            padding: 8px 0;
+            position: relative;
+        }
+
+        .nav-item.active {
+            background-color: #d6e6ff;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: #0250d9;
+            box-shadow: 4px 0px 0px 0px inset #0250d9;
+        }
+
+        .nav-item-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        .nav-item-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .nav-item-text {
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            line-height: 18px;
             flex: 1;
         }
 
-        /* Main content styles */
-        .main-content {
+        .nav-item.active .nav-item-text {
+            font-weight: 590;
+            color: #022ac0;
+        }
+
+        .nav-item:not(.active) .nav-item-text {
+            font-weight: 400;
+            color: #5c5c5c;
+        }
+
+        .nav-item-chevron {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .nav-item-external {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .nav-section-header {
+            height: 36px;
+            min-height: 36px;
+            max-height: 36px;
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .nav-section-title {
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #03234d;
+            line-height: 18px;
+            padding: 0 24px 0 24px;
+        }
+
+        .nav-section {
+            border-bottom: 1px solid #c9c9c9;
+            padding: 8px 0 16px 0;
+            margin-bottom: 8px;
+        }
+
+        .nav-section:last-child {
+            border-bottom: none;
+        }
+
+        .nav-collapse {
+            height: 36px;
+            min-height: 36px;
+            max-height: 36px;
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-collapse:hover {
+            background-color: #f3f3f3;
+        }
+        
+        .nav-collapse:hover .nav-collapse-text {
+            color: #2e2e2e;
+        }
+
+        .nav-collapse-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 32px 0 32px;
+            width: 100%;
+        }
+
+        .nav-collapse-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .nav-collapse-text {
+            flex: 1;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            color: #5c5c5c;
+            line-height: 18px;
+        }
+
+        /* Page Content Area */
+        .page-content {
             flex: 1;
             overflow-y: auto;
             padding: 0;
+            background-color: #ffffff;
         }
 
         /* Hero section with background image */
         .hero-section {
             background: linear-gradient(135deg, #f1dbff 0%, #deefff 100%);
-            padding: 56px 160px;
+            padding: 56px 80px;
             text-align: center;
             position: relative;
         }
@@ -155,7 +521,6 @@
             box-sizing: border-box;
             background-color: white;
             outline: none;
-            transition: border-color 0.2s ease;
         }
 
         .prompt-input:focus {
@@ -212,7 +577,7 @@
 
         .quick-actions-container .section-title {
             color: #2e2e2e;
-            margin-bottom: 24px;
+            margin-bottom: 16px;
             text-align: left;
         }
 
@@ -222,7 +587,7 @@
 
         /* Content sections */
         .content-section {
-            padding: 32px 160px 0px 160px;
+            padding: 32px 80px 0px 80px;
         }
 
         .section-title {
@@ -266,14 +631,14 @@
 
         .card {
             background-color: white;
-            border-radius: 12px;
-            padding: 20px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 20px;
+            padding: 16px;
             cursor: pointer;
+            border:1px solid #C9C9C9;
         }
 
         .card:hover {
-            box-shadow: 0 0 0 3px rgba(2, 80, 217, 0.1);
+            border:1px solid #AEAEAE;
         }
 
         /* Quick action cards */
@@ -282,6 +647,7 @@
             align-items: top;
             gap: 16px;
             text-align: left;
+            border: 1px solid #FFFFFF;
         }
 
         .quick-action-icon {
@@ -485,293 +851,397 @@
 </head>
 <body>
     <div class="getting-started-page">
-        <!-- Builder Header -->
-        <div class="builder-header">
-            <div class="nav-item">
-                <img src="img/Utility Icons/B/back.svg" alt="Back" class="nav-icon">
+        <!-- White Navigation Bar -->
+        <div class="white-nav-bar">
+            <div class="global-header">
+                <div class="nav-logo">
+                    <img src="img/logo.svg" alt="Agentforce">
+                </div>
+                <div class="search-container">
+                    <div class="search-input">
+                        <img src="img/Utility Icons/S/search.svg" alt="Search" class="search-icon">
+                        <input type="text" class="search-placeholder" placeholder="Search...">
+                    </div>
+                </div>
+                <div class="header-icons">
+                    <img src="img/Nav Icons/new.svg" alt="Add" class="header-icon">
+                    <img src="img/Nav Icons/trailhead.svg" alt="Trailhead" class="header-icon">
+                    <img src="img/Nav Icons/question.svg" alt="Help" class="header-icon">
+                    <img src="img/Nav Icons/setup.svg" alt="Settings" class="header-icon">
+                    <img src="img/Nav Icons/bell.svg" alt="Notifications" class="header-icon">
+                    <div class="avatar">
+                        <img src="img/Avatar/User.jpg" alt="User Avatar">
+                    </div>
+                </div>
             </div>
-            <div class="nav-item">
-                <img src="img/Utility Icons/A/agent_astro.svg" alt="Agent" class="nav-icon">
-                <span class="nav-text">Agentforce Builder</span>
-            </div>
-            <div class="nav-item">
-                <span class="nav-text">New Agent</span>
-            </div>
-            <div class="nav-spacer"></div>
-            <div class="nav-item">
-                <img src="img/Utility Icons/S/settings.svg" alt="Settings" class="nav-icon">
-                <span class="nav-text">Settings</span>
-            </div>
-            <div class="nav-item">
-                <img src="img/Utility Icons/H/help.svg" alt="Help" class="nav-icon">
-                <span class="nav-text">Help</span>
+            <div class="global-navigation">
+                <div class="app-name">
+                    <img src="img/Nav Icons/waffle.svg" alt="Waffle" class="waffle-icon">
+                    <span class="app-title">Agentforce Studio</span>
+                </div>
             </div>
         </div>
 
         <!-- Main Content -->
         <div class="main-content">
-            <!-- Hero Section -->
-            <div class="hero-section">
-                <h1 class="hero-title">What kind of agent do you want to build?</h1>
+            <!-- Left Navigation Panel -->
+            <div class="left-nav">
+                <div class="left-nav-content">
+                    <!-- Home Section -->
+                    <div class="nav-section">
+                        <div class="nav-item active">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/home.svg" alt="Home" class="nav-item-icon">
+                                <span class="nav-item-text">Home</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Build Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <span class="nav-section-title">Build</span>
+                        </div>
+                        
+                        <div class="nav-item">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/agent_astro.svg" alt="Agents" class="nav-item-icon">
+                                <span class="nav-item-text">Agents</span>
+                            </div>
+                        </div>
+                        
+                        <div class="nav-item">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/prompt_builder.svg" alt="Prompt Templates" class="nav-item-icon">
+                                <span class="nav-item-text">Prompt Templates</span>
+                            </div>
+                        </div>
+                        
+                        <div class="nav-item">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/database.svg" alt="Data" class="nav-item-icon">
+                                <span class="nav-item-text">Data</span>
+                            </div>
+                        </div>
+                        
+                        <div class="nav-item">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/table.svg" alt="Tests" class="nav-item-icon">
+                                <span class="nav-item-text">Tests</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Observe Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <span class="nav-section-title">Observe</span>
+                        </div>
+                        
+                        <div class="nav-item">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/graph.svg" alt="Analytics" class="nav-item-icon">
+                                <span class="nav-item-text">Analytics</span>
+                            </div>
+                        </div>
+                        
+                        <div class="nav-item">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/trending.svg" alt="Optimization" class="nav-item-icon">
+                                <span class="nav-item-text">Optimization</span>
+                            </div>
+                        </div>
+                        
+                        <div class="nav-item">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/fallback.svg" alt="Service Command Center" class="nav-item-icon">
+                                <span class="nav-item-text">Service Command Center</span>
+                            </div>
+                        </div>
+                        
+                        <div class="nav-item">
+                            <div class="nav-item-content">
+                                <img src="img/Nav Icons/card_details.svg" alt="Consumption Cards" class="nav-item-icon">
+                                <span class="nav-item-text">Consumption Cards</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 
-                <div class="prompt-container">
-                    <textarea 
-                        class="prompt-input" 
-                        placeholder="Describe the purpose of your agent, or what you'd like it to do..."
-                        id="agent-prompt"
-                    ></textarea>
+                <!-- Collapse - Pushed to Bottom -->
+                <div class="nav-collapse">
+                    <div class="nav-collapse-content">
+                        <img src="img/Nav Icons/arrow_left.svg" alt="Collapse" class="nav-collapse-icon">
+                        <span class="nav-item-text">Collapse</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content Area -->
+            <div class="page-content">
+                <!-- Hero Section -->
+                <div class="hero-section">
+                    <h1 class="hero-title">What kind of agent do you want to build?</h1>
                     
-                    <button class="prompt-add-button" title="Add files">
-                        <img src="img/Utility Icons/A/add - grey.svg" alt="Add">
-                    </button>
-                    
-                    <button class="prompt-dictate-button" title="Dictate">
-                        <img src="img/Utility Icons/M/microphone - grey.svg" alt="Dictate">
-                    </button>
+                    <div class="prompt-container">
+                        <textarea 
+                            class="prompt-input" 
+                            placeholder="Describe the purpose of your agent, or what you'd like it to do..."
+                            id="agent-prompt"
+                        ></textarea>
+                        
+                        <button class="prompt-add-button" title="Add files">
+                            <img src="img/Utility Icons/A/add - grey.svg" alt="Add">
+                        </button>
+                        
+                        <button class="prompt-dictate-button" title="Dictate">
+                            <img src="img/Utility Icons/M/microphone - grey.svg" alt="Dictate">
+                        </button>
+                    </div>
+
+                    <!-- Quick Actions Section -->
+                    <div class="quick-actions-container">
+                        <h2 class="section-title">Quick Actions</h2>
+                        
+                        <div class="card-grid">
+                            <div class="card quick-action-card">
+                                <div class="quick-action-icon">
+                                    <img src="img/Standard Icons/S/sparkles.svg" alt="AI">
+                                </div>
+                                <div class="quick-action-text">
+                                    <h3 class="quick-action-title">Start with AI</h3>
+                                    <p class="quick-action-description">Build what you need in natural language.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="card quick-action-card">
+                                <div class="quick-action-icon">
+                                    <img src="img/Custom Icons/custom47.svg" alt="Templates">
+                                </div>
+                                <div class="quick-action-text">
+                                    <h3 class="quick-action-title">Start with templates</h3>
+                                    <p class="quick-action-description">Select a template and customize as you go.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="card quick-action-card">
+                                <div class="quick-action-icon">
+                                    <img src="img/Standard Icons/U/upload.svg" alt="Import">
+                                </div>
+                                <div class="quick-action-text">
+                                    <h3 class="quick-action-title">Import an agent</h3>
+                                    <p class="quick-action-description">Migrate existing agents in one click.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Quick Actions Section -->
-                <div class="quick-actions-container">
-                    <h2 class="section-title">Quick Actions</h2>
+                <!-- Recently Accessed Section -->
+                <div class="content-section"">
+                    <h2 class="section-title">Recently Accessed</h2>
                     
                     <div class="card-grid">
-                        <div class="card quick-action-card">
-                            <div class="quick-action-icon">
-                                <img src="img/Standard Icons/S/sparkles.svg" alt="AI">
+                        <div class="card recent-card">
+                            <div class="recent-icon" style="background-color: #032d60;">
+                                <img src="img/Standard Icons/A/agent_astro.svg" alt="Hotel Concierge">
                             </div>
-                            <div class="quick-action-text">
-                                <h3 class="quick-action-title">Start with AI</h3>
-                                <p class="quick-action-description">Build what you need in natural language.</p>
-                            </div>
-                        </div>
-                        
-                        <div class="card quick-action-card">
-                            <div class="quick-action-icon">
-                                <img src="img/Custom Icons/custom47.svg" alt="Templates">
-                            </div>
-                            <div class="quick-action-text">
-                                <h3 class="quick-action-title">Start with templates</h3>
-                                <p class="quick-action-description">Select a template and customize as you go.</p>
+                            <div class="recent-text">
+                                <h3 class="recent-title">Hotel Concierge</h3>
+                                <p class="recent-timestamp">Opened today at 11:41 AM</p>
                             </div>
                         </div>
                         
-                        <div class="card quick-action-card">
-                            <div class="quick-action-icon">
-                                <img src="img/Standard Icons/U/upload.svg" alt="Import">
+                        <div class="card recent-card">
+                            <div class="recent-icon" style="background-color: #2f2cb7;">
+                                <img src="img/Standard Icons/P/prompt_builder.svg" alt="Cold Intro">
                             </div>
-                            <div class="quick-action-text">
-                                <h3 class="quick-action-title">Import an agent</h3>
-                                <p class="quick-action-description">Migrate existing agents in one click.</p>
+                            <div class="recent-text">
+                                <h3 class="recent-title">Cold Intro Welcome Email</h3>
+                                <p class="recent-timestamp">Opened yesterday at 4:58 PM</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card recent-card">
+                            <div class="recent-icon" style="background-color: #032d60;">
+                                <img src="img/Standard Icons/A/agent_astro.svg" alt="Acme SDR">
+                            </div>
+                            <div class="recent-text">
+                                <h3 class="recent-title">Acme SDR Agent</h3>
+                                <p class="recent-timestamp">Opened 3 days ago</p>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Recently Accessed Section -->
-            <div class="content-section" style="background-color: #f3f3f3;">
-                <h2 class="section-title">Recently Accessed</h2>
-                
-                <div class="card-grid">
-                    <div class="card recent-card">
-                        <div class="recent-icon" style="background-color: #032d60;">
-                            <img src="img/Standard Icons/A/agent_astro.svg" alt="Hotel Concierge">
-                        </div>
-                        <div class="recent-text">
-                            <h3 class="recent-title">Hotel Concierge</h3>
-                            <p class="recent-timestamp">Opened today at 11:41 AM</p>
-                        </div>
+                <!-- Templates for Marketing Section -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Templates for Marketing</h2>
+                        <a href="#" class="explore-all-link">Explore All</a>
                     </div>
                     
-                    <div class="card recent-card">
-                        <div class="recent-icon" style="background-color: #2f2cb7;">
-                            <img src="img/Standard Icons/P/prompt_builder.svg" alt="Cold Intro">
+                    <div class="card-grid">
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Campaign Builder Agent</h3>
+                                <p class="template-description">This intelligent agent helps marketing teams create and optimize multi-channel campaigns by analyzing audience data and market trends. It automatically generates campaign briefs, suggests optimal timing, and provides performance predictions based on historical data. The agent can also recommend budget allocation across different channels and suggest A/B testing strategies to maximize ROI.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
-                        <div class="recent-text">
-                            <h3 class="recent-title">Cold Intro Welcome Email</h3>
-                            <p class="recent-timestamp">Opened yesterday at 4:58 PM</p>
+                        
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Audience Agent</h3>
+                                <p class="template-description">This specialized agent analyzes customer behavior patterns and demographic data to identify high-value target audiences for marketing campaigns. It segments customers based on purchasing behavior, engagement levels, and lifetime value to create personalized marketing strategies. The agent continuously learns from campaign performance to refine audience targeting and suggest new market opportunities.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="card recent-card">
-                        <div class="recent-icon" style="background-color: #032d60;">
-                            <img src="img/Standard Icons/A/agent_astro.svg" alt="Acme SDR">
-                        </div>
-                        <div class="recent-text">
-                            <h3 class="recent-title">Acme SDR Agent</h3>
-                            <p class="recent-timestamp">Opened 3 days ago</p>
+                        
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Content Optimizer Agent</h3>
+                                <p class="template-description">This AI-powered agent analyzes content performance across all marketing channels and automatically suggests optimizations to improve engagement and conversion rates. It identifies trending topics, optimal posting times, and content formats that resonate with your audience. The agent can also generate content variations and headlines while maintaining brand voice consistency.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Templates for Marketing Section -->
-            <div class="content-section">
-                <div class="section-header">
-                    <h2 class="section-title">Templates for Marketing</h2>
-                    <a href="#" class="explore-all-link">Explore All</a>
-                </div>
-                
-                <div class="card-grid">
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Campaign Builder Agent</h3>
-                            <p class="template-description">This intelligent agent helps marketing teams create and optimize multi-channel campaigns by analyzing audience data and market trends. It automatically generates campaign briefs, suggests optimal timing, and provides performance predictions based on historical data. The agent can also recommend budget allocation across different channels and suggest A/B testing strategies to maximize ROI.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
-                        </div>
+                <!-- Templates for Sales Section -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Templates for Sales</h2>
+                        <a href="#" class="explore-all-link">Explore All</a>
                     </div>
                     
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Audience Agent</h3>
-                            <p class="template-description">This specialized agent analyzes customer behavior patterns and demographic data to identify high-value target audiences for marketing campaigns. It segments customers based on purchasing behavior, engagement levels, and lifetime value to create personalized marketing strategies. The agent continuously learns from campaign performance to refine audience targeting and suggest new market opportunities.</p>
+                    <div class="card-grid">
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Lead Scoring Agent</h3>
+                                <p class="template-description">This intelligent agent evaluates lead quality by analyzing multiple data points including engagement history, company information, and behavioral patterns. It automatically assigns scores based on likelihood to convert and prioritizes leads for sales teams to follow up with. The agent continuously learns from conversion outcomes to improve scoring accuracy and can integrate with CRM systems for seamless lead management.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
+                        
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Sales Development Agent</h3>
+                                <p class="template-description">This proactive agent identifies and qualifies new business opportunities by monitoring market signals and company growth indicators. It automatically researches prospects, generates personalized outreach messages, and schedules follow-up activities based on engagement patterns. The agent can also suggest optimal contact strategies and track prospect interactions to maintain consistent communication.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Content Optimizer Agent</h3>
-                            <p class="template-description">This AI-powered agent analyzes content performance across all marketing channels and automatically suggests optimizations to improve engagement and conversion rates. It identifies trending topics, optimal posting times, and content formats that resonate with your audience. The agent can also generate content variations and headlines while maintaining brand voice consistency.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
+                        
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Proposal Agent</h3>
+                                <p class="template-description">Lorem ipsum dolor sit amet consectetur. Risus aliquam ut a quis placerat facilisi fringilla rutrum. Tellus rhoncus ligula egestas ut pharetra congue. Quisque donec habitasse mauris nec hendrerit maecenas.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Templates for Sales Section -->
-            <div class="content-section" style="background-color: #f3f3f3;">
-                <div class="section-header">
-                    <h2 class="section-title">Templates for Sales</h2>
-                    <a href="#" class="explore-all-link">Explore All</a>
-                </div>
-                
-                <div class="card-grid">
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Lead Scoring Agent</h3>
-                            <p class="template-description">This intelligent agent evaluates lead quality by analyzing multiple data points including engagement history, company information, and behavioral patterns. It automatically assigns scores based on likelihood to convert and prioritizes leads for sales teams to follow up with. The agent continuously learns from conversion outcomes to improve scoring accuracy and can integrate with CRM systems for seamless lead management.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
-                        </div>
+                <!-- Templates for Customer Support Section -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Templates for Customer Support</h2>
+                        <a href="#" class="explore-all-link">Explore All</a>
                     </div>
                     
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Sales Development Agent</h3>
-                            <p class="template-description">This proactive agent identifies and qualifies new business opportunities by monitoring market signals and company growth indicators. It automatically researches prospects, generates personalized outreach messages, and schedules follow-up activities based on engagement patterns. The agent can also suggest optimal contact strategies and track prospect interactions to maintain consistent communication.</p>
+                    <div class="card-grid">
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Customer Service Agent</h3>
+                                <p class="template-description">This customer-focused agent provides instant support by understanding customer inquiries and automatically resolving common issues through intelligent responses. It can access customer history, order information, and product details to provide personalized assistance while maintaining a consistent brand voice. The agent escalates complex issues to human agents and learns from interactions to improve future responses.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
+                        
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Case Triage Agent</h3>
+                                <p class="template-description">This intelligent agent automatically categorizes and prioritizes customer support tickets based on urgency, complexity, and customer value. It routes cases to the most appropriate team members and suggests resolution strategies based on similar past cases. The agent can also identify trending issues and proactively alert teams to prevent widespread problems.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Proposal Agent</h3>
-                            <p class="template-description">Lorem ipsum dolor sit amet consectetur. Risus aliquam ut a quis placerat facilisi fringilla rutrum. Tellus rhoncus ligula egestas ut pharetra congue. Quisque donec habitasse mauris nec hendrerit maecenas.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
+                        
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Customer Sentiment Agent</h3>
+                                <p class="template-description">This advanced agent monitors customer interactions across all channels to analyze sentiment and identify potential satisfaction issues before they escalate. It can detect frustration patterns and automatically trigger proactive outreach or escalation procedures. The agent provides real-time sentiment analytics and suggests improvements to enhance overall customer experience.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Templates for Customer Support Section -->
-            <div class="content-section">
-                <div class="section-header">
-                    <h2 class="section-title">Templates for Customer Support</h2>
-                    <a href="#" class="explore-all-link">Explore All</a>
-                </div>
-                
-                <div class="card-grid">
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Customer Service Agent</h3>
-                            <p class="template-description">This customer-focused agent provides instant support by understanding customer inquiries and automatically resolving common issues through intelligent responses. It can access customer history, order information, and product details to provide personalized assistance while maintaining a consistent brand voice. The agent escalates complex issues to human agents and learns from interactions to improve future responses.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
-                        </div>
+                <!-- Templates for Operations Section -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Templates for Operations</h2>
+                        <a href="#" class="explore-all-link">Explore All</a>
                     </div>
                     
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Case Triage Agent</h3>
-                            <p class="template-description">This intelligent agent automatically categorizes and prioritizes customer support tickets based on urgency, complexity, and customer value. It routes cases to the most appropriate team members and suggests resolution strategies based on similar past cases. The agent can also identify trending issues and proactively alert teams to prevent widespread problems.</p>
+                    <div class="card-grid">
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Task Agent</h3>
+                                <p class="template-description">This operational agent automates task management by intelligently assigning, prioritizing, and tracking work items across teams and projects. It can identify bottlenecks, suggest resource reallocation, and automatically escalate overdue tasks to ensure timely completion. The agent integrates with project management tools and provides real-time visibility into team productivity and workload distribution.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
+                        
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Inventory Monitor Agent</h3>
+                                <p class="template-description">This proactive agent continuously monitors inventory levels across all locations and automatically generates purchase orders when stock falls below predefined thresholds. It analyzes demand patterns to predict future inventory needs and suggests optimal reorder quantities to minimize carrying costs. The agent can also identify slow-moving items and recommend promotional strategies to reduce excess inventory.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Customer Sentiment Agent</h3>
-                            <p class="template-description">This advanced agent monitors customer interactions across all channels to analyze sentiment and identify potential satisfaction issues before they escalate. It can detect frustration patterns and automatically trigger proactive outreach or escalation procedures. The agent provides real-time sentiment analytics and suggests improvements to enhance overall customer experience.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Templates for Operations Section -->
-            <div class="content-section" style="background-color: #f3f3f3;">
-                <div class="section-header">
-                    <h2 class="section-title">Templates for Operations</h2>
-                    <a href="#" class="explore-all-link">Explore All</a>
-                </div>
-                
-                <div class="card-grid">
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Task Agent</h3>
-                            <p class="template-description">This operational agent automates task management by intelligently assigning, prioritizing, and tracking work items across teams and projects. It can identify bottlenecks, suggest resource reallocation, and automatically escalate overdue tasks to ensure timely completion. The agent integrates with project management tools and provides real-time visibility into team productivity and workload distribution.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
-                        </div>
-                    </div>
-                    
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Inventory Monitor Agent</h3>
-                            <p class="template-description">This proactive agent continuously monitors inventory levels across all locations and automatically generates purchase orders when stock falls below predefined thresholds. It analyzes demand patterns to predict future inventory needs and suggests optimal reorder quantities to minimize carrying costs. The agent can also identify slow-moving items and recommend promotional strategies to reduce excess inventory.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
-                        </div>
-                    </div>
-                    
-                    <div class="card template-card">
-                        <div class="template-text">
-                            <h3 class="template-title">Report Agent</h3>
-                            <p class="template-description">This data-driven agent automatically generates comprehensive reports by collecting and analyzing information from multiple systems and data sources. It can identify key performance indicators, highlight trends and anomalies, and deliver insights through customizable dashboards and scheduled reports. The agent continuously learns from user interactions to refine report content and suggest new analytical perspectives.</p>
-                        </div>
-                        <div class="template-buttons">
-                            <button class="btn-select">Select</button>
-                            <button class="btn-view-details">View Details</button>
+                        
+                        <div class="card template-card">
+                            <div class="template-text">
+                                <h3 class="template-title">Report Agent</h3>
+                                <p class="template-description">This data-driven agent automatically generates comprehensive reports by collecting and analyzing information from multiple systems and data sources. It can identify key performance indicators, highlight trends and anomalies, and deliver insights through customizable dashboards and scheduled reports. The agent continuously learns from user interactions to refine report content and suggest new analytical perspectives.</p>
+                            </div>
+                            <div class="template-buttons">
+                                <button class="btn-select">Select</button>
+                                <button class="btn-view-details">View Details</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -780,7 +1250,7 @@
     </div>
 
     <script>
-        // Handle prompt input and redirect to index.html
+        // Handle prompt input and redirect to loading.html
         document.addEventListener('DOMContentLoaded', function() {
             const promptInput = document.getElementById('agent-prompt');
             
