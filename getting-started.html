@@ -635,6 +635,8 @@
             padding: 16px;
             cursor: pointer;
             border:1px solid #C9C9C9;
+            width: 100%;
+            min-width: 0;
         }
 
         .card:hover {
@@ -660,6 +662,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            min-width: 0;
         }
 
         .quick-action-title {
@@ -669,6 +672,9 @@
             color: #2e2e2e;
             line-height: 22px;
             margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .quick-action-description {
@@ -707,6 +713,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            min-width: 0;
         }
 
         .recent-title {
@@ -716,6 +723,9 @@
             color: #2e2e2e;
             line-height: 22px;
             margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .recent-timestamp {
@@ -725,6 +735,9 @@
             color: #5c5c5c;
             line-height: 18px;
             margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* Template cards */
@@ -745,6 +758,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            min-width: 0;
         }
 
         .template-title {
@@ -754,6 +768,9 @@
             color: #2e2e2e;
             line-height: 22px;
             margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .template-description {
@@ -818,6 +835,14 @@
         }
 
         /* Responsive design */
+        @media (min-width: 1921px) {
+            .hero-section,
+            .content-section {
+                padding-left: 200px;
+                padding-right: 200px;
+            }
+        }
+
         @media (max-width: 1200px) {
             .hero-section,
             .content-section {
@@ -831,7 +856,19 @@
             }
         }
 
+        @media (max-width: 1200px) {
+            .hero-section,
+            .content-section {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+        }
+
         @media (max-width: 768px) {
+            .left-nav {
+                display: none;
+            }
+            
             .hero-section,
             .content-section {
                 padding-left: 24px;
@@ -839,7 +876,7 @@
             }
             
             .card-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             }
             
             .hero-title {
