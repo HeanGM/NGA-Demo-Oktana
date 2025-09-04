@@ -1408,10 +1408,16 @@
                 
                 blockElement.classList.add(`diff-${type}`);
                 
-                // Add diff indicator badge
+                // Add diff indicator badge with user-friendly labels
                 const indicator = document.createElement('div');
                 indicator.className = `diff-indicator ${type}`;
-                indicator.textContent = type.toUpperCase();
+                
+                // Use user-friendly labels instead of technical terms
+                const labelMap = {
+                    'removed': 'ORIGINAL',
+                    'added': 'UPDATED'
+                };
+                indicator.textContent = labelMap[type] || type.toUpperCase();
                 
                 // Make the block element relative positioned
                 blockElement.style.position = 'relative';
