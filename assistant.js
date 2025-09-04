@@ -340,9 +340,15 @@ class AssistantPanel {
         try {
             console.log('[ASSISTANT] ===== SHOWING CANVAS MODIFICATION PROGRESS =====');
             
+            // Create a single progress message that will be updated
+            const progressMessageDiv = this.createProgressMessage();
+            this.currentProgressMessage = progressMessageDiv;
+            
+            // Define the sequence of messages to cycle through
+            const progressMessages = [];
+            
             // Step 1: Analyze the current canvas content
-            await this.addProgressMessage("Let me first take a look at the existing instructions...");
-            await this.delay(800);
+            progressMessages.push("Let me first take a look at the existing instructions...");
             
             const canvasContent = await this.getCanvasContent();
             if (canvasContent && canvasContent.blocks) {
@@ -350,31 +356,31 @@ class AssistantPanel {
                 const analysis = this.analyzeCanvasContent(canvasContent, userMessage);
                 
                 if (analysis.hasInstructions) {
-                    await this.addProgressMessage(`I can see there are currently ${canvasContent.blocks.length} instruction blocks. Let me analyze what needs to be updated...`);
+                    progressMessages.push(`I can see there are currently ${canvasContent.blocks.length} instruction blocks. Let me analyze what needs to be updated...`);
                 } else {
-                    await this.addProgressMessage("I notice the canvas is empty or has minimal content. Let me set up the proper structure...");
+                    progressMessages.push("I notice the canvas is empty or has minimal content. Let me set up the proper structure...");
                 }
-                
-                await this.delay(1000);
                 
                 // Step 2: Generate contextual message based on user request
                 const contextualMessage = await this.generateContextualProgressMessage(userMessage, analysis);
                 if (contextualMessage) {
-                    await this.addProgressMessage(contextualMessage);
-                    await this.delay(1200);
+                    progressMessages.push(contextualMessage);
                 }
             } else {
-                await this.addProgressMessage("I'm having trouble accessing the current canvas content. Let me try a different approach...");
-                await this.delay(800);
+                progressMessages.push("I'm having trouble accessing the current canvas content. Let me try a different approach...");
             }
             
             // Step 3: Final processing message
-            await this.addProgressMessage("Now I'll process your request and update the instructions accordingly...");
-            await this.delay(600);
+            progressMessages.push("Now I'll process your request and update the instructions accordingly...");
+            
+            // Cycle through the messages
+            await this.cycleProgressMessages(progressMessages);
             
         } catch (error) {
             console.error('[ASSISTANT] Error showing canvas modification progress:', error);
-            await this.addProgressMessage("I'm working on your request...");
+            if (this.currentProgressMessage) {
+                this.updateProgressMessage("I'm working on your request...");
+            }
         }
     }
 
@@ -458,26 +464,43 @@ class AssistantPanel {
         return "I'll analyze your request and update the instructions accordingly...";
     }
 
-    async addProgressMessage(message) {
+    createProgressMessage() {
         const messageDiv = document.createElement('div');
         messageDiv.className = 'message';
         messageDiv.innerHTML = `
             <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Assistant Avatar">
             <div class="message-content assistant-message">
-                ${message}
+                Working on your request...
             </div>
         `;
         
         this.messagesContainer.appendChild(messageDiv);
         this.scrollToBottom();
         
-        // Add to conversation history
-        this.conversationHistory.push({
-            role: 'assistant',
-            content: message,
-            timestamp: new Date().toISOString(),
-            isProgress: true
-        });
+        return messageDiv;
+    }
+
+    updateProgressMessage(message) {
+        if (this.currentProgressMessage) {
+            const contentDiv = this.currentProgressMessage.querySelector('.message-content');
+            if (contentDiv) {
+                contentDiv.textContent = message;
+            }
+        }
+    }
+
+    async cycleProgressMessages(messages) {
+        for (let i = 0; i < messages.length; i++) {
+            this.updateProgressMessage(messages[i]);
+            await this.delay(1200); // Show each message for 1.2 seconds
+        }
+    }
+
+    removeProgressMessage() {
+        if (this.currentProgressMessage) {
+            this.currentProgressMessage.remove();
+            this.currentProgressMessage = null;
+        }
     }
 
     delay(ms) {
@@ -881,38 +904,8 @@ ${this.summarizeConversationHistory()}`;
     }
 
     clearProgressMessages() {
-        // Remove all progress messages from the chat
-        // Since progress messages are now regular messages, we need to identify them differently
-        const allMessages = this.messagesContainer.querySelectorAll('.message');
-        const progressMessages = Array.from(allMessages).filter(message => {
-            const content = message.querySelector('.message-content.assistant-message');
-            if (content) {
-                const text = content.textContent;
-                // Check if this is a progress message based on content patterns
-                return text.includes('Let me first take a look') ||
-                       text.includes('I can see there are currently') ||
-                       text.includes('I notice the canvas is empty') ||
-                       text.includes('I\'m having trouble accessing') ||
-                       text.includes('I\'ll add the new action instructions') ||
-                       text.includes('Let me add these new instructions') ||
-                       text.includes('I\'ll integrate this new topic') ||
-                       text.includes('I\'ll add the requested content') ||
-                       text.includes('I\'ll remove the specified content') ||
-                       text.includes('I\'ll update the existing instructions') ||
-                       text.includes('I\'ll focus on the home construction') ||
-                       text.includes('I\'ll work on the design center') ||
-                       text.includes('I\'ll update the warranty service') ||
-                       text.includes('I\'ll work on the financing') ||
-                       text.includes('I\'ll analyze your request') ||
-                       text.includes('Now I\'ll process your request') ||
-                       text.includes('I\'m working on your request');
-            }
-            return false;
-        });
-        
-        progressMessages.forEach(message => {
-            message.remove();
-        });
+        // Remove the single progress message if it exists
+        this.removeProgressMessage();
         
         // Also remove progress messages from conversation history
         this.conversationHistory = this.conversationHistory.filter(msg => !msg.isProgress);
