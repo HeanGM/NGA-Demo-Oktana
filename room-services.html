@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Room Services - Marriott Hotels Hotel Concierge</title>
+    <title>Home Construction - Lennar Customer Service</title>
     <style>
         /* Reset and base styles */
         * {
@@ -434,12 +434,6 @@
             animation: diffFadeIn 0.5s ease-in-out;
         }
 
-        .ce-block.diff-modified {
-            background-color: #F9E3B6 !important;
-            border-left: 3px solid #FCC003 !important;
-            margin-left: -3px !important;
-            animation: diffFadeIn 0.5s ease-in-out;
-        }
 
         .ce-block.diff-removed {
             background-color: #FEF0F3 !important;
@@ -479,9 +473,6 @@
             color: white !important;
         }
 
-        .diff-indicator.modified {
-            background-color: #ffc800;
-        }
 
         .diff-indicator.removed {
             background-color: #ff6464;
@@ -562,41 +553,41 @@
         // Mention data from af-script.yaml
         const mentionData = {
             topics: [
-                { name: 'Room Services', value: 'room_services', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle room service, housekeeping, and room-related requests' },
-                { name: 'Dining Reservations', value: 'dining_reservations', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle dining reservations and restaurant recommendations' },
-                { name: 'Spa Wellness', value: 'spa_wellness', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle spa services and wellness activities' },
-                { name: 'Transportation Services', value: 'transportation_services', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle transportation and travel assistance' },
-                { name: 'Local Attractions', value: 'local_attractions', icon: 'img/Standard Icons/T/topic2.svg', description: 'Provide information about local attractions and entertainment' },
-                { name: 'Hotel Amenities', value: 'hotel_amenities', icon: 'img/Standard Icons/T/topic2.svg', description: 'Provide information about hotel amenities and facilities' },
+                { name: 'Home Construction', value: 'home_construction', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle home construction, building progress, and construction-related requests' },
+                { name: 'Design Center', value: 'design_center', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle design selections, upgrades, and customization options' },
+                { name: 'Warranty Service', value: 'warranty_service', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle warranty claims and home service requests' },
+                { name: 'Financing Options', value: 'financing_options', icon: 'img/Standard Icons/T/topic2.svg', description: 'Provide information about financing, loans, and payment options' },
+                { name: 'Community Information', value: 'community_information', icon: 'img/Standard Icons/T/topic2.svg', description: 'Provide information about Lennar communities and neighborhoods' },
+                { name: 'Home Features', value: 'home_features', icon: 'img/Standard Icons/T/topic2.svg', description: 'Provide information about home features, amenities, and specifications' },
                 { name: 'Billing Questions', value: 'billing_questions', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle billing inquiries and payment questions' },
-                { name: 'General Inquiries', value: 'general_inquiries', icon: 'img/Standard Icons/T/topic2.svg', description: 'Answer general questions about Marriott policies and services' },
+                { name: 'General Inquiries', value: 'general_inquiries', icon: 'img/Standard Icons/T/topic2.svg', description: 'Answer general questions about Lennar policies and services' },
                 { name: 'Emergency Assistance', value: 'emergency_assistance', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle emergency situations and urgent assistance requests' },
-                { name: 'Off Topic', value: 'Off_Topic', icon: 'img/Standard Icons/T/topic2.svg', description: 'Redirect off-topic discussions to hotel services' }
+                { name: 'Off Topic', value: 'Off_Topic', icon: 'img/Standard Icons/T/topic2.svg', description: 'Redirect off-topic discussions to home construction services' }
             ],
             actions: [
-                { name: 'Get Room Service Menu', value: 'Get_Room_Service_Menu', icon: 'img/Standard Icons/F/flow.svg', description: 'Gets the current room service menu and available items' },
-                { name: 'Request Housekeeping', value: 'Request_Housekeeping', icon: 'img/Standard Icons/F/flow.svg', description: 'Schedule housekeeping services for guest rooms' },
-                { name: 'Update Guest Preferences', value: 'Update_Guest_Preferences', icon: 'img/Standard Icons/F/flow.svg', description: 'Update guest preferences and special requests' },
-                { name: 'Get Restaurant Availability', value: 'Get_Restaurant_Availability', icon: 'img/Standard Icons/F/flow.svg', description: 'Check restaurant availability and make reservations' },
-                { name: 'Get Restaurant Recommendations', value: 'Get_Restaurant_Recommendations', icon: 'img/Standard Icons/F/flow.svg', description: 'Get restaurant recommendations based on preferences' },
-                { name: 'Cancel Dining Reservation', value: 'Cancel_Dining_Reservation', icon: 'img/Standard Icons/F/flow.svg', description: 'Cancel or modify dining reservations' },
-                { name: 'Get Spa Services', value: 'Get_Spa_Services', icon: 'img/Standard Icons/F/flow.svg', description: 'Get available spa services and wellness activities' },
-                { name: 'Book Spa Appointment', value: 'Book_Spa_Appointment', icon: 'img/Standard Icons/F/flow.svg', description: 'Book spa appointments and wellness services' },
-                { name: 'Get Wellness Activities', value: 'Get_Wellness_Activities', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about wellness activities and classes' },
-                { name: 'Request Airport Transfer', value: 'Request_Airport_Transfer', icon: 'img/Standard Icons/F/flow.svg', description: 'Schedule airport transfers and transportation services' },
-                { name: 'Get Local Transportation', value: 'Get_Local_Transportation', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about local transportation options' },
-                { name: 'Book Car Service', value: 'Book_Car_Service', icon: 'img/Standard Icons/F/flow.svg', description: 'Book car service, limousine, or rental car' },
-                { name: 'Get Local Attractions', value: 'Get_Local_Attractions', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about local attractions and points of interest' },
-                { name: 'Book Attraction Tickets', value: 'Book_Attraction_Tickets', icon: 'img/Standard Icons/F/flow.svg', description: 'Book tickets for local attractions and tours' },
-                { name: 'Get Event Recommendations', value: 'Get_Event_Recommendations', icon: 'img/Standard Icons/F/flow.svg', description: 'Get recommendations for local events and entertainment' },
-                { name: 'Get Hotel Amenities', value: 'Get_Hotel_Amenities', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about hotel amenities and facilities' },
-                { name: 'Reserve Facility', value: 'Reserve_Facility', icon: 'img/Standard Icons/F/flow.svg', description: 'Reserve hotel facilities like meeting rooms, pool cabanas, etc.' },
-                { name: 'Get Business Services', value: 'Get_Business_Services', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about business center and business services' },
-                { name: 'Get Guest Billing', value: 'Get_Guest_Billing', icon: 'img/Standard Icons/F/flow.svg', description: 'Get guest billing information and charges' },
+                { name: 'Get Construction Progress', value: 'Get_Construction_Progress', icon: 'img/Standard Icons/F/flow.svg', description: 'Get current construction progress and timeline updates' },
+                { name: 'Schedule Site Visit', value: 'Schedule_Site_Visit', icon: 'img/Standard Icons/F/flow.svg', description: 'Schedule construction site visits and walkthroughs' },
+                { name: 'Update Home Preferences', value: 'Update_Home_Preferences', icon: 'img/Standard Icons/F/flow.svg', description: 'Update home customization preferences and special requests' },
+                { name: 'Get Design Options', value: 'Get_Design_Options', icon: 'img/Standard Icons/F/flow.svg', description: 'Get available design center options and upgrades' },
+                { name: 'Schedule Design Appointment', value: 'Schedule_Design_Appointment', icon: 'img/Standard Icons/F/flow.svg', description: 'Schedule design center appointments and consultations' },
+                { name: 'Get Upgrade Pricing', value: 'Get_Upgrade_Pricing', icon: 'img/Standard Icons/F/flow.svg', description: 'Get pricing information for home upgrades and options' },
+                { name: 'Submit Warranty Request', value: 'Submit_Warranty_Request', icon: 'img/Standard Icons/F/flow.svg', description: 'Submit warranty service requests and claims' },
+                { name: 'Schedule Warranty Service', value: 'Schedule_Warranty_Service', icon: 'img/Standard Icons/F/flow.svg', description: 'Schedule warranty service appointments and repairs' },
+                { name: 'Get Warranty Information', value: 'Get_Warranty_Information', icon: 'img/Standard Icons/F/flow.svg', description: 'Get warranty coverage information and terms' },
+                { name: 'Get Financing Options', value: 'Get_Financing_Options', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about financing and loan options' },
+                { name: 'Calculate Payment', value: 'Calculate_Payment', icon: 'img/Standard Icons/F/flow.svg', description: 'Calculate monthly payments and financing scenarios' },
+                { name: 'Get Pre-Approval', value: 'Get_Pre_Approval', icon: 'img/Standard Icons/F/flow.svg', description: 'Get pre-approval for financing and loan applications' },
+                { name: 'Get Community Information', value: 'Get_Community_Information', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about Lennar communities and neighborhoods' },
+                { name: 'Get School Information', value: 'Get_School_Information', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about local schools and education options' },
+                { name: 'Get Neighborhood Amenities', value: 'Get_Neighborhood_Amenities', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about neighborhood amenities and features' },
+                { name: 'Get Home Features', value: 'Get_Home_Features', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about home features and specifications' },
+                { name: 'Get Floor Plans', value: 'Get_Floor_Plans', icon: 'img/Standard Icons/F/flow.svg', description: 'Get floor plans and home layout information' },
+                { name: 'Get Energy Efficiency', value: 'Get_Energy_Efficiency', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about energy-efficient features and certifications' },
+                { name: 'Get Home Billing', value: 'Get_Home_Billing', icon: 'img/Standard Icons/F/flow.svg', description: 'Get home purchase billing information and charges' },
                 { name: 'Process Payment', value: 'Process_Payment', icon: 'img/Standard Icons/F/flow.svg', description: 'Process payments and handle billing adjustments' },
                 { name: 'Dispute Charge', value: 'Dispute_Charge', icon: 'img/Standard Icons/F/flow.svg', description: 'Handle charge disputes and billing corrections' },
-                { name: 'Emergency Contact', value: 'Emergency_Contact', icon: 'img/Standard Icons/F/flow.svg', description: 'Contact emergency services or hotel security' },
-                { name: 'Medical Assistance', value: 'Medical_Assistance', icon: 'img/Standard Icons/F/flow.svg', description: 'Provide medical assistance and first aid support' }
+                { name: 'Emergency Contact', value: 'Emergency_Contact', icon: 'img/Standard Icons/F/flow.svg', description: 'Contact emergency services or construction site security' },
+                { name: 'Construction Emergency', value: 'Construction_Emergency', icon: 'img/Standard Icons/F/flow.svg', description: 'Handle construction-related emergencies and urgent issues' }
             ]
         };
 
@@ -653,7 +644,7 @@
             // Initialize with new default blocks
             editor = new EditorJS({
                 holder: 'editorjs',
-                placeholder: 'Start writing your room services configuration...',
+                placeholder: 'Start writing your home construction configuration...',
                 tools: {
                     // Inline tools must be defined first
                     ...(typeof InlineCode !== 'undefined' && {
@@ -985,14 +976,14 @@
                         {
                             type: "header",
                             data: {
-                                text: '<img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">Room Services',
+                                text: '<img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">Home Construction',
                                 level: 1
                             }
                         },
                         {
                             type: 'paragraph',
                             data: {
-                                text: 'Handle room service, housekeeping, and room-related requests for Marriott Hotels.'
+                                text: 'Handle home construction, building progress, and construction-related requests for Lennar Homes.'
                             }
                         },
                         {
@@ -1008,7 +999,7 @@
                                 style: 'unordered',
                                 items: [
                                     {
-                                        content: 'You are handling room service and housekeeping requests for Marriott Hotels.',
+                                        content: 'You are handling home construction and building progress requests for Lennar Homes.',
                                         meta: {},
                                         items: []
                                     }
@@ -1021,21 +1012,21 @@
                                 style: 'unordered',
                                 items: [
                                     {
-                                        content: 'For room service requests:',
+                                        content: 'For construction progress requests:',
                                         meta: {},
                                         items: [
                                             {
-                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Get Room Service Menu" />Get Room Service Menu<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to retrieve current menu options',
+                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Get Construction Progress" />Get Construction Progress<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to retrieve current building status',
                                                 meta: {},
                                                 items: []
                                             },
                                             {
-                                                content: 'Confirm order details, delivery time, and special instructions',
+                                                content: 'Confirm construction timeline, milestones, and completion dates',
                                                 meta: {},
                                                 items: []
                                             },
                                             {
-                                                content: 'Provide estimated delivery time and order confirmation',
+                                                content: 'Provide estimated completion time and progress updates',
                                                 meta: {},
                                                 items: []
                                             }
@@ -1050,21 +1041,21 @@
                                 style: 'unordered',
                                 items: [
                                     {
-                                        content: 'For housekeeping requests:',
+                                        content: 'For site visit requests:',
                                         meta: {},
                                         items: [
                                             {
-                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Request Housekeeping" />Request Housekeeping<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to schedule services',
+                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Schedule Site Visit" />Schedule Site Visit<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to schedule construction visits',
                                                 meta: {},
                                                 items: []
                                             },
                                             {
-                                                content: 'Confirm service type (daily cleaning, turndown, special requests)',
+                                                content: 'Confirm visit type (progress walkthrough, inspection, final walkthrough)',
                                                 meta: {},
                                                 items: []
                                             },
                                             {
-                                                content: 'Provide estimated service time and confirmation number',
+                                                content: 'Provide estimated visit time and confirmation number',
                                                 meta: {},
                                                 items: []
                                             }
@@ -1079,16 +1070,16 @@
                                 style: 'unordered',
                                 items: [
                                     {
-                                        content: 'For guest preferences:',
+                                        content: 'For home preferences:',
                                         meta: {},
                                         items: [
                                             {
-                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Update Guest Preferences" />Update Guest Preferences<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to record special requests',
+                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Update Home Preferences" />Update Home Preferences<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to record customization requests',
                                                 meta: {},
                                                 items: []
                                             },
                                             {
-                                                content: 'Examples: extra towels, pillow preferences, room temperature, etc.',
+                                                content: 'Examples: flooring options, cabinet styles, paint colors, appliance upgrades, etc.',
                                                 meta: {},
                                                 items: []
                                             }
@@ -1123,17 +1114,17 @@
                                 style: 'unordered',
                                 items: [
                                     {
-                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Get Room Service Menu" />Get Room Service Menu<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
+                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Get Construction Progress" />Get Construction Progress<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
                                         meta: {},
                                         items: []
                                     },
                                     {
-                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Request Housekeeping" />Request Housekeeping<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
+                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Schedule Site Visit" />Schedule Site Visit<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
                                         meta: {},
                                         items: []
                                     },
                                     {
-                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Update Guest Preferences" />Update Guest Preferences<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
+                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Update Home Preferences" />Update Home Preferences<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
                                         meta: {},
                                         items: []
                                     }
@@ -1228,14 +1219,19 @@
             },
             
             setContentWithDiff: function(newContent, originalContent) {
-                console.log('[CANVAS] Setting content with diff visualization');
+                console.log('[CANVAS] Setting content with diff visualization (removed/added pairs)');
                 if (!editor || !newContent || !newContent.blocks) {
                     return;
                 }
                 
+                this.originalBlocks = originalContent ? originalContent.blocks : null;
+                
+                // Create content with explicit removed/added pairs
+                const diffContent = this.createDiffContent(newContent.blocks, originalContent ? originalContent.blocks : []);
+                
                 // Debug: Check for img tags in the content before rendering
                 console.log('[CANVAS] Debugging img tags before render:');
-                newContent.blocks.forEach((block, index) => {
+                diffContent.blocks.forEach((block, index) => {
                     if (block.type === 'list' && block.data && block.data.items) {
                         block.data.items.forEach((item, itemIndex) => {
                             if (item.content && item.content.includes('<img')) {
@@ -1252,16 +1248,8 @@
                     }
                 });
                 
-                this.originalBlocks = originalContent ? originalContent.blocks : null;
-                
-                // Debug: Show content comparison before rendering
-                if (this.originalBlocks) {
-                    this.debugContentComparison(newContent.blocks, this.originalBlocks);
-                }
-                
-                // First render the new content
-                
-                editor.render(newContent).then(() => {
+                // Render the diff content
+                editor.render(diffContent).then(() => {
                     // Debug: Check if img tags are still there after render
                     console.log('[CANVAS] Checking img tags after render:');
                     setTimeout(() => {
@@ -1276,102 +1264,133 @@
                             const imgTags = codeEl.querySelectorAll('img');
                             console.log(`[CANVAS] Code element ${index} has ${imgTags.length} img tags:`, codeEl.innerHTML);
                         });
+                        
+                        // Apply diff indicators to the rendered blocks
+                        this.applyDiffIndicators();
                     }, 100); // Small delay to ensure DOM is updated
-                    
-                    // Then apply diff highlighting
-                    this.applyDiffHighlights(newContent.blocks, originalContent ? originalContent.blocks : []);
                 }).catch(error => {
                     console.error('[CANVAS] Error rendering content with diff:', error);
                 });
             },
             
-            applyDiffHighlights: function(newBlocks, originalBlocks) {
-                console.log('[CANVAS] Applying diff highlights');
-                console.log('[CANVAS] New blocks:', newBlocks.length, 'Original blocks:', originalBlocks.length);
+            createDiffContent: function(newBlocks, originalBlocks) {
+                console.log('[CANVAS] Creating diff content with removed/added pairs');
+                const diffBlocks = [];
+                this.diffTypeMap = new Map(); // Store diff types separately
+                
+                // Create a position-aware diff that maintains order
+                const maxLength = Math.max(newBlocks.length, originalBlocks.length);
+                const processedNew = new Set();
+                const processedOrig = new Set();
+                
+                // Process blocks in order to maintain positioning
+                for (let i = 0; i < maxLength; i++) {
+                    const newBlock = i < newBlocks.length ? newBlocks[i] : null;
+                    const origBlock = i < originalBlocks.length ? originalBlocks[i] : null;
+                    
+                    if (newBlock && origBlock) {
+                        // Both blocks exist at this position
+                        const areEqual = this.blocksEqual(origBlock, newBlock);
+                        console.log(`[CANVAS] Position ${i} comparison:`, {
+                            origType: origBlock.type,
+                            newType: newBlock.type,
+                            areEqual: areEqual,
+                            origData: JSON.stringify(origBlock.data).substring(0, 100),
+                            newData: JSON.stringify(newBlock.data).substring(0, 100)
+                        });
+                        
+                        if (areEqual) {
+                            // Blocks are identical - unchanged
+                            console.log(`[CANVAS] Position ${i}: UNCHANGED`);
+                            const blockIndex = diffBlocks.length;
+                            diffBlocks.push(newBlock);
+                            this.diffTypeMap.set(blockIndex, 'unchanged');
+                            processedNew.add(i);
+                            processedOrig.add(i);
+                        } else {
+                            // Blocks are different - show removed then added
+                            console.log(`[CANVAS] Position ${i}: MODIFIED`);
+                            
+                            // Add removed version (original)
+                            const removedIndex = diffBlocks.length;
+                            diffBlocks.push(origBlock);
+                            this.diffTypeMap.set(removedIndex, 'removed');
+                            
+                            // Add added version (new)
+                            const addedIndex = diffBlocks.length;
+                            diffBlocks.push(newBlock);
+                            this.diffTypeMap.set(addedIndex, 'added');
+                            
+                            processedNew.add(i);
+                            processedOrig.add(i);
+                        }
+                    } else if (newBlock && !origBlock) {
+                        // New block added at this position
+                        console.log(`[CANVAS] Position ${i}: NEW BLOCK ADDED`);
+                        const blockIndex = diffBlocks.length;
+                        diffBlocks.push(newBlock);
+                        this.diffTypeMap.set(blockIndex, 'added');
+                        processedNew.add(i);
+                    } else if (!newBlock && origBlock) {
+                        // Original block removed at this position
+                        console.log(`[CANVAS] Position ${i}: BLOCK REMOVED`);
+                        const blockIndex = diffBlocks.length;
+                        diffBlocks.push(origBlock);
+                        this.diffTypeMap.set(blockIndex, 'removed');
+                        processedOrig.add(i);
+                    }
+                }
+                
+                // Handle any remaining unprocessed blocks (shouldn't happen with the above logic, but just in case)
+                newBlocks.forEach((newBlock, index) => {
+                    if (!processedNew.has(index)) {
+                        console.log(`[CANVAS] Unprocessed new block ${index}: ADDED`);
+                        const blockIndex = diffBlocks.length;
+                        diffBlocks.push(newBlock);
+                        this.diffTypeMap.set(blockIndex, 'added');
+                    }
+                });
+                
+                originalBlocks.forEach((origBlock, index) => {
+                    if (!processedOrig.has(index)) {
+                        console.log(`[CANVAS] Unprocessed original block ${index}: REMOVED`);
+                        const blockIndex = diffBlocks.length;
+                        diffBlocks.push(origBlock);
+                        this.diffTypeMap.set(blockIndex, 'removed');
+                    }
+                });
+                
+                console.log(`[CANVAS] Created diff content with ${diffBlocks.length} blocks`);
+                console.log(`[CANVAS] Diff type map:`, Array.from(this.diffTypeMap.entries()));
+                return { blocks: diffBlocks };
+            },
+            
+            applyDiffIndicators: function() {
+                console.log('[CANVAS] Applying diff indicators to rendered blocks');
                 
                 setTimeout(() => {
                     const editorBlocks = document.querySelectorAll('.ce-block');
                     console.log('[CANVAS] Found editor blocks:', editorBlocks.length);
+                    console.log('[CANVAS] Diff type map entries:', Array.from(this.diffTypeMap?.entries() || []));
                     
-                    // Clear any existing highlights first
+                    // Clear any existing indicators first
                     this.clearDiffHighlights();
                     
-                    // Track which original blocks have been matched
-                    const matchedOriginalBlocks = new Set();
-                    const matchedNewBlocks = new Set();
-                    
-                    // Step 1: Find exact content matches first (these are definitely unchanged)
-                    newBlocks.forEach((newBlock, newIndex) => {
-                        // Look for exact content matches in original blocks
-                        for (let origIndex = 0; origIndex < originalBlocks.length; origIndex++) {
-                            if (matchedOriginalBlocks.has(origIndex)) continue; // Skip already matched blocks
-                            
-                            if (this.blocksEqual(originalBlocks[origIndex], newBlock)) {
-                                console.log(`[CANVAS] Block ${newIndex} matches original block ${origIndex} exactly (UNCHANGED)`);
-                                matchedOriginalBlocks.add(origIndex);
-                                matchedNewBlocks.add(newIndex);
-                                break;
+                    // Apply diff indicators using our stored diff type map
+                    if (this.diffTypeMap) {
+                        editorBlocks.forEach((blockElement, index) => {
+                            const diffType = this.diffTypeMap.get(index);
+                            if (diffType && diffType !== 'unchanged') {
+                                console.log(`[CANVAS] Adding ${diffType} indicator to block ${index}`);
+                                this.addDiffHighlight(blockElement, diffType);
+                            } else {
+                                console.log(`[CANVAS] Block ${index} has diff type: ${diffType || 'none'}`);
                             }
-                        }
-                    });
-                    
-                    // Step 2: Process remaining blocks
-                    newBlocks.forEach((newBlock, newIndex) => {
-                        if (matchedNewBlocks.has(newIndex)) {
-                            console.log(`[CANVAS] Block ${newIndex} already processed as unchanged, skipping`);
-                            return;
-                        }
-                        
-                        const blockElement = editorBlocks[newIndex];
-                        if (!blockElement) {
-                            console.log(`[CANVAS] No editor block found for new block ${newIndex}`);
-                            return;
-                        }
-                        
-                        console.log(`[CANVAS] Processing unmatched block ${newIndex}:`, {
-                            type: newBlock.type,
-                            content: newBlock.data?.text || newBlock.data?.items?.length || 'N/A'
                         });
-                        
-                        // Look for similar blocks (partial matches) in original
-                        let bestMatch = null;
-                        let bestMatchIndex = -1;
-                        let bestSimilarity = 0;
-                        
-                        for (let origIndex = 0; origIndex < originalBlocks.length; origIndex++) {
-                            if (matchedOriginalBlocks.has(origIndex)) continue;
-                            
-                            if (originalBlocks[origIndex].type === newBlock.type) {
-                                const similarity = this.calculateBlockSimilarity(originalBlocks[origIndex], newBlock);
-                                if (similarity > bestSimilarity && similarity > 0.7) { // 70% similarity threshold
-                                    bestMatch = originalBlocks[origIndex];
-                                    bestMatchIndex = origIndex;
-                                    bestSimilarity = similarity;
-                                }
-                            }
-                        }
-                        
-                        if (bestMatch) {
-                            // Block is similar but modified
-                            console.log(`[CANVAS] Block ${newIndex} is MODIFIED (similarity: ${bestSimilarity.toFixed(2)})`);
-                            this.addDiffHighlight(blockElement, 'modified');
-                            matchedOriginalBlocks.add(bestMatchIndex);
-                        } else {
-                            // Block is completely new
-                            console.log(`[CANVAS] Block ${newIndex} is NEW (added)`);
-                            this.addDiffHighlight(blockElement, 'added');
-                        }
-                    });
-                    
-                    // Step 3: Identify removed blocks
-                    originalBlocks.forEach((originalBlock, index) => {
-                        if (!matchedOriginalBlocks.has(index)) {
-                            console.log(`[CANVAS] Original block ${index} was REMOVED`);
-                        }
-                    });
-                    
-                    console.log(`[CANVAS] Diff highlighting complete. Matched ${matchedOriginalBlocks.size} original blocks, ${matchedNewBlocks.size} unchanged blocks.`);
-                }, 100);
+                    } else {
+                        console.log('[CANVAS] No diff type map available');
+                    }
+                }, 200); // Slightly longer delay to ensure editor is fully rendered
             },
             
             addDiffHighlight: function(blockElement, type) {
@@ -1406,9 +1425,9 @@
                 console.log('[CANVAS] Clearing diff highlights');
                 
                 // Remove all diff classes
-                document.querySelectorAll('.ce-block.diff-added, .ce-block.diff-modified, .ce-block.diff-removed')
+                document.querySelectorAll('.ce-block.diff-added, .ce-block.diff-removed')
                     .forEach(block => {
-                        block.classList.remove('diff-added', 'diff-modified', 'diff-removed');
+                        block.classList.remove('diff-added', 'diff-removed');
                         block.style.position = '';
                     });
                 
@@ -1566,12 +1585,12 @@
             ensureTopicIconPreservation: function() {
                 console.log('[CANVAS] Ensuring topic icon in header block is preserved');
                 
-                // Find the header block with "Room Services" text
+                // Find the header block with "Home Construction" text
                 const headerBlocks = document.querySelectorAll('#editorjs .ce-header');
                 headerBlocks.forEach((headerBlock, index) => {
                     const headerContent = headerBlock.querySelector('.ce-header__text');
-                    if (headerContent && headerContent.textContent.includes('Room Services')) {
-                        console.log(`[CANVAS] Found Room Services header block ${index}:`, headerContent.innerHTML);
+                    if (headerContent && headerContent.textContent.includes('Home Construction')) {
+                        console.log(`[CANVAS] Found Home Construction header block ${index}:`, headerContent.innerHTML);
                         
                         // Check if the topic icon is present
                         const hasTopicIcon = headerContent.innerHTML.includes('img/Standard Icons/T/topic2.svg');

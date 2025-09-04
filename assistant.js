@@ -73,14 +73,25 @@ class AssistantPanel {
         // Clear input field
         this.inputField.value = '';
         
-        // Show typing indicator
-        this.showTypingIndicator();
+        // Check if this is a canvas modification request first
+        const isCanvasModification = await this.detectCanvasModification(message);
+        
+        if (isCanvasModification) {
+            // For canvas modifications, show contextual messages instead of generic typing
+            await this.showCanvasModificationProgress(message);
+        } else {
+            // For regular messages, show typing indicator
+            this.showTypingIndicator();
+        }
         
         // Process with LLM
         this.isProcessing = true;
         try {
             const response = await this.generateLLMResponse(message);
-            this.hideTypingIndicator();
+            
+            if (!isCanvasModification) {
+                this.hideTypingIndicator();
+            }
             
             // Only add message if response is not null (canvas modifications handle their own messaging)
             if (response !== null) {
@@ -325,30 +336,193 @@ class AssistantPanel {
         return `Previous conversation:\n${summary}\n\nCurrent user message: `;
     }
 
+    async showCanvasModificationProgress(userMessage) {
+        try {
+            console.log('[ASSISTANT] ===== SHOWING CANVAS MODIFICATION PROGRESS =====');
+            
+            // Step 1: Analyze the current canvas content
+            await this.addProgressMessage("Let me first take a look at the existing instructions...");
+            await this.delay(800);
+            
+            const canvasContent = await this.getCanvasContent();
+            if (canvasContent && canvasContent.blocks) {
+                // Analyze what's currently in the canvas
+                const analysis = this.analyzeCanvasContent(canvasContent, userMessage);
+                
+                if (analysis.hasInstructions) {
+                    await this.addProgressMessage(`I can see there are currently ${canvasContent.blocks.length} instruction blocks. Let me analyze what needs to be updated...`);
+                } else {
+                    await this.addProgressMessage("I notice the canvas is empty or has minimal content. Let me set up the proper structure...");
+                }
+                
+                await this.delay(1000);
+                
+                // Step 2: Generate contextual message based on user request
+                const contextualMessage = await this.generateContextualProgressMessage(userMessage, analysis);
+                if (contextualMessage) {
+                    await this.addProgressMessage(contextualMessage);
+                    await this.delay(1200);
+                }
+            } else {
+                await this.addProgressMessage("I'm having trouble accessing the current canvas content. Let me try a different approach...");
+                await this.delay(800);
+            }
+            
+            // Step 3: Final processing message
+            await this.addProgressMessage("Now I'll process your request and update the instructions accordingly...");
+            await this.delay(600);
+            
+        } catch (error) {
+            console.error('[ASSISTANT] Error showing canvas modification progress:', error);
+            await this.addProgressMessage("I'm working on your request...");
+        }
+    }
+
+    analyzeCanvasContent(canvasContent, userMessage) {
+        const blocks = canvasContent.blocks || [];
+        const analysis = {
+            hasInstructions: false,
+            hasActions: false,
+            hasTopics: false,
+            instructionCount: 0,
+            actionCount: 0,
+            topicCount: 0,
+            contentTypes: []
+        };
+        
+        blocks.forEach(block => {
+            if (block.type === 'list' && block.data && block.data.items) {
+                analysis.hasInstructions = true;
+                analysis.instructionCount += block.data.items.length;
+                
+                // Check for specific content types
+                block.data.items.forEach(item => {
+                    if (item.content) {
+                        const content = item.content.toLowerCase();
+                        if (content.includes('action') || content.includes('get_') || content.includes('schedule_')) {
+                            analysis.hasActions = true;
+                            analysis.actionCount++;
+                        }
+                        if (content.includes('topic') || content.includes('construction') || content.includes('design')) {
+                            analysis.hasTopics = true;
+                            analysis.topicCount++;
+                        }
+                    }
+                });
+            }
+        });
+        
+        return analysis;
+    }
+
+    async generateContextualProgressMessage(userMessage, analysis) {
+        const lowerMessage = userMessage.toLowerCase();
+        
+        // Generate contextual messages based on what the user is asking for
+        if (lowerMessage.includes('add') || lowerMessage.includes('include')) {
+            if (lowerMessage.includes('action')) {
+                return "I'll add the new action instructions to the existing structure...";
+            } else if (lowerMessage.includes('instruction')) {
+                return "Let me add these new instructions to the current setup...";
+            } else if (lowerMessage.includes('topic')) {
+                return "I'll integrate this new topic into the existing configuration...";
+            }
+            return "I'll add the requested content to the current instructions...";
+        }
+        
+        if (lowerMessage.includes('remove') || lowerMessage.includes('delete')) {
+            return "I'll remove the specified content from the current instructions...";
+        }
+        
+        if (lowerMessage.includes('update') || lowerMessage.includes('change') || lowerMessage.includes('modify')) {
+            return "I'll update the existing instructions with your requested changes...";
+        }
+        
+        if (lowerMessage.includes('construction') || lowerMessage.includes('building')) {
+            return "I'll focus on the home construction aspects of your request...";
+        }
+        
+        if (lowerMessage.includes('design') || lowerMessage.includes('upgrade')) {
+            return "I'll work on the design center and upgrade instructions...";
+        }
+        
+        if (lowerMessage.includes('warranty') || lowerMessage.includes('service')) {
+            return "I'll update the warranty service instructions...";
+        }
+        
+        if (lowerMessage.includes('financing') || lowerMessage.includes('payment')) {
+            return "I'll work on the financing and payment instructions...";
+        }
+        
+        // Default contextual message
+        return "I'll analyze your request and update the instructions accordingly...";
+    }
+
+    async addProgressMessage(message) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message';
+        messageDiv.innerHTML = `
+            <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Assistant Avatar">
+            <div class="message-content assistant-message">
+                ${message}
+            </div>
+        `;
+        
+        this.messagesContainer.appendChild(messageDiv);
+        this.scrollToBottom();
+        
+        // Add to conversation history
+        this.conversationHistory.push({
+            role: 'assistant',
+            content: message,
+            timestamp: new Date().toISOString(),
+            isProgress: true
+        });
+    }
+
+    delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
     async generateLLMResponse(userMessage) {
         try {
-            console.log('[ASSISTANT] Sending message to server:', userMessage);
+            console.log('[ASSISTANT] ===== STARTING LLM REQUEST =====');
+            console.log('[ASSISTANT] User message:', userMessage);
             
             // Check if this is a canvas modification request
             const isCanvasModification = await this.detectCanvasModification(userMessage);
+            console.log('[ASSISTANT] Canvas modification detected:', isCanvasModification);
             
             let fullMessage;
             if (isCanvasModification) {
                 console.log('[ASSISTANT] Detected canvas modification request');
                 const canvasContent = await this.getCanvasContent();
                 if (canvasContent) {
+                    console.log('[ASSISTANT] Retrieved canvas content:', {
+                        blockCount: canvasContent.blocks?.length || 0,
+                        blocks: canvasContent.blocks
+                    });
                     this.originalBlocks = canvasContent.blocks;
                     fullMessage = this.buildCanvasModificationPrompt(userMessage, canvasContent);
+                    console.log('[ASSISTANT] Built canvas modification prompt, length:', fullMessage.length);
                 } else {
+                    console.log('[ASSISTANT] No canvas content found, using conversation summary');
                     fullMessage = this.summarizeConversationHistory() + userMessage;
                 }
             } else {
                 // Create conversation context
                 const conversationSummary = this.summarizeConversationHistory();
                 fullMessage = conversationSummary + userMessage;
+                console.log('[ASSISTANT] Using conversation summary, total length:', fullMessage.length);
             }
             
             console.log('[ASSISTANT] Making request to http://localhost:3003/claude-api');
+            console.log('[ASSISTANT] Request payload:', {
+                messageLength: fullMessage.length,
+                isCanvasModification: isCanvasModification,
+                messagePreview: fullMessage.substring(0, 200) + (fullMessage.length > 200 ? '...' : '')
+            });
+            
             const response = await fetch('http://localhost:3003/claude-api', {
                 method: 'POST',
                 headers: {
@@ -366,22 +540,33 @@ class AssistantPanel {
             }
 
             const data = await response.json();
-            console.log('[ASSISTANT] Server response:', data);
+            console.log('[ASSISTANT] ===== LLM RESPONSE RECEIVED =====');
+            console.log('[ASSISTANT] Server response keys:', Object.keys(data));
+            console.log('[ASSISTANT] Response content length:', data.content?.length || 0);
+            console.log('[ASSISTANT] Has modifiedBlocks:', !!data.modifiedBlocks);
+            if (data.modifiedBlocks) {
+                console.log('[ASSISTANT] Modified blocks structure:', {
+                    hasBlocks: !!data.modifiedBlocks.blocks,
+                    blockCount: data.modifiedBlocks.blocks?.length || 0
+                });
+            }
             
             if (data.content) {
                 let content = data.content.trim();
                 
                 // If this was a canvas modification request, check for modified blocks
                 if (isCanvasModification) {
+                    console.log('[ASSISTANT] ===== PROCESSING CANVAS MODIFICATION RESPONSE =====');
                     if (data.modifiedBlocks) {
-                        console.log('[ASSISTANT] Found modified blocks in server response:', data.modifiedBlocks);
+                        console.log('[ASSISTANT] Found modified blocks in server response');
+                        console.log('[ASSISTANT] Modified blocks data:', JSON.stringify(data.modifiedBlocks, null, 2));
                         
                         // Extract only the summary part (before MODIFIED_BLOCKS:)
                         const summaryMatch = content.match(/^([\s\S]*?)(?:MODIFIED_BLOCKS:|```)/);
                         const summaryContent = summaryMatch ? summaryMatch[1].trim() : content;
                         
-                        console.log('[ASSISTANT] Summary content:', summaryContent);
-                        console.log('[ASSISTANT] Modified blocks:', data.modifiedBlocks);
+                        console.log('[ASSISTANT] Extracted summary content:', summaryContent);
+                        console.log('[ASSISTANT] Summary length:', summaryContent.length);
                         
                         // Debug: Check for img tags in the server response
                         console.log('[ASSISTANT] Debugging img tags in server response:');
@@ -404,11 +589,14 @@ class AssistantPanel {
                             });
                         }
                         
+                        console.log('[ASSISTANT] Calling handleCanvasModificationResponse with modified blocks');
                         await this.handleCanvasModificationResponse(data.modifiedBlocks, summaryContent);
+                        console.log('[ASSISTANT] Canvas modification response handled successfully');
                         return null; // Don't return content - handleCanvasModificationResponse already added the message
                     } else {
                         console.log('[ASSISTANT] Canvas modification request but no modified blocks found in response');
                         console.log('[ASSISTANT] Response data keys:', Object.keys(data));
+                        console.log('[ASSISTANT] Full response data:', data);
                         
                         // Extract summary and try to parse JSON manually from response  
                         const summaryMatch = content.match(/^([\s\S]*?)(?:MODIFIED_BLOCKS:|```)/);
@@ -460,9 +648,9 @@ class AssistantPanel {
     async detectCanvasModification(userMessage) {
         const lowerMessage = userMessage.toLowerCase();
         
-        // Check if the room-services canvas is currently active
-        const roomServicesContent = document.getElementById('room-services-content');
-        const roomServicesTab = document.getElementById('room-services-tab');
+        // Check if the topic-1 canvas is currently active
+        const roomServicesContent = document.getElementById('topic-1-content');
+        const roomServicesTab = document.getElementById('topic-1-tab');
         
         // More robust detection of active room services tab
         const isRoomServicesActive = 
@@ -532,18 +720,24 @@ class AssistantPanel {
 
     async getCanvasContent() {
         try {
-            // First try to get room-services content, or fallback to any iframe
-            let roomServicesContent = document.getElementById('room-services-content');
+            console.log('[ASSISTANT] ===== GETTING CANVAS CONTENT =====');
+            // First try to get topic-1 content, or fallback to any iframe
+            let roomServicesContent = document.getElementById('topic-1-content');
             
             // Fallback: try to find any iframe that might contain room services
             if (!roomServicesContent) {
+                console.log('[ASSISTANT] Topic-1 content not found, searching for iframes...');
                 const allIframes = document.querySelectorAll('iframe');
+                console.log('[ASSISTANT] Found iframes:', allIframes.length);
                 for (let iframe of allIframes) {
-                    if (iframe.src && iframe.src.includes('room-services.html')) {
+                    if (iframe.src && iframe.src.includes('topic-1.html')) {
+                        console.log('[ASSISTANT] Found topic-1 iframe:', iframe.src);
                         roomServicesContent = iframe.parentElement;
                         break;
                     }
                 }
+            } else {
+                console.log('[ASSISTANT] Found topic-1 content element');
             }
             
             if (!roomServicesContent) {
@@ -579,7 +773,10 @@ class AssistantPanel {
                 for (let i = 0; i < 5; i++) {
                     await new Promise(resolve => setTimeout(resolve, 500));
                     canvasMode = iframe.contentWindow.canvasMode;
-                    if (canvasMode) break;
+                    if (canvasMode) {
+                        console.log('[ASSISTANT] Canvas mode found after waiting, iteration:', i + 1);
+                        break;
+                    }
                 }
             }
             
@@ -588,9 +785,17 @@ class AssistantPanel {
                 return null;
             }
 
+            console.log('[ASSISTANT] Canvas mode found, getting content from Editor.js');
+
             // Get content from the actual Editor.js instance (current state), not the static data
             const content = await canvasMode.getContent();
-            console.log('[ASSISTANT] Retrieved current canvas content from Editor.js:', content);
+            console.log('[ASSISTANT] Retrieved current canvas content from Editor.js:', {
+                mode: content.mode,
+                hasContent: !!content.content,
+                hasBlocks: !!content.content?.blocks,
+                blockCount: content.content?.blocks?.length || 0,
+                content: content.content
+            });
             
             // This should contain the actual blocks as they appear in the editor currently
             return content.content;
@@ -652,15 +857,67 @@ ${this.summarizeConversationHistory()}`;
 
     async handleCanvasModificationResponse(modifiedBlocks, assistantMessage) {
         try {
-            console.log('[ASSISTANT] Handling canvas modification response with blocks:', modifiedBlocks);
+            console.log('[ASSISTANT] ===== HANDLING CANVAS MODIFICATION RESPONSE =====');
+            console.log('[ASSISTANT] Modified blocks received:', {
+                hasBlocks: !!modifiedBlocks.blocks,
+                blockCount: modifiedBlocks.blocks?.length || 0,
+                blocks: modifiedBlocks.blocks
+            });
+            console.log('[ASSISTANT] Assistant message:', assistantMessage);
+            
+            // Clear progress messages before showing final response
+            this.clearProgressMessages();
+            
             this.pendingChanges = modifiedBlocks;
+            console.log('[ASSISTANT] Set pending changes, calling addMessageWithCanvasActions');
             
             // Add the assistant message with Accept/Decline buttons
             await this.addMessageWithCanvasActions(assistantMessage);
+            console.log('[ASSISTANT] Canvas modification response handling completed');
             
         } catch (error) {
             console.error('[ASSISTANT] Error handling canvas modification response:', error);
         }
+    }
+
+    clearProgressMessages() {
+        // Remove all progress messages from the chat
+        // Since progress messages are now regular messages, we need to identify them differently
+        const allMessages = this.messagesContainer.querySelectorAll('.message');
+        const progressMessages = Array.from(allMessages).filter(message => {
+            const content = message.querySelector('.message-content.assistant-message');
+            if (content) {
+                const text = content.textContent;
+                // Check if this is a progress message based on content patterns
+                return text.includes('Let me first take a look') ||
+                       text.includes('I can see there are currently') ||
+                       text.includes('I notice the canvas is empty') ||
+                       text.includes('I\'m having trouble accessing') ||
+                       text.includes('I\'ll add the new action instructions') ||
+                       text.includes('Let me add these new instructions') ||
+                       text.includes('I\'ll integrate this new topic') ||
+                       text.includes('I\'ll add the requested content') ||
+                       text.includes('I\'ll remove the specified content') ||
+                       text.includes('I\'ll update the existing instructions') ||
+                       text.includes('I\'ll focus on the home construction') ||
+                       text.includes('I\'ll work on the design center') ||
+                       text.includes('I\'ll update the warranty service') ||
+                       text.includes('I\'ll work on the financing') ||
+                       text.includes('I\'ll analyze your request') ||
+                       text.includes('Now I\'ll process your request') ||
+                       text.includes('I\'m working on your request');
+            }
+            return false;
+        });
+        
+        progressMessages.forEach(message => {
+            message.remove();
+        });
+        
+        // Also remove progress messages from conversation history
+        this.conversationHistory = this.conversationHistory.filter(msg => !msg.isProgress);
+        
+        console.log('[ASSISTANT] Cleared progress messages');
     }
 
     async addMessageWithCanvasActions(content) {
@@ -698,8 +955,14 @@ ${this.summarizeConversationHistory()}`;
         }
         
         // Apply changes with visual diff
-        console.log('[ASSISTANT] About to apply canvas changes with diff, pendingChanges:', this.pendingChanges);
+        console.log('[ASSISTANT] ===== APPLYING CANVAS CHANGES WITH DIFF =====');
+        console.log('[ASSISTANT] Pending changes to apply:', {
+            hasBlocks: !!this.pendingChanges?.blocks,
+            blockCount: this.pendingChanges?.blocks?.length || 0,
+            pendingChanges: this.pendingChanges
+        });
         await this.applyCanvasChangesWithDiff();
+        console.log('[ASSISTANT] Canvas changes with diff applied successfully');
         
         // Ensure scroll happens after DOM update
         setTimeout(() => this.scrollToBottom(), 10);
@@ -716,23 +979,36 @@ ${this.summarizeConversationHistory()}`;
 
     async acceptCanvasChanges(messageDiv) {
         try {
+            console.log('[ASSISTANT] ===== ACCEPTING CANVAS CHANGES =====');
             if (!this.pendingChanges) {
                 console.log('[ASSISTANT] No pending changes to accept');
                 return;
             }
 
+            console.log('[ASSISTANT] Accepting changes:', {
+                hasBlocks: !!this.pendingChanges.blocks,
+                blockCount: this.pendingChanges.blocks?.length || 0,
+                pendingChanges: this.pendingChanges
+            });
+
             // Clear diff highlights and apply changes permanently to canvas
-            const roomServicesContent = document.getElementById('room-services-content');
+            const roomServicesContent = document.getElementById('topic-1-content');
             if (roomServicesContent) {
                 const iframe = roomServicesContent.querySelector('iframe');
                 if (iframe && iframe.contentWindow && iframe.contentWindow.canvasMode) {
                     const canvasMode = iframe.contentWindow.canvasMode;
+                    console.log('[ASSISTANT] Clearing diff highlights');
                     canvasMode.clearDiffHighlights();
                     
                     // Apply changes using the same method as the canvas system
                     console.log('[ASSISTANT] Accepting changes - applying to canvas:', this.pendingChanges);
                     canvasMode.setContent(this.pendingChanges);
+                    console.log('[ASSISTANT] Changes applied successfully to canvas');
+                } else {
+                    console.log('[ASSISTANT] Canvas mode not found in iframe');
                 }
+            } else {
+                console.log('[ASSISTANT] Room services content not found');
             }
             
             // Remove the action buttons and show accepted state
@@ -754,7 +1030,7 @@ ${this.summarizeConversationHistory()}`;
     async declineCanvasChanges(messageDiv) {
         try {
             // Restore original content using the iframe's method
-            const roomServicesContent = document.getElementById('room-services-content');
+            const roomServicesContent = document.getElementById('topic-1-content');
             if (roomServicesContent) {
                 const iframe = roomServicesContent.querySelector('iframe');
                 if (iframe && iframe.contentWindow && iframe.contentWindow.canvasMode) {
@@ -785,7 +1061,7 @@ ${this.summarizeConversationHistory()}`;
 
     async setCanvasContent(content) {
         try {
-            const roomServicesContent = document.getElementById('room-services-content');
+            const roomServicesContent = document.getElementById('topic-1-content');
             if (!roomServicesContent) {
                 console.log('[ASSISTANT] Room services content not found');
                 return;
@@ -813,12 +1089,28 @@ ${this.summarizeConversationHistory()}`;
 
     async applyCanvasChangesWithDiff() {
         try {
+            console.log('[ASSISTANT] ===== APPLYING CANVAS CHANGES WITH DIFF =====');
             console.log('[ASSISTANT] applyCanvasChangesWithDiff called with:', {
                 pendingChanges: this.pendingChanges ? 'present' : 'missing',
                 originalBlocks: this.originalBlocks ? 'present' : 'missing',
                 pendingChangesType: typeof this.pendingChanges,
                 originalBlocksType: typeof this.originalBlocks
             });
+            
+            if (this.pendingChanges) {
+                console.log('[ASSISTANT] Pending changes details:', {
+                    hasBlocks: !!this.pendingChanges.blocks,
+                    blockCount: this.pendingChanges.blocks?.length || 0,
+                    blocks: this.pendingChanges.blocks
+                });
+            }
+            
+            if (this.originalBlocks) {
+                console.log('[ASSISTANT] Original blocks details:', {
+                    blockCount: this.originalBlocks.length,
+                    blocks: this.originalBlocks
+                });
+            }
 
             if (!this.pendingChanges) {
                 console.log('[ASSISTANT] No pending changes for diff - applying anyway if we have blocks');
@@ -828,12 +1120,12 @@ ${this.summarizeConversationHistory()}`;
                 return;
             }
 
-            const roomServicesContent = document.getElementById('room-services-content');
+            const roomServicesContent = document.getElementById('topic-1-content');
             if (!roomServicesContent) {
                 console.log('[ASSISTANT] Room services content not found, trying to find iframe directly');
-                const allIframes = document.querySelectorAll('iframe[src*="room-services"]');
+                const allIframes = document.querySelectorAll('iframe[src*="topic-1"]');
                 if (allIframes.length > 0) {
-                    console.log('[ASSISTANT] Found room-services iframe directly');
+                    console.log('[ASSISTANT] Found topic-1 iframe directly');
                     const iframe = allIframes[0];
                     const canvasMode = iframe.contentWindow?.canvasMode;
                     if (canvasMode) {

@@ -1104,7 +1104,7 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
                     "messages": [
                         {
                             "role": "system",
-                            "content": "You are a Hotel Concierge AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step."
+                            "content": "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step."
                         },
                         {
                             "role": "user",

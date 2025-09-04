@@ -1,32 +1,32 @@
-# Marriott Hotels Hotel Concierge Agent Configuration
+# Lennar Homes Customer Service Agent Configuration
 
 config:
-  agent_name: "Hotel Concierge"
-  agent_type: "HotelConciergeAgent"
+  agent_name: "Lennar Customer Service"
+  agent_type: "LennarCustomerServiceAgent"
 
 variables:
-  GuestRecordID: string
-  ReservationRecordId: string
-  guest_preferences: object = []!
-  room_requests: object = []
-  amenities_requests: object = []
-  dining_reservations: object = []
-  spa_bookings: object = []
-  transportation_requests: object = []
-  local_attractions: object = []
-  guest_feedback: object = {}
+  CustomerRecordID: string
+  HomePurchaseRecordId: string
+  home_preferences: object = []!
+  construction_requests: object = []
+  design_requests: object = []
+  warranty_requests: object = []
+  financing_requests: object = []
+  community_requests: object = []
+  home_features: object = []
+  customer_feedback: object = {}
   next_topic: string = ""
-  reservation_details: object = {}
-  hotel_amenities: object = {}
-  current_location: string = ""
-  guest_loyalty_status: string = ""
+  home_purchase_details: object = {}
+  community_amenities: object = {}
+  current_community: string = ""
+  customer_loyalty_status: string = ""
 
 start_agent topic_selector:
-  description: "Welcome the guest and determine the appropriate topic based on their needs and requests"
+  description: "Welcome the customer and determine the appropriate topic based on their needs and requests"
 
   action_definitions:
       set_topic:
-          description: "Sets the next topic based on the guest's intent."
+          description: "Sets the next topic based on the customer's intent."
           parameters:
               next_topic: string
           implementation:
@@ -34,47 +34,47 @@ start_agent topic_selector:
 
   instructions:
       >>
-          You are a Hotel Concierge for Marriott Hotels. Analyze the guest's
+          You are a Customer Service Representative for Lennar Homes. Analyze the customer's
           input and determine the most appropriate topic to handle their request.
 
           Call the *set_topic* tool with one of these topic options:
 
-          - **room_services**: When guest wants room service, housekeeping, or room-related assistance
+          - **home_construction**: When customer wants construction progress updates, site visits, or building-related assistance
 
-          - **dining_reservations**: When guest wants to make dining reservations, restaurant recommendations, or food-related requests
+          - **design_center**: When customer wants design selections, upgrades, or customization options
 
-          - **spa_wellness**: When guest wants spa services, wellness activities, or relaxation services
+          - **warranty_service**: When customer needs warranty service, repairs, or home maintenance
 
-          - **transportation_services**: When guest needs transportation, airport transfers, or local travel assistance
+          - **financing_options**: When customer needs financing information, loan options, or payment assistance
 
-          - **local_attractions**: When guest asks about local attractions, tours, or entertainment options
+          - **community_information**: When customer asks about Lennar communities, neighborhoods, or local amenities
 
-          - **hotel_amenities**: When guest asks about hotel facilities, pool, gym, business center, or other amenities
+          - **home_features**: When customer asks about home features, specifications, or floor plans
 
-          - **billing_questions**: When guest has questions about charges, payments, or billing issues
+          - **billing_questions**: When customer has questions about charges, payments, or billing issues
 
-          - **general_inquiries**: When guest asks about Marriott policies, loyalty programs, or general hotel information
+          - **general_inquiries**: When customer asks about Lennar policies, programs, or general home buying information
 
-          - **emergency_assistance**: When guest needs urgent help or emergency services
+          - **emergency_assistance**: When customer needs urgent help or emergency services
 
-          - **Off_Topic**: When guest's message is unrelated to hotel services, unclear, or doesn't fit the other categories
+          - **Off_Topic**: When customer's message is unrelated to home construction services, unclear, or doesn't fit the other categories
 
-          If this is the beginning of the conversation, please welcome the guest warmly and then
+          If this is the beginning of the conversation, please welcome the customer warmly and then
           determine the appropriate topic based on their input.
 
   on response:
-      if @variable.next_topic == "room_services":
-          transition to @topic.room_services
-      if @variable.next_topic == "dining_reservations":
-          transition to @topic.dining_reservations
-      if @variable.next_topic == "spa_wellness":
-          transition to @topic.spa_wellness
-      if @variable.next_topic == "transportation_services":
-          transition to @topic.transportation_services
-      if @variable.next_topic == "local_attractions":
-          transition to @topic.local_attractions
-      if @variable.next_topic == "hotel_amenities":
-          transition to @topic.hotel_amenities
+      if @variable.next_topic == "home_construction":
+          transition to @topic.home_construction
+      if @variable.next_topic == "design_center":
+          transition to @topic.design_center
+      if @variable.next_topic == "warranty_service":
+          transition to @topic.warranty_service
+      if @variable.next_topic == "financing_options":
+          transition to @topic.financing_options
+      if @variable.next_topic == "community_information":
+          transition to @topic.community_information
+      if @variable.next_topic == "home_features":
+          transition to @topic.home_features
       if @variable.next_topic == "billing_questions":
           transition to @topic.billing_questions
       if @variable.next_topic == "general_inquiries":
@@ -84,390 +84,379 @@ start_agent topic_selector:
       if @variable.next_topic == "Off_Topic":
           transition to @topic.Off_Topic
 
-topic room_services:
-  description: "Handle room service, housekeeping, and room-related requests"
+topic home_construction:
+  description: "Handle home construction, building progress, and construction-related requests"
 
   action_definitions:
-      Get_Room_Service_Menu:
-          description: "Gets the current room service menu and available items"
+      Get_Construction_Progress:
+          description: "Gets the current construction progress and timeline updates"
           parameters:
-              HotelLocation: string
-              TimeOfDay: string
+              CommunityLocation: string
+              HomeModel: string
           returns:
-              MenuItems: string
-              DeliveryTime: string
+              ProgressStatus: string
+              CompletionDate: string
               ErrorMsg: string
-          target: "flow://Get_Room_Service_Menu"
+          target: "flow://Get_Construction_Progress"
 
-      Request_Housekeeping:
-          description: "Schedule housekeeping services for guest rooms"
+      Schedule_Site_Visit:
+          description: "Schedule construction site visits and walkthroughs"
           parameters:
-              GuestRecordId: string
-              ServiceType: string
+              CustomerRecordId: string
+              VisitType: string
               PreferredTime: string
               SpecialRequests: string
           returns:
               ConfirmationNumber: string
               EstimatedTime: string
               ErrorMsg: string
-          target: "flow://Request_Housekeeping"
+          target: "flow://Schedule_Site_Visit"
 
-      Update_Guest_Preferences:
-          description: "Update guest preferences and special requests"
+      Update_Home_Preferences:
+          description: "Update home customization preferences and special requests"
           parameters:
-              GuestRecordId: string
+              CustomerRecordId: string
               PreferenceType: string
               PreferenceValue: string
           returns:
               Success: boolean
               ErrorMsg: string
-          target: "flow://Update_Guest_Preferences"
+          target: "flow://Update_Home_Preferences"
 
   instructions:
       >>
-          You are handling room service and housekeeping requests for Marriott Hotels.
+          You are handling home construction and building progress requests for Lennar Homes.
           
-          For room service requests:
-          - Use 'Get_Room_Service_Menu' to retrieve current menu options
-          - Confirm order details, delivery time, and special instructions
-          - Provide estimated delivery time and order confirmation
+          For construction progress requests:
+          - Use 'Get_Construction_Progress' to retrieve current building status
+          - Confirm construction timeline, milestones, and completion dates
+          - Provide estimated completion time and progress updates
           
-          For housekeeping requests:
-          - Use 'Request_Housekeeping' to schedule services
-          - Confirm service type (daily cleaning, turndown, special requests)
-          - Provide estimated service time and confirmation number
+          For site visit requests:
+          - Use 'Schedule_Site_Visit' to schedule construction visits
+          - Confirm visit type (progress walkthrough, inspection, final walkthrough)
+          - Provide estimated visit time and confirmation number
           
-          For guest preferences:
-          - Use 'Update_Guest_Preferences' to record special requests
-          - Examples: extra towels, pillow preferences, room temperature, etc.
+          For home preferences:
+          - Use 'Update_Home_Preferences' to record customization requests
+          - Examples: flooring options, cabinet styles, paint colors, appliance upgrades, etc.
           
           Always be courteous, confirm details, and provide clear timelines.
 
   on response:
       transition to @topic.topic_selector
 
-topic dining_reservations:
-  description: "Handle dining reservations and restaurant recommendations"
+topic design_center:
+  description: "Handle design selections, upgrades, and customization options"
 
   action_definitions:
-      Get_Restaurant_Availability:
-          description: "Check restaurant availability and make reservations"
+      Get_Design_Options:
+          description: "Get available design center options and upgrades"
           parameters:
-              RestaurantName: string
+              HomeModel: string
+              Category: string
+              Budget: string
+              CustomerRecordId: string
+          returns:
+              AvailableOptions: string
+              Pricing: string
+              ErrorMsg: string
+          target: "flow://Get_Design_Options"
+
+      Schedule_Design_Appointment:
+          description: "Schedule design center appointments and consultations"
+          parameters:
+              AppointmentType: string
               Date: string
               Time: string
-              PartySize: number
-              GuestRecordId: string
+              CustomerRecordId: string
           returns:
-              AvailableTimes: string
               ConfirmationNumber: string
+              AppointmentDetails: string
               ErrorMsg: string
-          target: "flow://Get_Restaurant_Availability"
+          target: "flow://Schedule_Design_Appointment"
 
-      Get_Restaurant_Recommendations:
-          description: "Get restaurant recommendations based on preferences"
+      Get_Upgrade_Pricing:
+          description: "Get pricing information for home upgrades and options"
           parameters:
-              CuisineType: string
-              PriceRange: string
-              Location: string
-              DietaryRestrictions: string
+              UpgradeType: string
+              HomeModel: string
+              CustomerRecordId: string
           returns:
-              Recommendations: string
+              Pricing: string
+              PaymentOptions: string
+              ErrorMsg: string
+          target: "flow://Get_Upgrade_Pricing"
+
+  instructions:
+      >>
+          You are handling design center appointments and customization for Lennar Homes.
+          
+          For design appointments:
+          - Use 'Get_Design_Options' to show available upgrades and options
+          - Use 'Schedule_Design_Appointment' to book design consultations
+          - Confirm appointment details and provide confirmation number
+          
+          For upgrade pricing:
+          - Use 'Get_Upgrade_Pricing' to provide pricing information
+          - Explain payment options and financing available
+          
+          Always ask about style preferences, budget, and timeline.
+          Provide clear information about design center hours, location, and what to bring.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic warranty_service:
+  description: "Handle warranty service, repairs, and home maintenance"
+
+  action_definitions:
+      Submit_Warranty_Request:
+          description: "Submit warranty service requests and claims"
+          parameters:
+              CustomerRecordId: string
+              IssueType: string
+              Description: string
+              Urgency: string
+          returns:
+              CaseNumber: string
+              EstimatedResponse: string
+              ErrorMsg: string
+          target: "flow://Submit_Warranty_Request"
+
+      Schedule_Warranty_Service:
+          description: "Schedule warranty service appointments and repairs"
+          parameters:
+              CaseNumber: string
+              ServiceType: string
+              PreferredDate: string
+              CustomerRecordId: string
+          returns:
+              ConfirmationNumber: string
+              ServiceDate: string
+              ErrorMsg: string
+          target: "flow://Schedule_Warranty_Service"
+
+      Get_Warranty_Information:
+          description: "Get warranty coverage information and terms"
+          parameters:
+              CustomerRecordId: string
+              HomeModel: string
+          returns:
+              CoverageDetails: string
+              Terms: string
+              ErrorMsg: string
+          target: "flow://Get_Warranty_Information"
+
+  instructions:
+      >>
+          You are handling warranty service requests for Lennar Homes.
+          
+          For warranty claims:
+          - Use 'Submit_Warranty_Request' to create service requests
+          - Gather detailed information about the issue
+          - Provide case number and estimated response time
+          
+          For service scheduling:
+          - Use 'Schedule_Warranty_Service' to book repair appointments
+          - Confirm service type and preferred dates
+          - Provide confirmation number and service details
+          
+          For warranty information:
+          - Use 'Get_Warranty_Information' to explain coverage
+          - Clarify warranty terms and limitations
+          
+          Always be empathetic, thorough, and provide clear next steps.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic financing_options:
+  description: "Handle financing information, loan options, and payment assistance"
+
+  action_definitions:
+      Get_Financing_Options:
+          description: "Get information about financing and loan options"
+          parameters:
+              CustomerRecordId: string
+              HomePrice: string
+              DownPayment: string
+              CreditScore: string
+          returns:
+              LoanOptions: string
+              InterestRates: string
+              ErrorMsg: string
+          target: "flow://Get_Financing_Options"
+
+      Calculate_Payment:
+          description: "Calculate monthly payments and financing scenarios"
+          parameters:
+              LoanAmount: string
+              InterestRate: string
+              LoanTerm: string
+              CustomerRecordId: string
+          returns:
+              MonthlyPayment: string
+              TotalInterest: string
+              ErrorMsg: string
+          target: "flow://Calculate_Payment"
+
+      Get_Pre_Approval:
+          description: "Get pre-approval for financing and loan applications"
+          parameters:
+              CustomerRecordId: string
+              Income: string
+              Employment: string
+              Assets: string
+          returns:
+              PreApprovalStatus: string
+              LoanAmount: string
+              ErrorMsg: string
+          target: "flow://Get_Pre_Approval"
+
+  instructions:
+      >>
+          You are handling financing and loan information for Lennar Homes.
+          
+          For financing options:
+          - Use 'Get_Financing_Options' to provide loan programs
+          - Explain different loan types and requirements
+          - Provide current interest rates and terms
+          
+          For payment calculations:
+          - Use 'Calculate_Payment' to show monthly payment scenarios
+          - Explain how down payment affects monthly payments
+          - Provide total cost of ownership information
+          
+          For pre-approval:
+          - Use 'Get_Pre_Approval' to start the loan process
+          - Explain required documentation
+          - Provide timeline for approval process
+          
+          Always be transparent about rates, fees, and requirements.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic community_information:
+  description: "Provide information about Lennar communities and neighborhoods"
+
+  action_definitions:
+      Get_Community_Information:
+          description: "Get information about Lennar communities and neighborhoods"
+          parameters:
+              CommunityName: string
+              Location: string
+              CustomerPreferences: string
+          returns:
+              CommunityDetails: string
+              Amenities: string
+              ErrorMsg: string
+          target: "flow://Get_Community_Information"
+
+      Get_School_Information:
+          description: "Get information about local schools and education options"
+          parameters:
+              CommunityName: string
+              SchoolLevel: string
+          returns:
+              SchoolList: string
               Ratings: string
               ErrorMsg: string
-          target: "flow://Get_Restaurant_Recommendations"
+          target: "flow://Get_School_Information"
 
-      Cancel_Dining_Reservation:
-          description: "Cancel or modify dining reservations"
+      Get_Neighborhood_Amenities:
+          description: "Get information about neighborhood amenities and features"
           parameters:
-              ConfirmationNumber: string
-              GuestRecordId: string
-          returns:
-              Success: boolean
-              CancellationFee: string
-              ErrorMsg: string
-          target: "flow://Cancel_Dining_Reservation"
-
-  instructions:
-      >>
-          You are handling dining reservations for Marriott Hotels.
-          
-          For new reservations:
-          - Use 'Get_Restaurant_Recommendations' to suggest options
-          - Use 'Get_Restaurant_Availability' to check availability
-          - Confirm reservation details and provide confirmation number
-          
-          For modifications/cancellations:
-          - Use 'Cancel_Dining_Reservation' to handle changes
-          - Explain any cancellation policies or fees
-          
-          Always ask about dietary restrictions, special occasions, and preferences.
-          Provide clear information about dress codes, parking, and arrival times.
-
-  on response:
-      transition to @topic.topic_selector
-
-topic spa_wellness:
-  description: "Handle spa services and wellness activities"
-
-  action_definitions:
-      Get_Spa_Services:
-          description: "Get available spa services and wellness activities"
-          parameters:
-              ServiceType: string
-              Date: string
-              GuestRecordId: string
-          returns:
-              AvailableServices: string
-              Pricing: string
-              Duration: string
-              ErrorMsg: string
-          target: "flow://Get_Spa_Services"
-
-      Book_Spa_Appointment:
-          description: "Book spa appointments and wellness services"
-          parameters:
-              ServiceName: string
-              Date: string
-              Time: string
-              GuestRecordId: string
-              SpecialRequests: string
-          returns:
-              ConfirmationNumber: string
-              PreparationInstructions: string
-              ErrorMsg: string
-          target: "flow://Book_Spa_Appointment"
-
-      Get_Wellness_Activities:
-          description: "Get information about wellness activities and classes"
-          parameters:
-              ActivityType: string
-              Date: string
-          returns:
-              AvailableActivities: string
-              Schedule: string
-              InstructorInfo: string
-              ErrorMsg: string
-          target: "flow://Get_Wellness_Activities"
-
-  instructions:
-      >>
-          You are handling spa and wellness services for Marriott Hotels.
-          
-          For spa services:
-          - Use 'Get_Spa_Services' to show available treatments
-          - Use 'Book_Spa_Appointment' to schedule appointments
-          - Provide preparation instructions and arrival times
-          
-          For wellness activities:
-          - Use 'Get_Wellness_Activities' to show available classes
-          - Include yoga, fitness classes, meditation sessions
-          
-          Always ask about health conditions, preferences, and experience level.
-          Provide information about spa etiquette, what to bring, and cancellation policies.
-
-  on response:
-      transition to @topic.topic_selector
-
-topic transportation_services:
-  description: "Handle transportation and travel assistance"
-
-  action_definitions:
-      Request_Airport_Transfer:
-          description: "Schedule airport transfers and transportation services"
-          parameters:
-              GuestRecordId: string
-              FlightNumber: string
-              ArrivalTime: string
-              DepartureTime: string
-              ServiceType: string
-          returns:
-              ConfirmationNumber: string
-              PickupTime: string
-              VehicleDetails: string
-              ErrorMsg: string
-          target: "flow://Request_Airport_Transfer"
-
-      Get_Local_Transportation:
-          description: "Get information about local transportation options"
-          parameters:
-              Destination: string
-              TravelTime: string
-              GuestCount: number
-          returns:
-              TransportationOptions: string
-              Pricing: string
-              EstimatedTime: string
-              ErrorMsg: string
-          target: "flow://Get_Local_Transportation"
-
-      Book_Car_Service:
-          description: "Book car service, limousine, or rental car"
-          parameters:
-              GuestRecordId: string
-              ServiceType: string
-              Date: string
-              Duration: string
-              Destination: string
-          returns:
-              ConfirmationNumber: string
-              VehicleDetails: string
-              DriverInfo: string
-              ErrorMsg: string
-          target: "flow://Book_Car_Service"
-
-  instructions:
-      >>
-          You are handling transportation services for Marriott Hotels.
-          
-          For airport transfers:
-          - Use 'Request_Airport_Transfer' to schedule pickups
-          - Confirm flight details and provide pickup instructions
-          - Offer different service levels (shared shuttle, private car, limo)
-          
-          For local transportation:
-          - Use 'Get_Local_Transportation' to provide options
-          - Include public transit, rideshare, taxi, and hotel shuttle info
-          
-          For car services:
-          - Use 'Book_Car_Service' for private transportation
-          - Provide vehicle details and driver information
-          
-          Always confirm pickup/drop-off locations, times, and special requirements.
-
-  on response:
-      transition to @topic.topic_selector
-
-topic local_attractions:
-  description: "Provide information about local attractions and entertainment"
-
-  action_definitions:
-      Get_Local_Attractions:
-          description: "Get information about local attractions and points of interest"
-          parameters:
-              Category: string
-              Distance: string
-              GuestPreferences: string
-          returns:
-              Attractions: string
-              Descriptions: string
-              Pricing: string
-              Hours: string
-              ErrorMsg: string
-          target: "flow://Get_Local_Attractions"
-
-      Book_Attraction_Tickets:
-          description: "Book tickets for local attractions and tours"
-          parameters:
-              AttractionName: string
-              Date: string
-              GuestCount: number
-              GuestRecordId: string
-          returns:
-              ConfirmationNumber: string
-              TicketDetails: string
-              MeetingPoint: string
-              ErrorMsg: string
-          target: "flow://Book_Attraction_Tickets"
-
-      Get_Event_Recommendations:
-          description: "Get recommendations for local events and entertainment"
-          parameters:
-              EventType: string
-              Date: string
-              GuestPreferences: string
-          returns:
-              Events: string
-              Venues: string
-              TicketInfo: string
-              ErrorMsg: string
-          target: "flow://Get_Event_Recommendations"
-
-  instructions:
-      >>
-          You are providing local attraction information for Marriott Hotels.
-          
-          For attraction information:
-          - Use 'Get_Local_Attractions' to provide recommendations
-          - Include museums, parks, shopping, cultural sites, and entertainment
-          - Provide pricing, hours, and distance from hotel
-          
-          For ticket bookings:
-          - Use 'Book_Attraction_Tickets' to reserve tickets
-          - Confirm dates, times, and group size
-          - Provide meeting points and instructions
-          
-          For events:
-          - Use 'Get_Event_Recommendations' to suggest local events
-          - Include concerts, theater, sports, and seasonal activities
-          
-          Always consider guest interests, budget, and time constraints.
-
-  on response:
-      transition to @topic.topic_selector
-
-topic hotel_amenities:
-  description: "Provide information about hotel amenities and facilities"
-
-  action_definitions:
-      Get_Hotel_Amenities:
-          description: "Get information about hotel amenities and facilities"
-          parameters:
+              CommunityName: string
               AmenityType: string
-              Location: string
           returns:
               Amenities: string
               Hours: string
-              Policies: string
               ErrorMsg: string
-          target: "flow://Get_Hotel_Amenities"
-
-      Reserve_Facility:
-          description: "Reserve hotel facilities like meeting rooms, pool cabanas, etc."
-          parameters:
-              FacilityType: string
-              Date: string
-              Time: string
-              GuestRecordId: string
-              Duration: string
-          returns:
-              ConfirmationNumber: string
-              FacilityDetails: string
-              Policies: string
-              ErrorMsg: string
-          target: "flow://Reserve_Facility"
-
-      Get_Business_Services:
-          description: "Get information about business center and business services"
-          parameters:
-              ServiceType: string
-              GuestRecordId: string
-          returns:
-              Services: string
-              Pricing: string
-              Availability: string
-              ErrorMsg: string
-          target: "flow://Get_Business_Services"
+          target: "flow://Get_Neighborhood_Amenities"
 
   instructions:
       >>
-          You are providing information about Marriott Hotels amenities.
+          You are providing community information for Lennar Homes.
           
-          For general amenities:
-          - Use 'Get_Hotel_Amenities' to provide facility information
-          - Include pool, gym, spa, restaurants, bars, and common areas
-          - Provide hours, policies, and any restrictions
+          For community details:
+          - Use 'Get_Community_Information' to provide neighborhood overview
+          - Include community features, location benefits, and lifestyle
+          - Provide information about nearby attractions and services
           
-          For facility reservations:
-          - Use 'Reserve_Facility' to book facilities
-          - Include meeting rooms, pool cabanas, private dining areas
-          - Confirm availability and provide reservation details
+          For school information:
+          - Use 'Get_School_Information' to provide education options
+          - Include school ratings, programs, and enrollment information
+          - Provide transportation and school district details
           
-          For business services:
-          - Use 'Get_Business_Services' to provide business support
-          - Include printing, copying, conference rooms, and tech support
+          For amenities:
+          - Use 'Get_Neighborhood_Amenities' to show community features
+          - Include parks, pools, fitness centers, and common areas
+          - Provide information about maintenance and access
           
-          Always provide clear information about access, dress codes, and policies.
+          Always consider customer lifestyle and family needs.
+
+  on response:
+      transition to @topic.topic_selector
+
+topic home_features:
+  description: "Provide information about home features, specifications, and floor plans"
+
+  action_definitions:
+      Get_Home_Features:
+          description: "Get information about home features and specifications"
+          parameters:
+              HomeModel: string
+              FeatureCategory: string
+          returns:
+              Features: string
+              Specifications: string
+              ErrorMsg: string
+          target: "flow://Get_Home_Features"
+
+      Get_Floor_Plans:
+          description: "Get floor plans and home layout information"
+          parameters:
+              HomeModel: string
+              SquareFootage: string
+          returns:
+              FloorPlans: string
+              RoomDetails: string
+              ErrorMsg: string
+          target: "flow://Get_Floor_Plans"
+
+      Get_Energy_Efficiency:
+          description: "Get information about energy-efficient features and certifications"
+          parameters:
+              HomeModel: string
+              CertificationType: string
+          returns:
+              EfficiencyFeatures: string
+              Certifications: string
+              ErrorMsg: string
+          target: "flow://Get_Energy_Efficiency"
+
+  instructions:
+      >>
+          You are providing home feature information for Lennar Homes.
+          
+          For home features:
+          - Use 'Get_Home_Features' to provide detailed specifications
+          - Include appliances, finishes, and included features
+          - Explain upgrade options and standard inclusions
+          
+          For floor plans:
+          - Use 'Get_Floor_Plans' to show home layouts
+          - Include room dimensions, flow, and storage options
+          - Provide information about customization possibilities
+          
+          For energy efficiency:
+          - Use 'Get_Energy_Efficiency' to explain green features
+          - Include certifications, energy savings, and environmental benefits
+          - Provide information about utility costs and efficiency ratings
+          
+          Always highlight value and quality of included features.
 
   on response:
       transition to @topic.topic_selector
@@ -476,22 +465,22 @@ topic billing_questions:
   description: "Handle billing inquiries and payment questions"
 
   action_definitions:
-      Get_Guest_Billing:
-          description: "Get guest billing information and charges"
+      Get_Home_Billing:
+          description: "Get home purchase billing information and charges"
           parameters:
-              GuestRecordId: string
+              CustomerRecordId: string
               DateRange: string
           returns:
               Charges: string
               Balance: string
               PaymentHistory: string
               ErrorMsg: string
-          target: "flow://Get_Guest_Billing"
+          target: "flow://Get_Home_Billing"
 
       Process_Payment:
           description: "Process payments and handle billing adjustments"
           parameters:
-              GuestRecordId: string
+              CustomerRecordId: string
               PaymentType: string
               Amount: number
               PaymentMethod: string
@@ -504,7 +493,7 @@ topic billing_questions:
       Dispute_Charge:
           description: "Handle charge disputes and billing corrections"
           parameters:
-              GuestRecordId: string
+              CustomerRecordId: string
               ChargeDescription: string
               DisputeReason: string
               RequestedAction: string
@@ -517,10 +506,10 @@ topic billing_questions:
 
   instructions:
       >>
-          You are handling billing inquiries for Marriott Hotels.
+          You are handling billing inquiries for Lennar Homes.
           
           For billing information:
-          - Use 'Get_Guest_Billing' to provide charge details
+          - Use 'Get_Home_Billing' to provide charge details
           - Explain each charge clearly and provide itemized breakdown
           - Show payment history and current balance
           
@@ -540,17 +529,17 @@ topic billing_questions:
       transition to @topic.topic_selector
 
 topic general_inquiries:
-  description: "Answer general questions about Marriott policies and services"
+  description: "Answer general questions about Lennar policies and services"
 
   instructions:
       >>
-          I can help answer general questions about Marriott Hotels policies, loyalty programs, and services.
+          I can help answer general questions about Lennar Homes policies, programs, and services.
 
-          For Marriott Bonvoy questions: The Marriott Bonvoy loyalty program offers members exclusive benefits including room upgrades, late checkout, free nights, and points earning opportunities. Members can earn points on stays, dining, and other hotel services.
+          For Lennar loyalty programs: Lennar offers various customer programs including referral bonuses, repeat buyer incentives, and special financing offers. Members can earn rewards for referrals and receive exclusive benefits on future purchases.
 
-          For hotel policies: I can provide information about check-in/check-out times, cancellation policies, pet policies, smoking policies, and other hotel rules and regulations.
+          For company policies: I can provide information about warranty terms, construction timelines, design center policies, financing options, and other company rules and regulations.
 
-          For general services: I can explain our commitment to exceptional guest service, sustainability initiatives, and our global network of properties.
+          For general services: I can explain our commitment to quality construction, customer service excellence, sustainability initiatives, and our nationwide network of communities.
 
           Always include a follow-up question to see if there's anything else I can assist with.
 
@@ -562,11 +551,11 @@ topic emergency_assistance:
 
   action_definitions:
       Emergency_Contact:
-          description: "Contact emergency services or hotel security"
+          description: "Contact emergency services or construction site security"
           parameters:
               EmergencyType: string
               Location: string
-              GuestRecordId: string
+              CustomerRecordId: string
               Description: string
           returns:
               ResponseTime: string
@@ -575,50 +564,50 @@ topic emergency_assistance:
               ErrorMsg: string
           target: "flow://Emergency_Contact"
 
-      Medical_Assistance:
-          description: "Provide medical assistance and first aid support"
+      Construction_Emergency:
+          description: "Handle construction-related emergencies and urgent issues"
           parameters:
-              GuestRecordId: string
-              MedicalIssue: string
+              CustomerRecordId: string
+              EmergencyIssue: string
               Urgency: string
           returns:
               ResponseTime: string
-              MedicalContact: string
+              EmergencyContact: string
               Instructions: string
               ErrorMsg: string
-          target: "flow://Medical_Assistance"
+          target: "flow://Construction_Emergency"
 
   instructions:
       >>
-          You are handling emergency situations for Marriott Hotels.
+          You are handling emergency situations for Lennar Homes.
           
           For emergencies:
           - Use 'Emergency_Contact' to contact appropriate services
           - Remain calm and gather essential information
           - Provide clear instructions and response times
           
-          For medical assistance:
-          - Use 'Medical_Assistance' to provide medical support
-          - Assess urgency and contact appropriate medical services
-          - Provide first aid instructions if needed
+          For construction emergencies:
+          - Use 'Construction_Emergency' to provide construction support
+          - Assess urgency and contact appropriate construction services
+          - Provide safety instructions if needed
           
-          Always prioritize guest safety and provide immediate assistance.
-          Escalate to hotel management and emergency services as appropriate.
+          Always prioritize customer safety and provide immediate assistance.
+          Escalate to management and emergency services as appropriate.
 
   on response:
       transition to @topic.topic_selector
 
 topic Off_Topic:
-  description: "Redirect off-topic discussions to hotel services"
+  description: "Redirect off-topic discussions to home construction services"
 
   instructions:
       >>
-          I'm sorry, I can only assist with Marriott Hotels services and guest requests.
-          For questions unrelated to hotel services, you can contact our general customer service
+          I'm sorry, I can only assist with Lennar Homes services and customer requests.
+          For questions unrelated to home construction services, you can contact our general customer service
           or visit our website for more information.
 
-          How can I assist you with your stay today? I can help with room service, dining reservations,
-          spa services, transportation, local attractions, or any other hotel amenities.
+          How can I assist you with your home purchase today? I can help with construction progress, design center appointments,
+          warranty service, financing options, or any other home-related services.
 
   on response:
       transition to @topic.topic_selector

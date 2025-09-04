@@ -35,6 +35,7 @@ MODIFIED_BLOCKS:
 
 **Special Elements to Preserve:**
 - Mention syntax: `<code class="inline-code"><img src="..."/>Name<img src="..." class="down-icon" /></code>`
+- Existing images, especially any in header blocks.
 - HTML entities and proper escaping
 - Nested list structures with proper `items` arrays
 - Block metadata and configuration

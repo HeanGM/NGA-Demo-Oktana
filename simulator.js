@@ -10,7 +10,7 @@ class Simulator {
         this.isInitialized = false;
         this.chatMessages = [];
         this.conversationHistory = [];
-        this.agentName = "Hotel Concierge";
+        this.agentName = "Lennar Customer Service";
         this.currentInteractionDetails = null;
         this.isAnimating = false;
         this.currentPopover = null;
@@ -510,7 +510,7 @@ class Simulator {
         const sampleMessages = [
             {
                 type: 'assistant',
-                content: "Hi, I'm an AI-powered Hotel Concierge. How can I help you?",
+                content: "Hi, I'm an AI-powered Lennar Customer Service representative. How can I help you with your home purchase today?",
                 timestamp: this.getCurrentTime(),
                 sender: this.agentName
             }

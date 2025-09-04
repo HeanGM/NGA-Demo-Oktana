@@ -41,7 +41,7 @@
             height: 0.5rem;
         }
 
-        /* Custom styles for the Marriott Hotels Hotel Concierge Agent Builder */
+        /* Custom styles for the Lennar Homes Customer Service Agent Builder */
         .agentforce-builder {
             display: flex;
             flex-direction: column;
@@ -101,13 +101,13 @@
             
         /* Override SLDS html background for iframe content */
         .canvas-content iframe,
-        .room-services-content iframe {
+        .topic-1-content iframe {
             background-color: #ffffff !important;
         }
         
         /* Ensure iframe html elements have white background */
         .canvas-content iframe html,
-        .room-services-content iframe html {
+        .topic-1-content iframe html {
             background-color: #ffffff !important;
         }
             font-weight: 400;
@@ -1302,7 +1302,7 @@
         }
 
         /* Room Services content styles */
-        .room-services-content {
+        .topic-1-content {
             flex: 1 !important;
             height: 100% !important;
             width: 100% !important;
@@ -1313,7 +1313,7 @@
             min-height: 0 !important; /* Allow content to shrink */
         }
 
-        .room-services-content.active {
+        .topic-1-content.active {
             display: block !important;
             width: 100% !important;
             height: 100% !important;
@@ -2396,6 +2396,7 @@
             animation: fadeInOut 1.5s ease-in-out infinite !important;
         }
 
+
         @keyframes fadeInOut {
             0%, 100% {
                 opacity: 0.6;
@@ -2782,7 +2783,7 @@
                 <span class="nav-text">Agentforce Builder</span>
             </div>
             <div class="nav-item version-dropdown">
-                <span class="nav-text">Hotel Concierge - Version 1</span>
+                <span class="nav-text">Lennar Customer Service - Version 1</span>
                 <img src="img/Utility Icons/S/switch.svg" alt="Switch" class="nav-icon">
                 <div class="version-dropdown-content" id="versionDropdown">
                     <div class="version-item active" data-version="1">
@@ -2938,9 +2939,9 @@
                             <span class="tab-text">Agent Summary</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
                         </div>
-                        <div class="editor-tab" id="room-services-tab" data-tab="room-services" style="display: none;">
+                        <div class="editor-tab" id="topic-1-tab" data-tab="topic-1" style="display: none;">
                             <img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon">
-                            <span class="tab-text">Room Services</span>
+                            <span class="tab-text">Home Construction</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
                         </div>
                     </div>
@@ -2955,8 +2956,8 @@
                     <div class="canvas-content active" id="canvas-content">
                         <iframe src="agent-summary.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
-                    <div class="room-services-content" id="room-services-content">
-                        <iframe src="room-services.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
+                    <div class="topic-1-content" id="topic-1-content">
+                        <iframe src="topic-1.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="simulator-content" id="simulator-content">
                         <div class="simulator-container">
@@ -3261,7 +3262,7 @@
 
                     // Update header text
                     const versionName = this.querySelector('.version-name').textContent;
-                    versionText.textContent = `Hotel Concierge - ${versionName}`;
+                    versionText.textContent = `Lennar Customer Service - ${versionName}`;
 
                     // Close dropdown
                     dropdownContent.classList.remove('show');
@@ -3342,12 +3343,12 @@
                 }
                 
                 // Ensure Agent Summary tab is active
-                const roomServicesTab = document.getElementById('room-services-tab');
+                const roomServicesTab = document.getElementById('topic-1-tab');
                 const agentSummaryTab = document.getElementById('agent-summary-tab');
                 const simulatorTab = document.getElementById('simulator-tab');
                 const simulatorContent = document.getElementById('simulator-content');
                 const canvasContent = document.getElementById('canvas-content');
-                const roomServicesContent = document.getElementById('room-services-content');
+                const topic1Content = document.getElementById('topic-1-content');
                 const codeEditor = document.getElementById('monaco-editor-container');
                 
                 if (agentSummaryTab && !agentSummaryTab.classList.contains('active')) {
@@ -3528,12 +3529,12 @@
                         iconBg: "#1b96ff"
                     },
                     {
-                        name: "Room Services",
+                        name: "Home Construction",
                         type: "folder",
                         expanded: false,
                         children: [
                             {
-                                name: "Room Services",
+                                name: "Home Construction",
                                 type: "file",
                                 icon: "img/Standard Icons/T/topic2.svg",
                                 iconBg: "#1b96ff",
@@ -3545,57 +3546,19 @@
                                 expanded: false,
                                 children: [
                                     {
-                                        name: "Get Room Service Menu",
+                                        name: "Get Construction Progress",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Request Housekeeping",
+                                        name: "Schedule Site Visit",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Update Guest Preferences",
-                                        type: "file",
-                                        icon: "img/Standard Icons/F/flow.svg",
-                                        iconBg: "#032d60"
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                                        {
-                        name: "Dining Reservations",
-                        type: "folder",
-                        expanded: false,
-                        children: [
-                            {
-                                name: "Dining Reservations",
-                                type: "file",
-                                icon: "img/Standard Icons/T/topic2.svg",
-                                iconBg: "#1b96ff"
-                            },
-                            {
-                                    name: "Actions",
-                                type: "folder",
-                                expanded: false,
-                                children: [
-                                    {
-                                        name: "Get Restaurant Availability",
-                                        type: "file",
-                                        icon: "img/Standard Icons/F/flow.svg",
-                                        iconBg: "#032d60"
-                                    },
-                                    {
-                                        name: "Get Restaurant Recommendations",
-                                        type: "file",
-                                        icon: "img/Standard Icons/F/flow.svg",
-                                        iconBg: "#032d60"
-                                    },
-                                    {
-                                        name: "Cancel Dining Reservation",
+                                        name: "Update Home Preferences",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
@@ -3605,12 +3568,12 @@
                         ]
                     },
                     {
-                        name: "Spa Wellness",
+                        name: "Design Center",
                         type: "folder",
                         expanded: false,
                         children: [
                             {
-                                name: "Spa Wellness",
+                                name: "Design Center",
                                 type: "file",
                                 icon: "img/Standard Icons/T/topic2.svg",
                                 iconBg: "#1b96ff"
@@ -3621,19 +3584,19 @@
                                 expanded: false,
                                 children: [
                                     {
-                                        name: "Get Spa Services",
+                                        name: "Get Design Options",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Book Spa Appointment",
+                                        name: "Schedule Design Appointment",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Get Wellness Activities",
+                                        name: "Get Upgrade Pricing",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
@@ -3643,12 +3606,12 @@
                         ]
                     },
                     {
-                        name: "Transportation Services",
+                        name: "Warranty Service",
                         type: "folder",
                         expanded: false,
                         children: [
                             {
-                                name: "Transportation Services",
+                                name: "Warranty Service",
                                 type: "file",
                                 icon: "img/Standard Icons/T/topic2.svg",
                                 iconBg: "#1b96ff"
@@ -3659,19 +3622,19 @@
                                 expanded: false,
                                 children: [
                                     {
-                                        name: "Request Airport Transfer",
+                                        name: "Submit Warranty Request",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Get Local Transportation",
+                                        name: "Schedule Warranty Service",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Book Car Service",
+                                        name: "Get Warranty Information",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
@@ -3681,12 +3644,12 @@
                         ]
                     },
                     {
-                        name: "Local Attractions",
+                        name: "Financing Options",
                         type: "folder",
                         expanded: false,
                         children: [
                             {
-                                name: "Local Attractions",
+                                name: "Financing Options",
                                 type: "file",
                                 icon: "img/Standard Icons/T/topic2.svg",
                                 iconBg: "#1b96ff"
@@ -3697,19 +3660,19 @@
                                 expanded: false,
                                 children: [
                                     {
-                                        name: "Get Local Attractions",
+                                        name: "Get Financing Options",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Book Attraction Tickets",
+                                        name: "Calculate Payment",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Get Event Recommendations",
+                                        name: "Get Pre-Approval",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
@@ -3719,12 +3682,12 @@
                         ]
                     },
                     {
-                        name: "Hotel Amenities",
+                        name: "Community Information",
                         type: "folder",
                         expanded: false,
                         children: [
                             {
-                                name: "Hotel Amenities",
+                                name: "Community Information",
                                 type: "file",
                                 icon: "img/Standard Icons/T/topic2.svg",
                                 iconBg: "#1b96ff"
@@ -3732,22 +3695,60 @@
                             {
                                 name: "Actions",
                                 type: "folder",
-                                expanded: true,
+                                expanded: false,
                                 children: [
                                     {
-                                        name: "Get Hotel Amenities",
+                                        name: "Get Community Information",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Reserve Facility",
+                                        name: "Get School Information",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Get Business Services",
+                                        name: "Get Neighborhood Amenities",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        name: "Home Features",
+                        type: "folder",
+                        expanded: false,
+                        children: [
+                            {
+                                name: "Home Features",
+                                type: "file",
+                                icon: "img/Standard Icons/T/topic2.svg",
+                                iconBg: "#1b96ff"
+                            },
+                            {
+                                name: "Actions",
+                                type: "folder",
+                                expanded: false,
+                                children: [
+                                    {
+                                        name: "Get Home Features",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Get Floor Plans",
+                                        type: "file",
+                                        icon: "img/Standard Icons/F/flow.svg",
+                                        iconBg: "#032d60"
+                                    },
+                                    {
+                                        name: "Get Energy Efficiency",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
@@ -3773,7 +3774,7 @@
                                 expanded: false,
                                 children: [
                                     {
-                                        name: "Get Guest Billing",
+                                        name: "Get Home Billing",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
@@ -3830,7 +3831,7 @@
                                         iconBg: "#032d60"
                                     },
                                     {
-                                        name: "Medical Assistance",
+                                        name: "Construction Emergency",
                                         type: "file",
                                         icon: "img/Standard Icons/F/flow.svg",
                                         iconBg: "#032d60"
@@ -4056,15 +4057,15 @@
                         this.classList.add('active');
                         
                         // Handle file selection logic here
-                        if (name === 'Room Services') {
-                            console.log('[FILE TREE] Room Services file selected');
-                            // Show and switch to Room Services tab
-                            const roomServicesTab = document.getElementById('room-services-tab');
-                            if (roomServicesTab) {
+                        if (name === 'Home Construction') {
+                            console.log('[FILE TREE] Home Construction file selected');
+                            // Show and switch to Home Construction tab
+                            const homeConstructionTab = document.getElementById('topic-1-tab');
+                            if (homeConstructionTab) {
                                 // Show the tab if it was hidden
-                                roomServicesTab.style.display = 'flex';
-                                // Switch to Room Services tab
-                                roomServicesTab.click();
+                                homeConstructionTab.style.display = 'flex';
+                                // Switch to Home Construction tab
+                                homeConstructionTab.click();
                             }
                         }
                     }
@@ -4429,10 +4430,10 @@ version: "1.0"`;
             // Tab switching functionality
             const simulatorTab = document.getElementById('simulator-tab');
             const agentSummaryTab = document.getElementById('agent-summary-tab');
-            const roomServicesTab = document.getElementById('room-services-tab');
+            const roomServicesTab = document.getElementById('topic-1-tab');
             const codeEditor = document.getElementById('monaco-editor-container');
             const simulatorContent = document.getElementById('simulator-content');
-            const roomServicesContent = document.getElementById('room-services-content');
+            const roomServicesContent = document.getElementById('topic-1-content');
 
             if (simulatorTab) {
                 simulatorTab.addEventListener('click', function() {
@@ -5111,8 +5112,8 @@ version: "1.0"`;
 
                     // ALWAYS add a topic event from af-script.yaml
                     const availableTopics = [
-                        'room_services', 'dining_reservations', 'spa_wellness', 
-                        'transportation_services', 'local_attractions', 'hotel_amenities',
+                        'home_construction', 'design_center', 'warranty_service', 
+                        'financing_options', 'community_information', 'home_features',
                         'billing_questions', 'general_inquiries', 'emergency_assistance', 'Off_Topic'
                     ];
                     
@@ -5301,22 +5302,22 @@ version: "1.0"`;
                     try {
                         // Get available topics and actions from af-script.yaml
                         const availableTopics = [
-                            'room_services', 'dining_reservations', 'spa_wellness', 
-                            'transportation_services', 'local_attractions', 'hotel_amenities',
+                            'home_construction', 'design_center', 'warranty_service', 
+                            'financing_options', 'community_information', 'home_features',
                             'billing_questions', 'general_inquiries', 'emergency_assistance', 'Off_Topic'
                         ];
                         
                         const availableActions = {
-                            'room_services': ['Get_Room_Service_Menu', 'Request_Housekeeping', 'Update_Guest_Preferences'],
-                            'dining_reservations': ['Get_Restaurant_Availability', 'Get_Restaurant_Recommendations', 'Cancel_Dining_Reservation'],
-                            'spa_wellness': ['Get_Spa_Services', 'Book_Spa_Appointment', 'Get_Wellness_Activities'],
-                            'transportation_services': ['Request_Airport_Transfer', 'Get_Local_Transportation', 'Book_Car_Service'],
-                            'local_attractions': ['Get_Local_Attractions', 'Book_Attraction_Tickets', 'Get_Event_Recommendations'],
-                            'hotel_amenities': ['Get_Hotel_Amenities', 'Reserve_Facility', 'Get_Business_Services'],
-                            'billing_questions': ['Get_Guest_Billing', 'Process_Payment', 'Dispute_Charge'],
-                            'emergency_assistance': ['Emergency_Contact', 'Medical_Assistance'],
+                            'home_construction': ['Get_Construction_Progress', 'Schedule_Site_Visit', 'Update_Home_Preferences'],
+                            'design_center': ['Get_Design_Options', 'Schedule_Design_Appointment', 'Get_Upgrade_Pricing'],
+                            'warranty_service': ['Submit_Warranty_Request', 'Schedule_Warranty_Service', 'Get_Warranty_Information'],
+                            'financing_options': ['Get_Financing_Options', 'Calculate_Payment', 'Get_Pre_Approval'],
+                            'community_information': ['Get_Community_Information', 'Get_School_Information', 'Get_Neighborhood_Amenities'],
+                            'home_features': ['Get_Home_Features', 'Get_Floor_Plans', 'Get_Energy_Efficiency'],
+                            'billing_questions': ['Get_Home_Billing', 'Process_Payment', 'Dispute_Charge'],
+                            'emergency_assistance': ['Emergency_Contact', 'Construction_Emergency'],
                             'general_inquiries': ['Get_General_Information'],
-                            'Off_Topic': ['Redirect_To_Hotel_Services']
+                            'Off_Topic': ['Redirect_To_Home_Services']
                         };
 
                         // Build comprehensive context from actual interaction details
