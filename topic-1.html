@@ -467,7 +467,7 @@
         }
 
         .diff-indicator.added {
-            background-color: #06A59A;
+            background-color: #0B827C;
             color: white !important;
         }
 
@@ -1451,7 +1451,10 @@
             
             blocksEqual: function(block1, block2) {
                 // Enhanced comparison for better diff detection
-                if (block1.type !== block2.type) return false;
+                if (block1.type !== block2.type) {
+                    console.log('[CANVAS] Blocks different types:', block1.type, 'vs', block2.type);
+                    return false;
+                }
                 
                 // For header blocks, normalize the content for comparison
                 if (block1.type === 'header') {
@@ -1466,15 +1469,23 @@
                     const normalized1 = normalizeText(text1);
                     const normalized2 = normalizeText(text2);
                     
+                    // Also check if levels are the same
+                    const level1 = block1.data.level || 1;
+                    const level2 = block2.data.level || 1;
+                    
+                    const isEqual = normalized1 === normalized2 && level1 === level2;
+                    
                     console.log('[CANVAS] Header comparison:', {
                         original1: text1,
                         original2: text2,
                         normalized1: normalized1,
                         normalized2: normalized2,
-                        equal: normalized1 === normalized2
+                        level1: level1,
+                        level2: level2,
+                        equal: isEqual
                     });
                     
-                    return normalized1 === normalized2;
+                    return isEqual;
                 }
                 
                 // For list blocks, compare items recursively
@@ -1485,6 +1496,14 @@
                     }
                     if (block1.data.items.length !== block2.data.items.length) {
                         console.log('[CANVAS] List comparison failed: different lengths', block1.data.items.length, 'vs', block2.data.items.length);
+                        return false;
+                    }
+                    
+                    // Also check list style
+                    const style1 = block1.data.style || 'unordered';
+                    const style2 = block2.data.style || 'unordered';
+                    if (style1 !== style2) {
+                        console.log('[CANVAS] List comparison failed: different styles', style1, 'vs', style2);
                         return false;
                     }
                     
@@ -1529,18 +1548,32 @@
                     return false;
                 }
                 
-                // Compare content
-                if (item1.content !== item2.content) {
+                // Compare content - normalize HTML for comparison
+                const content1 = item1.content || '';
+                const content2 = item2.content || '';
+                
+                // For content with HTML, normalize it for comparison
+                const normalizeContent = (content) => {
+                    // Remove HTML tags and normalize whitespace, but preserve the semantic content
+                    return content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                };
+                
+                const normalizedContent1 = normalizeContent(content1);
+                const normalizedContent2 = normalizeContent(content2);
+                
+                if (normalizedContent1 !== normalizedContent2) {
                     console.log('[CANVAS] List item content differs:', {
-                        content1: item1.content,
-                        content2: item2.content
+                        content1: content1,
+                        content2: content2,
+                        normalized1: normalizedContent1,
+                        normalized2: normalizedContent2
                     });
                     return false;
                 }
                 
                 // Compare meta
-                const meta1Str = JSON.stringify(item1.meta);
-                const meta2Str = JSON.stringify(item2.meta);
+                const meta1Str = JSON.stringify(item1.meta || {});
+                const meta2Str = JSON.stringify(item2.meta || {});
                 if (meta1Str !== meta2Str) {
                     console.log('[CANVAS] List item meta differs:', {
                         meta1: meta1Str,
