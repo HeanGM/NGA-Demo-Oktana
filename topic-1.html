@@ -1205,6 +1205,10 @@
                 if (editor && content && content.blocks) {
                     this.originalBlocks = null; // Clear diff state
                     this.clearDiffHighlights();
+                    
+                    // CRITICAL: Ensure topic icons are preserved in block data before rendering
+                    this.ensureTopicIconInBlockData(content.blocks);
+                    
                     editor.render(content).then(() => {
                         // Ensure images are preserved in regular content setting too
                         setTimeout(() => {
@@ -1223,6 +1227,9 @@
                 }
                 
                 this.originalBlocks = originalContent ? originalContent.blocks : null;
+                
+                // CRITICAL: Ensure topic icons are preserved in block data before diff creation
+                this.ensureTopicIconInBlockData(newContent.blocks);
                 
                 // Create content with explicit removed/added pairs
                 const diffContent = this.createDiffContent(newContent.blocks, originalContent ? originalContent.blocks : []);
@@ -1615,6 +1622,37 @@
                 
                 // CRITICAL: Ensure the topic icon in the header block is never removed
                 this.ensureTopicIconPreservation();
+            },
+            
+            ensureTopicIconInBlockData: function(blocks) {
+                console.log('[CANVAS] Ensuring topic icons are preserved in block data');
+                
+                blocks.forEach((block, index) => {
+                    if (block.type === 'header' && block.data && block.data.text) {
+                        const text = block.data.text;
+                        const normalizedText = text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                        
+                        // Check if this is the Home Construction header
+                        if (normalizedText.includes('Home Construction')) {
+                            console.log(`[CANVAS] Found Home Construction header block ${index} in data:`, text);
+                            
+                            // Check if the topic icon is already present
+                            const hasTopicIcon = text.includes('img/Standard Icons/T/topic2.svg');
+                            
+                            if (!hasTopicIcon) {
+                                console.log(`[CANVAS] Topic icon missing from header block data ${index}, adding...`);
+                                
+                                // Add the topic icon to the block data
+                                const iconHTML = '<img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">';
+                                block.data.text = iconHTML + normalizedText;
+                                
+                                console.log(`[CANVAS] Added topic icon to header block data ${index}:`, block.data.text);
+                            } else {
+                                console.log(`[CANVAS] Topic icon already present in header block data ${index}`);
+                            }
+                        }
+                    }
+                });
             },
             
             ensureTopicIconPreservation: function() {
