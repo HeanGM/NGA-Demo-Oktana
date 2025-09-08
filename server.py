@@ -123,26 +123,40 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     method='POST'
                 )
                 
-                with urllib.request.urlopen(req) as response:
-                    openai_response = response.read().decode('utf-8')
-                    response_data = json.loads(openai_response)
-                    print(f"[SERVER] OpenAI API response received")
+                try:
+                    with urllib.request.urlopen(req, timeout=25) as response:
+                        openai_response = response.read().decode('utf-8')
+                        response_data = json.loads(openai_response)
+                        print(f"[SERVER] OpenAI API response received")
+                except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError) as e:
+                    print(f"[SERVER] API request failed: {e}")
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                    self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                    self.end_headers()
+                    response = json.dumps({
+                        'content': "I'm having trouble connecting to the AI service. Please try again in a moment."
+                    })
+                    self.wfile.write(response.encode())
+                    return
+                
+                if response_data.get('choices') and response_data['choices'][0].get('message'):
+                    response_text = response_data['choices'][0]['message']['content']
+                    print(f"[SERVER] OpenAI response: {response_text[:100]}...")
                     
-                    if response_data.get('choices') and response_data['choices'][0].get('message'):
-                        response_text = response_data['choices'][0]['message']['content']
-                        print(f"[SERVER] OpenAI response: {response_text[:100]}...")
-                        
-                        # Parse response for canvas modifications
-                        modified_blocks = None
-                        if is_canvas_modification:
-                            print(f"[SERVER] Attempting to extract modified blocks from response")
-                            print(f"[SERVER] Response text length: {len(response_text)}")
-                            print(f"[SERVER] Response text preview: {response_text[:500]}...")
-                            modified_blocks = self.extract_modified_blocks(response_text)
-                            if modified_blocks:
-                                print(f"[SERVER] Extracted modified blocks: {len(modified_blocks.get('blocks', []))} blocks")
-                            else:
-                                print(f"[SERVER] No modified blocks found in response")
+                    # Parse response for canvas modifications
+                    modified_blocks = None
+                    if is_canvas_modification:
+                        print(f"[SERVER] Attempting to extract modified blocks from response")
+                        print(f"[SERVER] Response text length: {len(response_text)}")
+                        print(f"[SERVER] Response text preview: {response_text[:500]}...")
+                        modified_blocks = self.extract_modified_blocks(response_text)
+                        if modified_blocks:
+                            print(f"[SERVER] Extracted modified blocks: {len(modified_blocks.get('blocks', []))} blocks")
+                        else:
+                            print(f"[SERVER] No modified blocks found in response")
                         
                         self.send_response(200)
                         self.send_header('Content-type', 'application/json')
@@ -234,7 +248,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     method='POST'
                 )
                 
-                with urllib.request.urlopen(req) as response:
+                with urllib.request.urlopen(req, timeout=25) as response:
                     openai_response = response.read().decode('utf-8')
                     response_data = json.loads(openai_response)
                     print(f"[SERVER] OpenAI API response received for description generation")
@@ -325,7 +339,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     method='POST'
                 )
                 
-                with urllib.request.urlopen(req) as response:
+                with urllib.request.urlopen(req, timeout=25) as response:
                     openai_response = response.read().decode('utf-8')
                     response_data = json.loads(openai_response)
                     print(f"[SERVER] OpenAI API response received for subtitle generation")
@@ -430,7 +444,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     method='POST'
                 )
                 
-                with urllib.request.urlopen(req) as response:
+                with urllib.request.urlopen(req, timeout=25) as response:
                     openai_response = response.read().decode('utf-8')
                     response_data = json.loads(openai_response)
                     print(f"[SERVER] OpenAI API response received for batch description generation")
@@ -681,7 +695,7 @@ Generate realistic, detailed content that matches the specific interaction conte
                     method='POST'
                 )
                 
-                with urllib.request.urlopen(req) as response:
+                with urllib.request.urlopen(req, timeout=25) as response:
                     openai_response = response.read().decode('utf-8')
                     response_data = json.loads(openai_response)
                     print(f"[SERVER] OpenAI API response received for trace events generation")
@@ -1142,17 +1156,38 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
                     method='POST'
                 )
                 
-                with urllib.request.urlopen(req) as response:
-                    openai_response = response.read().decode('utf-8')
-                    response_data = json.loads(openai_response)
-                    print(f"[SERVER] OpenAI API response received for simulator")
+                try:
+                    with urllib.request.urlopen(req, timeout=25) as response:
+                        openai_response = response.read().decode('utf-8')
+                        response_data = json.loads(openai_response)
+                        print(f"[SERVER] OpenAI API response received for simulator")
+                except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError) as e:
+                    print(f"[SERVER] Simulator API request failed: {e}")
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+                    self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                    self.end_headers()
+                    response = json.dumps({
+                        'content': "I'm having trouble connecting to the AI service. Please try again in a moment.",
+                        'interaction_details': {
+                            'topic': 'Error',
+                            'actions': [],
+                            'variables': [],
+                            'retrieval': 'Error',
+                            'output': 'Error Response'
+                        }
+                    })
+                    self.wfile.write(response.encode())
+                    return
+                
+                if response_data.get('choices') and response_data['choices'][0].get('message'):
+                    response_text = response_data['choices'][0]['message']['content']
+                    print(f"[SERVER] OpenAI response: {response_text[:200]}...")
                     
-                    if response_data.get('choices') and response_data['choices'][0].get('message'):
-                        response_text = response_data['choices'][0]['message']['content']
-                        print(f"[SERVER] OpenAI response: {response_text[:200]}...")
-                        
-                        # Try to parse JSON response
-                        try:
+                    # Try to parse JSON response
+                    try:
                             # Extract JSON from the response (in case there's extra text)
                             import re
                             json_match = re.search(r'\{.*\}', response_text, re.DOTALL)
