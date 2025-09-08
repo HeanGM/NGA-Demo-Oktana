@@ -7,7 +7,7 @@ class Config:
     """Server configuration class"""
     
     # Server settings
-    PORT = int(os.getenv('PORT', 3002))
+    PORT = int(os.getenv('PORT', 3003))
     HOST = os.getenv('HOST', '')
     
     # API settings

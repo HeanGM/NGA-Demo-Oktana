@@ -293,7 +293,7 @@ The application uses a centralized configuration system with environment variabl
    OPENAI_API_KEY=your_actual_api_key_here
    
    # Server Configuration
-   PORT=3002
+   PORT=3003
    HOST=
    
    # Model Configuration
@@ -305,7 +305,7 @@ The application uses a centralized configuration system with environment variabl
 
 #### Environment Variables
 - **`OPENAI_API_KEY`**: OpenAI API key for AI features (required for full functionality)
-- **`PORT`**: Server port (default: 3002)
+- **`PORT`**: Server port (default: 3003)
 - **`HOST`**: Server host (default: empty for all interfaces)
 - **`OPENAI_URL`**: OpenAI API endpoint (default: Salesforce internal gateway)
 - **`DEFAULT_MODEL`**: AI model to use (default: gpt-4o)
