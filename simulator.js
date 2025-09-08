@@ -605,10 +605,12 @@ class Simulator {
             // Handle LLM gateway response format
             if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
                 const content = data.choices[0].message.content.trim();
+                console.log('[CHAT SIMULATOR] Raw LLM content:', content);
                 
                 try {
                     // Try to parse as JSON (expected format)
                     const parsedResponse = JSON.parse(content);
+                    console.log('[CHAT SIMULATOR] Parsed JSON response:', parsedResponse);
                     
                     if (parsedResponse.response && parsedResponse.interaction_details && parsedResponse.summary) {
                         // Cache the response
@@ -632,11 +634,12 @@ class Simulator {
                         return responseToReturn;
                     } else {
                         // If it's not the expected format, return the content as plain text
+                        console.log('[CHAT SIMULATOR] JSON parsed but not expected format, returning as plain text');
                         return content;
                     }
                 } catch (parseError) {
                     // If JSON parsing fails, return the content as plain text
-                    console.log('[CHAT SIMULATOR] Response is not JSON, returning as plain text');
+                    console.log('[CHAT SIMULATOR] Response is not JSON, returning as plain text:', parseError.message);
                     return content;
                 }
             } else if (data.response && data.interaction_details && data.summary) {
