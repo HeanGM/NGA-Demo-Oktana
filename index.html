@@ -4302,7 +4302,7 @@
                                     
                                     // Save to server using POST (since Python server doesn't support PUT)
                                     console.log('[CLIENT] Sending POST request to /save-file');
-                                    fetch('http://localhost:3003/save-file', {
+                                    fetch(CONFIG.SERVER_URL + '/save-file', {
                                         method: 'POST',
                                         headers: {
                                             'Content-Type': 'application/json',
@@ -5595,6 +5595,7 @@ IMPORTANT: This must include events for every step mentioned in the interaction 
     </script>
     
     <!-- Assistant Panel JavaScript -->
+    <script src="config.js"></script>
     <script src="assistant.js"></script>
     
     <!-- Simulator JavaScript -->

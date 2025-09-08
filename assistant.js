@@ -113,7 +113,7 @@ class AssistantPanel {
             // Provide more specific error messages for debugging
             let errorMessage = 'Sorry, I encountered an error while processing your request. Please try again.';
             if (error.message.includes('fetch')) {
-                errorMessage = 'Unable to connect to the server. Please check if the server is running on port 3003.';
+                errorMessage = 'Unable to connect to the server. Please check if the server is running.';
             } else if (error.message.includes('HTTP')) {
                 errorMessage = 'Server error occurred. Please try again later.';
             }
@@ -373,7 +373,7 @@ SIMPLE (2-3 steps):
 COMPLEX (4-5 steps):
 - For "Add comprehensive project update system": [{"action": "discover", "description": "current project tracking and notification systems"}, {"action": "analyze", "description": "what types of updates clients need and when"}, {"action": "design", "description": "update triggers, timing, and communication structure"}, {"action": "implement", "description": "complete update system with all notification rules"}, {"action": "validate", "description": "test the system and ensure all scenarios are covered"}]`;
 
-            const response = await fetch('http://localhost:3003/claude-api', {
+            const response = await fetch(CONFIG.SERVER_URL + '/claude-api', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -446,7 +446,7 @@ AVOID repetitive phrases like:
 
 Respond with ONLY the message text, no quotes, no quotation marks, and no formatting.`;
 
-            const response = await fetch('http://localhost:3003/claude-api', {
+            const response = await fetch(CONFIG.SERVER_URL + '/claude-api', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -668,7 +668,7 @@ SIMPLE canvas changes (2-3 steps):
 COMPLEX canvas changes (4-5 steps):
 - For "Restructure agent with multiple communication flows": [{"action": "discover", "description": "current canvas structure and all existing communication sections"}, {"action": "analyze", "description": "communication gaps and optimal flow organization"}, {"action": "design", "description": "new canvas structure with logical communication flow placement"}, {"action": "implement", "description": "restructured canvas with all new communication sections and rules"}, {"action": "validate", "description": "test canvas flow and ensure all communication paths work properly"}]`;
 
-            const response = await fetch('http://localhost:3003/claude-api', {
+            const response = await fetch(CONFIG.SERVER_URL + '/claude-api', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ 
@@ -742,7 +742,7 @@ AVOID repetitive phrases like:
 
 Respond with ONLY the message text, no quotes, no quotation marks, and no formatting.`;
 
-            const response = await fetch('http://localhost:3003/claude-api', {
+            const response = await fetch(CONFIG.SERVER_URL + '/claude-api', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ 
@@ -861,14 +861,14 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
                 console.log('[ASSISTANT] Using conversation summary, total length:', fullMessage.length);
             }
             
-            console.log('[ASSISTANT] Making request to http://localhost:3003/claude-api');
+            console.log('[ASSISTANT] Making request to ' + CONFIG.SERVER_URL + '/claude-api');
             console.log('[ASSISTANT] Request payload:', {
                 messageLength: fullMessage.length,
                 isCanvasModification: isCanvasModification,
                 messagePreview: fullMessage.substring(0, 200) + (fullMessage.length > 200 ? '...' : '')
             });
             
-            const response = await fetch('http://localhost:3003/claude-api', {
+            const response = await fetch(CONFIG.SERVER_URL + '/claude-api', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
