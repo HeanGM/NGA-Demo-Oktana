@@ -612,7 +612,7 @@ class Simulator {
                     const parsedResponse = JSON.parse(content);
                     console.log('[CHAT SIMULATOR] Parsed JSON response:', parsedResponse);
                     
-                    if (parsedResponse.response && parsedResponse.interaction_details && parsedResponse.summary) {
+                    if (parsedResponse.response) {
                         // Cache the response
                         this.responseCache.set(cacheKey, {
                             data: parsedResponse,
@@ -627,14 +627,16 @@ class Simulator {
                         const responseToReturn = parsedResponse.response;
                         
                         // Update other components AFTER returning response (non-blocking)
-                        setTimeout(() => {
-                            this.updateComponentsAfterResponse(parsedResponse.interaction_details, parsedResponse.summary, parsedResponse.descriptions, parsedResponse.subtitles);
-                        }, 50); // Minimal delay to ensure chat response is displayed first
+                        if (parsedResponse.interaction_details && parsedResponse.summary) {
+                            setTimeout(() => {
+                                this.updateComponentsAfterResponse(parsedResponse.interaction_details, parsedResponse.summary, parsedResponse.descriptions, parsedResponse.subtitles);
+                            }, 50); // Minimal delay to ensure chat response is displayed first
+                        }
                         
                         return responseToReturn;
                     } else {
                         // If it's not the expected format, return the content as plain text
-                        console.log('[CHAT SIMULATOR] JSON parsed but not expected format, returning as plain text');
+                        console.log('[CHAT SIMULATOR] JSON parsed but no response field, returning as plain text');
                         return content;
                     }
                 } catch (parseError) {
