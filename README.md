@@ -1,11 +1,16 @@
 # Agentforce Builder
 
+> ⚠️ **IMPORTANT SECURITY NOTICE**: This project currently uses a personal API key for the LLM gateway. **You must replace this with your own API key** before using this application. See the [Configuration](#configuration) section below for setup instructions.
+
 A modern, high-performance web-based interface for building and configuring AI agents with seamless Salesforce Lightning Design System (SLDS) integration. This tool provides an intuitive environment for creating, testing, and deploying AI agents with enterprise-grade architecture.
 
 ## 🚀 Quick Start
 
+> 🔑 **API Key Required**: Before starting, you must configure your own OpenAI API key. The current configuration uses a personal API key that should not be used by others. See [Configuration](#configuration) for setup instructions.
+
 ### Prerequisites
 - **Python 3.6 or higher** (Python 3.8+ recommended)
+- **OpenAI API Key** (required for AI features)
 
 ### Step-by-Step Setup
 
@@ -39,16 +44,26 @@ A modern, high-performance web-based interface for building and configuring AI a
    
    If you get an error, install Python from [python.org](https://python.org)
 
-6. **Start the server**
+6. **Configure your API key** (REQUIRED)
+   ```bash
+   # Copy the environment template
+   cp env.example .env
+   
+   # Edit the .env file and replace the API key
+   # Set OPENAI_API_KEY=your_actual_api_key_here
+   ```
+   **Important**: Replace the default API key with your own OpenAI API key.
+
+7. **Start the server**
    ```bash
    python server.py
    ```
 
-7. **Open your web browser**
+8. **Open your web browser**
    - Go to: `http://localhost:3003`
    - You should see the Agentforce Builder interface!
 
-8. **To stop the server**
+9. **To stop the server**
    - Go back to your terminal
    - Press `Ctrl + C`
    - Type `Y` if prompted
