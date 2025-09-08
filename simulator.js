@@ -573,14 +573,25 @@ class Simulator {
             
             console.log('[CHAT SIMULATOR] Sending message to server:', userMessage);
             
-            const response = await fetch('/simulator-api', {
+            const response = await fetch(CONFIG.OPENAI_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
                 },
                 body: JSON.stringify({
-                    message: userMessage,
-                    conversation_history: this.conversationHistory
+                    model: CONFIG.DEFAULT_MODEL,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step. IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
+                        },
+                        {
+                            role: "user",
+                            content: userMessage
+                        }
+                    ],
+                    max_tokens: CONFIG.MAX_TOKENS
                 })
             });
 

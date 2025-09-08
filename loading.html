@@ -200,19 +200,19 @@ Subtitle: [specific technical process description]
 
 The first message should be cheeky/funny, the rest should be professional. Subtitles should describe actual technical processes like "Initializing database connections" or "Configuring response templates".`;
 
-                const response = await fetch('https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions', {
+                const response = await fetch(CONFIG.OPENAI_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
                     },
                     body: JSON.stringify({
-                        model: 'gpt-4o',
+                        model: CONFIG.DEFAULT_MODEL,
                         messages: [
                             { role: 'system', content: systemPrompt },
                             { role: 'user', content: userPrompt }
                         ],
-                        max_tokens: 500,
+                        max_tokens: CONFIG.MAX_TOKENS,
                         temperature: 0.8
                     })
                 });

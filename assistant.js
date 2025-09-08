@@ -373,12 +373,25 @@ SIMPLE (2-3 steps):
 COMPLEX (4-5 steps):
 - For "Add comprehensive project update system": [{"action": "discover", "description": "current project tracking and notification systems"}, {"action": "analyze", "description": "what types of updates clients need and when"}, {"action": "design", "description": "update triggers, timing, and communication structure"}, {"action": "implement", "description": "complete update system with all notification rules"}, {"action": "validate", "description": "test the system and ensure all scenarios are covered"}]`;
 
-            const response = await fetch('/claude-api', {
+            const response = await fetch(CONFIG.OPENAI_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
+                },
                 body: JSON.stringify({
-                    message: stepPrompt,
-                    isCanvasModification: false
+                    model: CONFIG.DEFAULT_MODEL,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a precise and helpful coding assistant for developers—respond with clean, correct, and minimal code or concise technical guidance. You are specifically helping with Agentforce Builder, a tool for creating and configuring AI agents. You help users with YAML configuration, agent development, troubleshooting, and best practices."
+                        },
+                        {
+                            role: "user",
+                            content: stepPrompt
+                        }
+                    ],
+                    max_tokens: CONFIG.MAX_TOKENS
                 })
             });
 
@@ -387,7 +400,7 @@ COMPLEX (4-5 steps):
             }
 
                 const data = await response.json();
-            let content = data.content.trim();
+            let content = data.choices[0].message.content.trim();
             
             // Strip markdown code blocks if present
             content = content.replace(/```(?:json)?\s*/, '').replace(/```\s*$/, '');
@@ -446,12 +459,25 @@ AVOID repetitive phrases like:
 
 Respond with ONLY the message text, no quotes, no quotation marks, and no formatting.`;
 
-            const response = await fetch('/claude-api', {
+            const response = await fetch(CONFIG.OPENAI_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
+                },
                 body: JSON.stringify({
-                    message: messagePrompt,
-                    isCanvasModification: false
+                    model: CONFIG.DEFAULT_MODEL,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a precise and helpful coding assistant for developers—respond with clean, correct, and minimal code or concise technical guidance. You are specifically helping with Agentforce Builder, a tool for creating and configuring AI agents. You help users with YAML configuration, agent development, troubleshooting, and best practices."
+                        },
+                        {
+                            role: "user",
+                            content: messagePrompt
+                        }
+                    ],
+                    max_tokens: CONFIG.MAX_TOKENS
                 })
             });
 
@@ -460,7 +486,7 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
             }
 
                 const data = await response.json();
-            return data.content.trim();
+            return data.choices[0].message.content.trim();
             
         } catch (error) {
             console.error('[ASSISTANT] Error generating step message:', error);
@@ -668,12 +694,25 @@ SIMPLE canvas changes (2-3 steps):
 COMPLEX canvas changes (4-5 steps):
 - For "Restructure agent with multiple communication flows": [{"action": "discover", "description": "current canvas structure and all existing communication sections"}, {"action": "analyze", "description": "communication gaps and optimal flow organization"}, {"action": "design", "description": "new canvas structure with logical communication flow placement"}, {"action": "implement", "description": "restructured canvas with all new communication sections and rules"}, {"action": "validate", "description": "test canvas flow and ensure all communication paths work properly"}]`;
 
-            const response = await fetch('/claude-api', {
+            const response = await fetch(CONFIG.OPENAI_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    message: canvasStepPrompt,
-                    isCanvasModification: false
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
+                },
+                body: JSON.stringify({
+                    model: CONFIG.DEFAULT_MODEL,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a precise and helpful coding assistant for developers—respond with clean, correct, and minimal code or concise technical guidance. You are specifically helping with Agentforce Builder, a tool for creating and configuring AI agents. You help users with YAML configuration, agent development, troubleshooting, and best practices."
+                        },
+                        {
+                            role: "user",
+                            content: canvasStepPrompt
+                        }
+                    ],
+                    max_tokens: CONFIG.MAX_TOKENS
                 })
             });
 
@@ -682,7 +721,7 @@ COMPLEX canvas changes (4-5 steps):
             }
 
             const data = await response.json();
-            let content = data.content.trim();
+            let content = data.choices[0].message.content.trim();
             
             // Strip markdown code blocks if present
             content = content.replace(/```(?:json)?\s*/, '').replace(/```\s*$/, '');
@@ -742,12 +781,25 @@ AVOID repetitive phrases like:
 
 Respond with ONLY the message text, no quotes, no quotation marks, and no formatting.`;
 
-            const response = await fetch('/claude-api', {
+            const response = await fetch(CONFIG.OPENAI_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    message: canvasMessagePrompt,
-                    isCanvasModification: false
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
+                },
+                body: JSON.stringify({
+                    model: CONFIG.DEFAULT_MODEL,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a precise and helpful coding assistant for developers—respond with clean, correct, and minimal code or concise technical guidance. You are specifically helping with Agentforce Builder, a tool for creating and configuring AI agents. You help users with YAML configuration, agent development, troubleshooting, and best practices."
+                        },
+                        {
+                            role: "user",
+                            content: canvasMessagePrompt
+                        }
+                    ],
+                    max_tokens: CONFIG.MAX_TOKENS
                 })
             });
 
@@ -756,7 +808,7 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
             }
 
             const data = await response.json();
-            return data.content.trim();
+            return data.choices[0].message.content.trim();
             
         } catch (error) {
             console.error('[ASSISTANT] Error generating canvas step message:', error);
@@ -861,21 +913,32 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
                 console.log('[ASSISTANT] Using conversation summary, total length:', fullMessage.length);
             }
             
-            console.log('[ASSISTANT] Making request to /claude-api');
+            console.log('[ASSISTANT] Making request to LLM gateway:', CONFIG.OPENAI_URL);
             console.log('[ASSISTANT] Request payload:', {
                 messageLength: fullMessage.length,
                 isCanvasModification: isCanvasModification,
                 messagePreview: fullMessage.substring(0, 200) + (fullMessage.length > 200 ? '...' : '')
             });
             
-            const response = await fetch('/claude-api', {
+            const response = await fetch(CONFIG.OPENAI_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
                 },
                 body: JSON.stringify({
-                    message: fullMessage,
-                    isCanvasModification: isCanvasModification
+                    model: CONFIG.DEFAULT_MODEL,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a precise and helpful coding assistant for developers—respond with clean, correct, and minimal code or concise technical guidance. You are specifically helping with Agentforce Builder, a tool for creating and configuring AI agents. You help users with YAML configuration, agent development, troubleshooting, and best practices."
+                        },
+                        {
+                            role: "user",
+                            content: fullMessage
+                        }
+                    ],
+                    max_tokens: CONFIG.MAX_TOKENS
                 })
             });
 
@@ -887,7 +950,7 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
             const data = await response.json();
             console.log('[ASSISTANT] ===== LLM RESPONSE RECEIVED =====');
             console.log('[ASSISTANT] Server response keys:', Object.keys(data));
-            console.log('[ASSISTANT] Response content length:', data.content?.length || 0);
+            console.log('[ASSISTANT] Response content length:', data.choices[0].message.content?.length || 0);
             console.log('[ASSISTANT] Has modifiedBlocks:', !!data.modifiedBlocks);
             if (data.modifiedBlocks) {
                 console.log('[ASSISTANT] Modified blocks structure:', {
@@ -896,8 +959,8 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
                 });
             }
             
-            if (data.content) {
-                let content = data.content.trim();
+            if (data.choices[0].message.content) {
+                let content = data.choices[0].message.content.trim();
                 
                 // If this was a canvas modification request, check for modified blocks
                 if (isCanvasModification) {
