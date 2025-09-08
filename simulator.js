@@ -600,35 +600,55 @@ class Simulator {
             }
 
             const data = await response.json();
-            console.log('[CHAT SIMULATOR] Server response:', data);
+            console.log('[CHAT SIMULATOR] LLM Gateway response:', data);
             
-            if (data.response && data.interaction_details && data.summary) {
-                // Cache the response
-                this.responseCache.set(cacheKey, {
-                    data: data,
-                    timestamp: Date.now()
-                });
+            // Handle LLM gateway response format
+            if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
+                const content = data.choices[0].message.content.trim();
                 
-                // Show agent response immediately
-                const totalTime = performance.now() - startTime;
-                console.log(`[CHAT SIMULATOR] Agent response time: ${totalTime.toFixed(2)}ms`);
-                
-                // Return response FIRST so it appears in chat immediately
-                const responseToReturn = data.response;
-                
-                // Update other components AFTER returning response (non-blocking)
-                setTimeout(() => {
-                    this.updateComponentsAfterResponse(data.interaction_details, data.summary, data.descriptions, data.subtitles);
-                }, 50); // Minimal delay to ensure chat response is displayed first
-                
-                return responseToReturn;
+                try {
+                    // Try to parse as JSON (expected format)
+                    const parsedResponse = JSON.parse(content);
+                    
+                    if (parsedResponse.response && parsedResponse.interaction_details && parsedResponse.summary) {
+                        // Cache the response
+                        this.responseCache.set(cacheKey, {
+                            data: parsedResponse,
+                            timestamp: Date.now()
+                        });
+                        
+                        // Show agent response immediately
+                        const totalTime = performance.now() - startTime;
+                        console.log(`[CHAT SIMULATOR] Agent response time: ${totalTime.toFixed(2)}ms`);
+                        
+                        // Return response FIRST so it appears in chat immediately
+                        const responseToReturn = parsedResponse.response;
+                        
+                        // Update other components AFTER returning response (non-blocking)
+                        setTimeout(() => {
+                            this.updateComponentsAfterResponse(parsedResponse.interaction_details, parsedResponse.summary, parsedResponse.descriptions, parsedResponse.subtitles);
+                        }, 50); // Minimal delay to ensure chat response is displayed first
+                        
+                        return responseToReturn;
+                    } else {
+                        // If it's not the expected format, return the content as plain text
+                        return content;
+                    }
+                } catch (parseError) {
+                    // If JSON parsing fails, return the content as plain text
+                    console.log('[CHAT SIMULATOR] Response is not JSON, returning as plain text');
+                    return content;
+                }
+            } else if (data.response && data.interaction_details && data.summary) {
+                // Fallback for old server format
+                return data.response;
             } else if (data.content) {
                 // Fallback for old format
                 return data.content.trim();
             } else if (data.error) {
                 throw new Error(data.error);
             } else {
-                throw new Error('Invalid response format from server');
+                throw new Error('Invalid response format from LLM gateway');
             }
 
         } catch (error) {
