@@ -573,7 +573,7 @@ class Simulator {
             
             console.log('[CHAT SIMULATOR] Sending message to server:', userMessage);
             
-            const response = await fetch(CONFIG.SERVER_URL + '/simulator-api', {
+            const response = await fetch('/simulator-api', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
