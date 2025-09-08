@@ -1553,7 +1553,7 @@ if __name__ == "__main__":
     PORT = int(os.environ.get('PORT', 3003))
     Handler = FileSaveHandler
     
-    with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    with socketserver.TCPServer(("0.0.0.0", PORT), Handler) as httpd:
         print(f"Server running at http://localhost:{PORT}")
         print("Press Ctrl+C to stop the server")
         try:
