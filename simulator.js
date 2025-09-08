@@ -102,11 +102,11 @@ class Simulator {
     // Fallback methods for when LLM is unavailable
     getFallbackDescription(type, data) {
         const fallbacks = {
-            topic: `Classified customer inquiry as "${data}" to route to appropriate handling workflow.`,
-            action: `Executed "${data}" workflow to process customer request.`,
-            variable: `Used contextual variables to personalize response for customer.`,
-            retrieval: `Accessed ${data} to retrieve relevant information.`,
-            output: `Formatted response as ${data} for optimal delivery.`
+            topic: `Classified customer inquiry as "${data}" to route to appropriate Lennar Homes handling workflow.`,
+            action: `Executed "${data}" workflow to process customer request for home construction services.`,
+            variable: `Used contextual variables to personalize response for Lennar customer.`,
+            retrieval: `Accessed ${data} to retrieve relevant Lennar Homes information.`,
+            output: `Formatted response as ${data} for optimal delivery to customer.`
         };
         return fallbacks[type] || fallbacks.topic;
     }
@@ -404,7 +404,7 @@ class Simulator {
                             <div class="summary-actions">
                                 <button class="slds-button slds-button_neutral">
                                     <span class="summary-icon"><img src="img/Utility Icons/S/sparkles.svg" alt="Sparkles Icon"></span>
-                                    Add to Chat
+                                    Ask Assistant
                                 </button>
                                 <button class="slds-button slds-button_neutral">
                                     Batch Test
@@ -678,75 +678,75 @@ class Simulator {
     // Generate dynamic description for popover
     async generateDynamicDescription(type, value, index) {
         const prompts = {
-            topic: `You are a customer service AI expert. Generate a concise, specific description for a topic classification step.
+            topic: `You are a Lennar Homes customer service AI expert. Generate a concise, specific description for a topic classification step.
 
 TOPIC: "${value}"
-CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
 
 REQUIREMENTS:
-- Explain what this topic handles in customer service
+- Explain what this topic handles in Lennar Homes customer service
 - Give 1-2 specific examples of customer questions
 - Be specific and avoid generic language
 - Keep under 50 words
 
 EXAMPLE GOOD RESPONSE:
-"Handles order tracking and delivery inquiries. Routes to order management system for real-time status updates."
+"Handles construction progress and site visit requests. Routes to construction management system for timeline updates."
 
 Description:`,
             
-            action: `You are a customer service AI expert. Generate a concise, specific description for an action step.
+            action: `You are a Lennar Homes customer service AI expert. Generate a concise, specific description for an action step.
 
 ACTION: "${value}"
 WORKFLOW POSITION: Action ${index + 1} of ${this.currentInteractionDetails?.actions?.length || 1}
-CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
 
 REQUIREMENTS:
-- Explain what this specific action does
+- Explain what this specific Lennar Homes action does
 - Mention the systems it interacts with
 - Be specific and avoid generic language
 - Keep under 50 words
 
 EXAMPLE GOOD RESPONSE:
-"Queries order database for status and tracking info. Updates customer record with inquiry timestamp."
+"Queries construction database for progress and timeline info. Updates customer record with inquiry timestamp."
 
 Description:`,
             
-            variable: `You are a customer service AI expert. Generate a concise description for variables used in this interaction.
+            variable: `You are a Lennar Homes customer service AI expert. Generate a concise description for variables used in this interaction.
 
 VARIABLE COUNT: ${value}
-CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
 
 REQUIREMENTS:
-- List 2-3 specific variable names that would be used
+- List 2-3 specific Lennar Homes variable names that would be used
 - Explain what they do in this context
 - Be specific and avoid generic language
 - Keep under 50 words
 
 EXAMPLE GOOD RESPONSE:
-"Uses customer_id, order_number, and support_tier to personalize response and access relevant order data."
+"Uses CustomerRecordId, HomeModel, and CommunityLocation to personalize response and access relevant construction data."
 
 Description:`,
             
-            retrieval: `You are a customer service AI expert. Generate a concise description for a data retrieval step.
+            retrieval: `You are a Lennar Homes customer service AI expert. Generate a concise description for a data retrieval step.
 
 RETRIEVAL SOURCE: "${value}"
-CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
 
 REQUIREMENTS:
-- Explain what information was retrieved
+- Explain what Lennar Homes information was retrieved
 - Mention the database or system accessed
 - Be specific and avoid generic language
 - Keep under 50 words
 
 EXAMPLE GOOD RESPONSE:
-"Queried order management system for order status and tracking info. Retrieved customer profile with shipping preferences."
+"Queried construction management system for progress status and timeline info. Retrieved customer profile with home preferences."
 
 Description:`,
             
-            output: `You are a customer service AI expert. Generate a concise description for an output step.
+            output: `You are a Lennar Homes customer service AI expert. Generate a concise description for an output step.
 
 OUTPUT TYPE: "${value}"
-CUSTOMER CONTEXT: This AI agent is helping a customer with their inquiry.
+CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
 
 REQUIREMENTS:
 - Explain how the response was formatted
@@ -755,7 +755,7 @@ REQUIREMENTS:
 - Keep under 50 words
 
 EXAMPLE GOOD RESPONSE:
-"Formatted response as structured chat message with order status and tracking link. Included embedded tracking button for easy access."
+"Formatted response as structured chat message with construction status and site visit link. Included embedded scheduling button for easy access."
 
 Description:`
         };
@@ -789,77 +789,77 @@ Description:`
     // Generate dynamic subtitle for popover
     async generateDynamicSubtitle(type, value, index) {
         const prompts = {
-            topic: `You are a customer service AI expert. Generate a concise, specific subtitle.
+            topic: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
 
 TOPIC: "${value}"
 TOTAL TOPICS: ${this.currentInteractionDetails?.actions?.length + 3 || 5}
 
 REQUIREMENTS:
-- Be specific about what this topic does
+- Be specific about what this Lennar Homes topic does
 - Mention the selection criteria
 - Keep under 40 characters
 - Avoid generic words like "selected" or "chosen"
 
 EXAMPLE GOOD RESPONSES:
-"Order tracking & delivery"
-"Billing & payment support"
-"Technical troubleshooting"
+"Construction progress & visits"
+"Design center & upgrades"
+"Warranty & maintenance"
 
 Subtitle:`,
             
-            action: `You are a customer service AI expert. Generate a concise, specific subtitle.
+            action: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
 
 ACTION: "${value}"
 POSITION: ${index + 1}/${this.currentInteractionDetails?.actions?.length || 1}
 
 REQUIREMENTS:
-- Be specific about what this action does
+- Be specific about what this Lennar Homes action does
 - Mention the workflow step
 - Keep under 40 characters
 - Avoid generic words
 
 EXAMPLE GOOD RESPONSES:
-"Query order database"
-"Process refund request"
-"Update customer profile"
+"Query construction database"
+"Schedule site visit"
+"Update home preferences"
 
 Subtitle:`,
             
-            variable: `You are a customer service AI expert. Generate a concise, specific subtitle.
+            variable: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
 
 VARIABLE COUNT: ${value}
 
 REQUIREMENTS:
-- Be specific about the data types
+- Be specific about the Lennar Homes data types
 - Mention the purpose
 - Keep under 40 characters
 - Avoid generic words
 
 EXAMPLE GOOD RESPONSES:
-"Customer & order data"
+"Customer & home data"
 "Profile & preference info"
-"Tracking & status vars"
+"Construction & status vars"
 
 Subtitle:`,
             
-            retrieval: `You are a customer service AI expert. Generate a concise, specific subtitle.
+            retrieval: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
 
 RETRIEVAL SOURCE: "${value}"
 
 REQUIREMENTS:
-- Be specific about the data source
+- Be specific about the Lennar Homes data source
 - Mention what was accessed
 - Keep under 40 characters
 - Avoid generic words
 
 EXAMPLE GOOD RESPONSES:
-"Order management system"
+"Construction management system"
 "Customer profile DB"
-"Knowledge base search"
+"Lennar knowledge base"
 
 Subtitle:`,
             
-            output: `You are a customer service AI expert. Generate a concise, specific subtitle.
+            output: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
 
 OUTPUT TYPE: "${value}"
 
@@ -872,7 +872,7 @@ REQUIREMENTS:
 EXAMPLE GOOD RESPONSES:
 "Structured chat response"
 "Rich message format"
-"Email template delivery"
+"Construction update delivery"
 
 Subtitle:`
         };
@@ -1303,10 +1303,10 @@ Subtitle:`
 IMPORTANT REQUIREMENTS:
 - For TOPIC subtitles: Say "Selected from X topics" (where X is the number of available topics)
 - For ACTION subtitles: Say "Selected from X actions" (where X is the number of available actions)
-- For VARIABLE descriptions: List the actual variable names used, e.g., "Used variables: guest_name, room_number, preferences"
+- For VARIABLE descriptions: List the actual variable names used, e.g., "Used variables: CustomerRecordId, HomeModel, CommunityName"
 - For VARIABLE subtitles: Say "X local and Y global variables" (where X and Y are counts)
-- For RETRIEVAL descriptions: Show the retrieved text chunk in quotes with ellipses, e.g., '"...Our hotel services include room service, spa treatments..."'
-- For RETRIEVAL subtitles: Show the document title, e.g., "Hotel Services Guide"
+- For RETRIEVAL descriptions: Show the retrieved text chunk in quotes with ellipses, e.g., '"...Lennar Homes offers construction progress updates, design center appointments, and warranty services..."'
+- For RETRIEVAL subtitles: Show the document title, e.g., "Lennar Customer Service Guide"
 
 Please provide a JSON response with "descriptions" and "subtitles" objects containing the following keys:`;
 
@@ -1318,17 +1318,17 @@ Please provide a JSON response with "descriptions" and "subtitles" objects conta
         prompt += `\n\nExample format:
 {
   "descriptions": {
-    "topic": "Classified customer inquiry as 'Room Services' to route to appropriate handling workflow.",
-    "action_0": "Executed 'Get Room Service Menu' workflow to process customer request.",
-    "variable": "Used variables: guest_name, room_number, dietary_preferences",
-    "retrieval": '"...Our room service menu includes breakfast, lunch, dinner, and late-night options..."',
+    "topic": "Classified customer inquiry as 'Home Construction' to route to appropriate handling workflow.",
+    "action_0": "Executed 'Get_Construction_Progress' workflow to process customer request.",
+    "variable": "Used variables: CustomerRecordId, HomeModel, CommunityLocation",
+    "retrieval": '"...Lennar Homes construction progress includes foundation, framing, electrical, and final walkthrough stages..."',
     "output": "Formatted response as Text Response for optimal delivery."
   },
   "subtitles": {
     "topic": "Selected from 10 topics",
     "action_0": "Selected from 25 actions",
     "variable": "2 local and 1 global variables",
-    "retrieval": "Hotel Services Guide",
+    "retrieval": "Lennar Customer Service Guide",
     "output": "Response format optimized"
   }
 }

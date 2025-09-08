@@ -2270,7 +2270,7 @@
             padding: 16px 0 !important;
             display: flex !important;
             flex-direction: column !important;
-            gap: 24px !important;
+            gap: 16px !important;
             justify-content: flex-end !important; /* Bottom align messages */
         }
 
@@ -2346,6 +2346,75 @@
 
         .message-content.assistant-message a:hover {
             text-decoration: underline !important;
+        }
+
+        /* Step message styling for incremental updates */
+        .message-content.assistant-step {
+            color: #777 !important;
+            /*background: #f3f3f3;
+            border-radius: 4px !important;
+            padding: 8px;*/
+            font-size: 12px !important;
+            line-height: 1.4em !important;
+        }
+
+        /* Step message grouping - first message has normal spacing */
+        .message.step-first {
+            margin-bottom: 4px !important;
+        }
+
+        /* Subsequent step messages are closer together and hide avatar */
+        .message.step-continuation {
+            margin-top: -8px !important;
+            margin-bottom: 4px !important;
+        }
+
+        .message.step-continuation .message-avatar {
+            visibility: hidden !important;
+        }
+
+        /* Step sequence summary when collapsed */
+        .step-summary {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            font-size: 12px !important;
+            color: #666 !important;
+            cursor: pointer !important;
+            margin: 4px 0 8px 48px !important; /* Align with message content */
+            max-width: fit-content !important;
+        }
+
+        .step-summary-icon {
+            width: 8px !important;
+            height: 8px !important;
+        }
+
+        .step-details {
+            display: none;
+        }
+
+        .step-details.expanded {
+            display: block;
+        }
+
+        /* Add margin between step messages in the summary */
+        .step-details .message {
+            margin-bottom: 16px !important;
+        }
+
+        .step-details .message:last-child {
+            margin-bottom: 0 !important;
+        }
+
+        /* Ensure step messages in collapsible container maintain proper spacing */
+        .step-details .message.step-first {
+            margin-bottom: 16px !important;
+        }
+
+        .step-details .message.step-continuation {
+            margin-top: 0 !important;
+            margin-bottom: 16px !important;
         }
 
         .message-content.assistant-message ul,

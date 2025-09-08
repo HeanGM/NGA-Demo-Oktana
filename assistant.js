@@ -7,6 +7,11 @@ class AssistantPanel {
         this.conversationHistory = [];
         this.pendingChanges = null;
         this.originalBlocks = null;
+        this.currentStepCount = 0;
+        this.totalStepsInSequence = 0;
+        this.stepSequenceStartTime = null;
+        this.stepMessageElements = [];
+        this.hasCollapsed = false;
         this.init();
     }
 
@@ -73,33 +78,37 @@ class AssistantPanel {
         // Clear input field
         this.inputField.value = '';
         
+        // Check if this is a modification request (vs just a question)
+        const isModificationRequest = await this.detectModificationRequest(message);
+        
+        if (isModificationRequest) {
         // Check if this is a canvas modification request first
         const isCanvasModification = await this.detectCanvasModification(message);
         
         if (isCanvasModification) {
-            // For canvas modifications, show contextual messages instead of generic typing
-            await this.showCanvasModificationProgress(message);
+                // For canvas modifications, show contextual step-based progress
+                await this.showCanvasStepBasedProgress(message);
         } else {
-            // For regular messages, show typing indicator
-            this.showTypingIndicator();
+                // For regular modification requests, show step-based progress
+                await this.showStepBasedProgress(message);
         }
+        }
+        // For simple questions, skip step-based progress and go straight to LLM response
         
         // Process with LLM
         this.isProcessing = true;
         try {
             const response = await this.generateLLMResponse(message);
             
-            if (!isCanvasModification) {
-                this.hideTypingIndicator();
-            }
-            
             // Only add message if response is not null (canvas modifications handle their own messaging)
             if (response !== null) {
                 this.addMessage(response, 'assistant');
             }
+            
+            // Collapse step sequence after the work is actually complete
+            this.collapseStepSequenceIfExists();
         } catch (error) {
             console.error('[ASSISTANT] Error generating response:', error);
-            this.hideTypingIndicator();
             
             // Provide more specific error messages for debugging
             let errorMessage = 'Sorry, I encountered an error while processing your request. Please try again.';
@@ -142,11 +151,11 @@ class AssistantPanel {
         setTimeout(() => this.scrollToBottom(), 10);
         
         // Add to conversation history
-        this.conversationHistory.push({
-            role: sender === 'user' ? 'user' : 'assistant',
-            content: content,
-            timestamp: new Date().toISOString()
-        });
+            this.conversationHistory.push({
+                role: sender === 'user' ? 'user' : 'assistant',
+                content: content,
+                timestamp: new Date().toISOString()
+            });
         
         console.log('[ASSISTANT] Added message from', sender);
     }
@@ -268,58 +277,491 @@ class AssistantPanel {
     }
 
     showTypingIndicator() {
-        const typingDiv = document.createElement('div');
-        typingDiv.className = 'message typing-indicator';
-        typingDiv.id = 'typing-indicator';
-        typingDiv.innerHTML = `
+        // Legacy method kept for compatibility - no longer shows hardcoded messages
+        console.log('[ASSISTANT] Typing indicator requested but using step-based system instead');
+    }
+
+    // Removed: startLoadingMessageCycle - replaced with step-based system
+
+    hideTypingIndicator() {
+        // Legacy method kept for compatibility
+        const typingIndicator = document.getElementById('typing-indicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
+            console.log('[ASSISTANT] Hidden typing indicator');
+        }
+    }
+
+    // NEW STEP-BASED SYSTEM METHODS
+
+    async showStepBasedProgress(userMessage) {
+        try {
+            console.log('[ASSISTANT] ===== STARTING STEP-BASED PROGRESS =====');
+            
+            // Step 1: Generate step breakdown via LLM
+            const steps = await this.generateStepBreakdown(userMessage);
+            
+            if (!steps || steps.length === 0) {
+                console.log('[ASSISTANT] No steps generated, falling back to simple message');
+                this.initStepSequence(1);
+                this.addStepMessage("I'm working on your request...");
+                return;
+            }
+
+            // Initialize step sequence tracking
+            this.initStepSequence(steps.length);
+
+            // Step 2: Execute each step with LLM-generated messages
+            for (let i = 0; i < steps.length; i++) {
+                const step = steps[i];
+                console.log(`[ASSISTANT] Executing step ${i + 1}/${steps.length}: ${step.action}`);
+                
+                // Generate contextual step message via LLM
+                const stepMessage = await this.generateStepMessage(step, userMessage, i + 1, steps.length);
+                
+                // Display the step message
+                this.addStepMessage(stepMessage);
+                
+                // Brief delay between steps for better UX
+                if (i < steps.length - 1) {
+                    await this.delay(800);
+                }
+                    }
+                    
+                } catch (error) {
+            console.error('[ASSISTANT] Error in step-based progress:', error);
+            this.initStepSequence(1);
+            this.addStepMessage("I'm working on your request...");
+        }
+    }
+
+    async generateStepBreakdown(userMessage) {
+        try {
+            console.log('[ASSISTANT] Generating step breakdown for:', userMessage);
+            
+            const stepPrompt = `You are breaking down a user request into distinct, progressive steps that show clear thinking progression.
+
+User request: "${userMessage}"
+
+Each step should have a UNIQUE purpose and build on the previous one. Think like a real person working through this systematically.
+
+For SIMPLE requests (like adding one thing, fixing one issue): Break it down into 2-3 steps.
+For COMPLEX requests (like multiple changes, big features, or detailed work): Break it down into 3-5 steps.
+
+Each step should be DISTINCTLY different:
+- Step 1: Discovery/Assessment (what exists, what's the current state)
+- Step 2: Analysis/Planning (what needs to change, why, how)
+- Step 3: Design/Strategy (specific approach, structure, details)
+- Step 4: Implementation (actual changes, additions, modifications)
+- Step 5: Validation/Completion (testing, finalizing, confirming)
+
+Respond with ONLY a JSON array in this exact format:
+[
+  {"action": "discover", "description": "what currently exists and needs to be understood"},
+  {"action": "analyze", "description": "what needs to change and why"}, 
+  {"action": "design", "description": "specific approach and structure for the changes"},
+  {"action": "implement", "description": "actual changes, additions, or modifications"},
+  {"action": "validate", "description": "testing, finalizing, or confirming the work"}
+]
+
+Use distinct actions that show clear progression: discover, analyze, examine, assess, plan, design, structure, implement, add, create, build, test, validate, confirm.
+
+Examples:
+SIMPLE (2-3 steps):
+- For "Add site visit instructions": [{"action": "discover", "description": "existing site visit rules and current communication approach"}, {"action": "design", "description": "specific communication instructions for different site visit scenarios"}, {"action": "implement", "description": "new site visit communication rules into the system"}]
+
+COMPLEX (4-5 steps):
+- For "Add comprehensive project update system": [{"action": "discover", "description": "current project tracking and notification systems"}, {"action": "analyze", "description": "what types of updates clients need and when"}, {"action": "design", "description": "update triggers, timing, and communication structure"}, {"action": "implement", "description": "complete update system with all notification rules"}, {"action": "validate", "description": "test the system and ensure all scenarios are covered"}]`;
+
+            const response = await fetch('http://localhost:3003/claude-api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: stepPrompt,
+                    isCanvasModification: false
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+                const data = await response.json();
+            let content = data.content.trim();
+            
+            // Strip markdown code blocks if present
+            content = content.replace(/```(?:json)?\s*/, '').replace(/```\s*$/, '');
+            
+            const steps = JSON.parse(content);
+            
+            console.log('[ASSISTANT] Generated steps:', steps);
+            return Array.isArray(steps) ? steps : [];
+            
+        } catch (error) {
+            console.error('[ASSISTANT] Error generating step breakdown:', error);
+            // Fallback steps
+            return [
+                {"action": "look", "description": "what we're working with"},
+                {"action": "add", "description": "what you requested"}
+            ];
+        }
+    }
+
+    async generateStepMessage(step, userMessage, stepNumber, totalSteps) {
+        try {
+            console.log(`[ASSISTANT] Generating message for step ${stepNumber}:`, step);
+            
+            const messagePrompt = `You are an AI assistant providing a brief, helpful progress update to the user.
+
+Context:
+- User request: "${userMessage}"
+- Current step (${stepNumber}/${totalSteps}): ${step.action} - ${step.description}
+- This is a progress update, not the final response
+
+Generate a brief, stream-of-consciousness message (1-2 sentences max) that sounds like you're thinking out loud while working on the user's request.
+
+CRITICAL: Each step must be UNIQUELY different and show clear progression. Each step should have a distinct purpose:
+- Step 1 (discover): Focus on understanding what currently exists
+- Step 2 (analyze): Focus on what needs to change and why
+- Step 3 (design): Focus on specific approach and structure
+- Step 4 (implement): Focus on actual changes being made
+- Step 5 (validate): Focus on testing and finalizing
+
+Be very specific to what the user asked for and share your reasoning or ideas about it. Each step should build on the previous one with a completely different focus.
+
+Examples of GOOD varied stream-of-consciousness thinking:
+- "Got your request to add construction update instructions. Let me see what's already in place first."
+- "I can see we have basic project rules but nothing specific about construction updates. I think we need triggers for timeline questions and status requests."
+- "I'm designing this to cover common scenarios like schedule changes, material delays, and progress milestones."
+- "Adding the new construction update rules now with specific triggers for different types of client questions."
+- "Perfect! Now the agent will automatically share construction updates when clients ask about timelines or project status."
+
+AVOID repetitive phrases like:
+- "Let's find where...", "Let's pinpoint where...", "Finding the best spot..."
+- "smoothly", "properly", "effectively", "ensuring they"
+- "integrate smoothly", "flow smoothly"  
+- "I'm currently", "This involves"
+- Any phrase that sounds like a status report
+- Repeating the same action words (check, look, find) across steps
+
+Respond with ONLY the message text, no quotes, no quotation marks, and no formatting.`;
+
+            const response = await fetch('http://localhost:3003/claude-api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: messagePrompt,
+                    isCanvasModification: false
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+                const data = await response.json();
+            return data.content.trim();
+            
+        } catch (error) {
+            console.error('[ASSISTANT] Error generating step message:', error);
+            // Fallback message
+            return `I'm ${step.action === 'look' ? 'looking at' : step.action === 'check' ? 'checking' : step.action === 'plan' ? 'planning' : step.action === 'add' ? 'adding' : 'working on'} ${step.description}...`;
+        }
+    }
+
+    initStepSequence(totalSteps) {
+        this.currentStepCount = 0;
+        this.totalStepsInSequence = totalSteps;
+        this.stepSequenceStartTime = Date.now();
+        this.stepMessageElements = [];
+        this.hasCollapsed = false;
+        console.log('[ASSISTANT] Initialized step sequence with', totalSteps, 'steps');
+    }
+
+    addStepMessage(content) {
+        this.currentStepCount++;
+        
+        const messageDiv = document.createElement('div');
+        let messageClasses = 'message';
+        
+        // Determine step position in sequence
+        if (this.currentStepCount === 1) {
+            // First step message - show avatar
+            messageClasses += ' step-first';
+        } else {
+            // Continuation step - hide avatar and adjust spacing
+            messageClasses += ' step-continuation';
+        }
+        
+        // Add last step class if this is the final step
+        if (this.currentStepCount === this.totalStepsInSequence) {
+            messageClasses += ' step-last';
+        }
+        
+        messageDiv.className = messageClasses;
+        
+        messageDiv.innerHTML = `
             <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Assistant Avatar">
-            <div class="message-content assistant-message">
-                <div class="loading-message">Getting things ready…</div>
+            <div class="message-content assistant-step">
+                ${this.escapeHtml(content)}
             </div>
         `;
         
-        this.messagesContainer.appendChild(typingDiv);
+        this.messagesContainer.appendChild(messageDiv);
+        this.stepMessageElements.push(messageDiv);
         this.scrollToBottom();
         
         // Ensure scroll happens after DOM update
         setTimeout(() => this.scrollToBottom(), 10);
         
-        console.log('[ASSISTANT] Showing typing indicator');
-        
-        // Start cycling through loading messages
-        this.startLoadingMessageCycle(typingDiv);
+        console.log('[ASSISTANT] Added step message', this.currentStepCount + '/' + this.totalStepsInSequence + ':', content);
     }
 
-    startLoadingMessageCycle(typingDiv) {
-        const messages = [
-            "Working on it…",
-            "Processing your request…",
-            "Almost there now…",
-            "Finishing up…"
-        ];
-        
-        let currentIndex = 0;
-        const messageElement = typingDiv.querySelector('.loading-message');
-        
-        // Change message every 1.5 seconds
-        const messageInterval = setInterval(() => {
-            currentIndex = (currentIndex + 1) % messages.length;
-            messageElement.textContent = messages[currentIndex];
-        }, 1500);
-        
-        // Store the interval ID so we can clear it when hiding the indicator
-        typingDiv.messageIntervalId = messageInterval;
+    collapseStepSequenceIfExists() {
+        // Only collapse if we have step messages and work was done via step system
+        // Also check if we haven't already collapsed this sequence
+        if (this.stepMessageElements && this.stepMessageElements.length > 0 && !this.hasCollapsed) {
+            this.hasCollapsed = true;
+            setTimeout(() => this.collapseStepSequence(), 800);
+        }
     }
 
-    hideTypingIndicator() {
-        const typingIndicator = document.getElementById('typing-indicator');
-        if (typingIndicator) {
-            // Clear the message interval if it exists
-            if (typingIndicator.messageIntervalId) {
-                clearInterval(typingIndicator.messageIntervalId);
+    collapseStepSequence() {
+        if (!this.stepMessageElements || this.stepMessageElements.length === 0) {
+            return;
+        }
+
+        // Calculate duration
+        const duration = Math.round((Date.now() - this.stepSequenceStartTime) / 1000);
+        
+        // Capture the insertion point BEFORE moving any elements
+        const firstStepElement = this.stepMessageElements[0];
+        const parentContainer = firstStepElement.parentNode;
+        const insertionPoint = firstStepElement;
+        
+        // Create summary element (start collapsed)
+        const summaryDiv = document.createElement('div');
+        summaryDiv.className = 'step-summary';
+        summaryDiv.innerHTML = `
+            <img class="step-summary-icon" src="img/Utility Icons/C/chevronright - grey.svg" alt="Expand">
+            <span>Worked for ${duration}s</span>
+        `;
+
+        // Create container for step details (initially hidden)
+        const detailsDiv = document.createElement('div');
+        detailsDiv.className = 'step-details';
+        
+        // Insert summary and details containers at the insertion point
+        parentContainer.insertBefore(summaryDiv, insertionPoint);
+        parentContainer.insertBefore(detailsDiv, insertionPoint);
+        
+        // Now move all step messages into the details container
+        this.stepMessageElements.forEach(element => {
+            detailsDiv.appendChild(element);
+        });
+
+        // Add click handler for expand/collapse
+        summaryDiv.addEventListener('click', () => this.toggleStepDetails(summaryDiv, detailsDiv));
+
+        console.log('[ASSISTANT] Collapsed step sequence after', duration, 'seconds');
+        this.scrollToBottom();
+    }
+
+    toggleStepDetails(summaryDiv, detailsDiv) {
+        const isExpanded = detailsDiv.classList.contains('expanded');
+        const icon = summaryDiv.querySelector('.step-summary-icon');
+        
+        if (isExpanded) {
+            // Collapse
+            summaryDiv.classList.remove('expanded');
+            detailsDiv.classList.remove('expanded');
+            icon.src = 'img/Utility Icons/C/chevronright - grey.svg';
+            icon.alt = 'Expand';
+        } else {
+            // Expand
+            summaryDiv.classList.add('expanded');
+            detailsDiv.classList.add('expanded');
+            icon.src = 'img/Utility Icons/C/chevrondown - grey.svg';
+            icon.alt = 'Collapse';
+        }
+        
+        // Scroll to keep summary in view
+        setTimeout(() => this.scrollToBottom(), 10);
+    }
+
+    async showCanvasStepBasedProgress(userMessage) {
+        try {
+            console.log('[ASSISTANT] ===== STARTING CANVAS STEP-BASED PROGRESS =====');
+            
+            // Generate canvas-specific steps
+            const steps = await this.generateCanvasStepBreakdown(userMessage);
+            
+            if (!steps || steps.length === 0) {
+                console.log('[ASSISTANT] No canvas steps generated, using fallback');
+                this.initStepSequence(1);
+                this.addStepMessage("I'm analyzing your canvas modification request...");
+                return;
             }
-            typingIndicator.remove();
-            console.log('[ASSISTANT] Hidden typing indicator');
+
+            // Initialize step sequence tracking
+            this.initStepSequence(steps.length);
+
+            // Execute each step with canvas-aware messages
+            for (let i = 0; i < steps.length; i++) {
+                const step = steps[i];
+                console.log(`[ASSISTANT] Executing canvas step ${i + 1}/${steps.length}: ${step.action}`);
+                
+                // Generate contextual canvas step message via LLM
+                const stepMessage = await this.generateCanvasStepMessage(step, userMessage, i + 1, steps.length);
+                
+                // Display the step message
+                this.addStepMessage(stepMessage);
+                
+                // Brief delay between steps for better UX
+                if (i < steps.length - 1) {
+                    await this.delay(1000); // Slightly longer for canvas operations
+                }
+            }
+            
+        } catch (error) {
+            console.error('[ASSISTANT] Error in canvas step-based progress:', error);
+            this.initStepSequence(1);
+            this.addStepMessage("I'm working on your canvas changes...");
+        }
+    }
+
+    async generateCanvasStepBreakdown(userMessage) {
+        try {
+            console.log('[ASSISTANT] Generating canvas step breakdown for:', userMessage);
+            
+            const canvasStepPrompt = `You are breaking down a canvas modification request into distinct, progressive steps that show clear thinking progression.
+
+User request: "${userMessage}"
+
+This is about modifying Agentforce Builder Editor.js canvas blocks. Each step should have a UNIQUE purpose and build on the previous one.
+
+For SIMPLE canvas requests (like adding one section, changing one rule): Break it down into 2-3 steps.
+For COMPLEX canvas requests (like multiple sections, restructuring, or detailed configurations): Break it down into 3-5 steps.
+
+Each step should be DISTINCTLY different:
+- Step 1: Discovery/Assessment (what exists on the canvas, current structure)
+- Step 2: Analysis/Planning (what needs to change, where it should go)
+- Step 3: Design/Strategy (specific canvas structure, placement, organization)
+- Step 4: Implementation (actual canvas modifications, additions)
+- Step 5: Validation/Completion (testing canvas flow, finalizing structure)
+
+Respond with ONLY a JSON array in this exact format:
+[
+  {"action": "discover", "description": "current canvas structure and existing content"},
+  {"action": "analyze", "description": "what needs to change and optimal placement strategy"}, 
+  {"action": "design", "description": "specific canvas organization and content structure"},
+  {"action": "implement", "description": "actual canvas modifications and additions"},
+  {"action": "validate", "description": "test canvas flow and ensure proper integration"}
+]
+
+Use distinct actions that show clear progression: discover, analyze, examine, assess, plan, design, structure, implement, add, create, build, test, validate, confirm.
+
+Examples:
+SIMPLE canvas changes (2-3 steps):
+- For "Add site visit communication instructions": [{"action": "discover", "description": "existing site visit sections and current communication rules on canvas"}, {"action": "design", "description": "specific communication instructions for different site visit scenarios"}, {"action": "implement", "description": "new site visit communication rules into the appropriate canvas section"}]
+
+COMPLEX canvas changes (4-5 steps):
+- For "Restructure agent with multiple communication flows": [{"action": "discover", "description": "current canvas structure and all existing communication sections"}, {"action": "analyze", "description": "communication gaps and optimal flow organization"}, {"action": "design", "description": "new canvas structure with logical communication flow placement"}, {"action": "implement", "description": "restructured canvas with all new communication sections and rules"}, {"action": "validate", "description": "test canvas flow and ensure all communication paths work properly"}]`;
+
+            const response = await fetch('http://localhost:3003/claude-api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    message: canvasStepPrompt,
+                    isCanvasModification: false
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            let content = data.content.trim();
+            
+            // Strip markdown code blocks if present
+            content = content.replace(/```(?:json)?\s*/, '').replace(/```\s*$/, '');
+            
+            const steps = JSON.parse(content);
+            
+            console.log('[ASSISTANT] Generated canvas steps:', steps);
+            return Array.isArray(steps) ? steps : [];
+            
+        } catch (error) {
+            console.error('[ASSISTANT] Error generating canvas step breakdown:', error);
+            // Fallback canvas steps
+            return [
+                {"action": "look", "description": "current canvas setup"},
+                {"action": "add", "description": "your requested changes"}
+            ];
+        }
+    }
+
+    async generateCanvasStepMessage(step, userMessage, stepNumber, totalSteps) {
+        try {
+            console.log(`[ASSISTANT] Generating canvas message for step ${stepNumber}:`, step);
+            
+            const canvasMessagePrompt = `You are an AI assistant providing a progress update for a canvas modification request.
+
+Context:
+- User request: "${userMessage}"
+- This is a canvas/Agentforce Builder modification
+- Current step (${stepNumber}/${totalSteps}): ${step.action} - ${step.description}
+- This is a progress update, not the final response
+
+Generate a brief, stream-of-consciousness message (1-2 sentences max) that sounds like you're thinking out loud while working on the canvas.
+
+CRITICAL: Each step must be UNIQUELY different and show clear progression. Each step should have a distinct purpose:
+- Step 1 (discover): Focus on understanding current canvas structure and content
+- Step 2 (analyze): Focus on what needs to change and optimal placement strategy
+- Step 3 (design): Focus on specific canvas organization and content structure
+- Step 4 (implement): Focus on actual canvas modifications and additions
+- Step 5 (validate): Focus on testing canvas flow and integration
+
+Be very specific to what the user asked for and share your reasoning about the canvas changes. Each step should build on the previous one with a completely different focus.
+
+Examples of GOOD varied stream-of-consciousness canvas thinking:
+- "Let's update your agent configuration - checking what sections exist for site visits."
+- "I can see we have basic service instructions but nothing specific about site visits. I think we need a dedicated section for client communication during visits."
+- "I'm designing this to cover arrival procedures, what clients should expect, and how to handle questions during the visit."
+- "Adding the new site visit communication instructions to the canvas now with specific guidance for different visit scenarios."
+- "Perfect! Now the agent will know exactly what to tell clients about their site visit experience."
+
+AVOID repetitive phrases like:
+- "Let's find where...", "Let's pinpoint where...", "Finding the best spot..."
+- "smoothly", "properly", "effectively", "ensuring they"
+- "integrate smoothly", "flow smoothly"
+- "I'm currently", "This involves"
+- Any phrase that sounds like a system status report
+- Repeating the same action words (check, look, find) across steps
+
+Respond with ONLY the message text, no quotes, no quotation marks, and no formatting.`;
+
+            const response = await fetch('http://localhost:3003/claude-api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    message: canvasMessagePrompt,
+                    isCanvasModification: false
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            return data.content.trim();
+            
+        } catch (error) {
+            console.error('[ASSISTANT] Error generating canvas step message:', error);
+            // Fallback message
+            return `I'm ${step.action === 'look' ? 'looking at' : step.action === 'check' ? 'checking' : step.action === 'plan' ? 'planning' : step.action === 'add' ? 'adding' : 'working on'} ${step.description}...`;
         }
     }
 
@@ -337,51 +779,9 @@ class AssistantPanel {
     }
 
     async showCanvasModificationProgress(userMessage) {
-        try {
-            console.log('[ASSISTANT] ===== SHOWING CANVAS MODIFICATION PROGRESS =====');
-            
-            // Create a single progress message that will be updated
-            const progressMessageDiv = this.createProgressMessage();
-            this.currentProgressMessage = progressMessageDiv;
-            
-            // Define the sequence of messages to cycle through
-            const progressMessages = [];
-            
-            // Step 1: Analyze the current canvas content
-            progressMessages.push("Let me first take a look at the existing instructions...");
-            
-            const canvasContent = await this.getCanvasContent();
-            if (canvasContent && canvasContent.blocks) {
-                // Analyze what's currently in the canvas
-                const analysis = this.analyzeCanvasContent(canvasContent, userMessage);
-                
-                if (analysis.hasInstructions) {
-                    progressMessages.push(`I can see there are currently ${canvasContent.blocks.length} instruction blocks. Let me analyze what needs to be updated...`);
-                } else {
-                    progressMessages.push("I notice the canvas is empty or has minimal content. Let me set up the proper structure...");
-                }
-                
-                // Step 2: Generate contextual message based on user request
-                const contextualMessage = await this.generateContextualProgressMessage(userMessage, analysis);
-                if (contextualMessage) {
-                    progressMessages.push(contextualMessage);
-                }
-            } else {
-                progressMessages.push("I'm having trouble accessing the current canvas content. Let me try a different approach...");
-            }
-            
-            // Step 3: Final processing message
-            progressMessages.push("Now I'll process your request and update the instructions accordingly...");
-            
-            // Cycle through the messages
-            await this.cycleProgressMessages(progressMessages);
-            
-        } catch (error) {
-            console.error('[ASSISTANT] Error showing canvas modification progress:', error);
-            if (this.currentProgressMessage) {
-                this.updateProgressMessage("I'm working on your request...");
-            }
-        }
+        // Legacy method - redirects to new step-based system
+        console.log('[ASSISTANT] Legacy canvas progress method called, redirecting to step-based system');
+        await this.showCanvasStepBasedProgress(userMessage);
     }
 
     analyzeCanvasContent(canvasContent, userMessage) {
@@ -421,87 +821,9 @@ class AssistantPanel {
         return analysis;
     }
 
-    async generateContextualProgressMessage(userMessage, analysis) {
-        const lowerMessage = userMessage.toLowerCase();
-        
-        // Generate contextual messages based on what the user is asking for
-        if (lowerMessage.includes('add') || lowerMessage.includes('include')) {
-            if (lowerMessage.includes('action')) {
-                return "I'll add the new action instructions to the existing structure...";
-            } else if (lowerMessage.includes('instruction')) {
-                return "Let me add these new instructions to the current setup...";
-            } else if (lowerMessage.includes('topic')) {
-                return "I'll integrate this new topic into the existing configuration...";
-            }
-            return "I'll add the requested content to the current instructions...";
-        }
-        
-        if (lowerMessage.includes('remove') || lowerMessage.includes('delete')) {
-            return "I'll remove the specified content from the current instructions...";
-        }
-        
-        if (lowerMessage.includes('update') || lowerMessage.includes('change') || lowerMessage.includes('modify')) {
-            return "I'll update the existing instructions with your requested changes...";
-        }
-        
-        if (lowerMessage.includes('construction') || lowerMessage.includes('building')) {
-            return "I'll focus on the home construction aspects of your request...";
-        }
-        
-        if (lowerMessage.includes('design') || lowerMessage.includes('upgrade')) {
-            return "I'll work on the design center and upgrade instructions...";
-        }
-        
-        if (lowerMessage.includes('warranty') || lowerMessage.includes('service')) {
-            return "I'll update the warranty service instructions...";
-        }
-        
-        if (lowerMessage.includes('financing') || lowerMessage.includes('payment')) {
-            return "I'll work on the financing and payment instructions...";
-        }
-        
-        // Default contextual message
-        return "I'll analyze your request and update the instructions accordingly...";
-    }
+    // Removed: generateContextualProgressMessage - replaced with LLM-generated step messages
 
-    createProgressMessage() {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = 'message';
-        messageDiv.innerHTML = `
-            <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Assistant Avatar">
-            <div class="message-content assistant-message">
-                Working on your request...
-            </div>
-        `;
-        
-        this.messagesContainer.appendChild(messageDiv);
-        this.scrollToBottom();
-        
-        return messageDiv;
-    }
-
-    updateProgressMessage(message) {
-        if (this.currentProgressMessage) {
-            const contentDiv = this.currentProgressMessage.querySelector('.message-content');
-            if (contentDiv) {
-                contentDiv.textContent = message;
-            }
-        }
-    }
-
-    async cycleProgressMessages(messages) {
-        for (let i = 0; i < messages.length; i++) {
-            this.updateProgressMessage(messages[i]);
-            await this.delay(1200); // Show each message for 1.2 seconds
-        }
-    }
-
-    removeProgressMessage() {
-        if (this.currentProgressMessage) {
-            this.currentProgressMessage.remove();
-            this.currentProgressMessage = null;
-        }
-    }
+    // Removed: createProgressMessage, updateProgressMessage, cycleProgressMessages, removeProgressMessage - replaced with step-based system
 
     delay(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
@@ -635,6 +957,8 @@ class AssistantPanel {
                         } else {
                             // Still treat as canvas modification and show buttons, but without diff
                             await this.addMessageWithCanvasActions(summaryContent);
+                            // Collapse step sequence after canvas work is complete
+                            this.collapseStepSequenceIfExists();
                             return null; // Don't return content - addMessageWithCanvasActions already added the message
                         }
                     }
@@ -665,6 +989,37 @@ class AssistantPanel {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // Request type detection methods
+    async detectModificationRequest(userMessage) {
+        const lowerMessage = userMessage.toLowerCase();
+        
+        // Check for modification/action keywords
+        const modificationKeywords = [
+            'add', 'remove', 'modify', 'change', 'update', 'create', 'delete', 'insert', 'edit',
+            'replace', 'set', 'make', 'build', 'fix', 'configure', 'install', 'setup',
+            'include', 'exclude', 'enable', 'disable', 'turn on', 'turn off'
+        ];
+        
+        // Check for question-only patterns (these should NOT show steps)
+        const questionPatterns = [
+            'what', 'how', 'why', 'when', 'where', 'who', 'can you', 'do you',
+            'tell me', 'explain', 'describe', 'show me', 'list', 'what are',
+            'what does', 'what is', 'how does', 'help me understand'
+        ];
+        
+        const hasModificationKeyword = modificationKeywords.some(keyword => lowerMessage.includes(keyword));
+        const isQuestionOnly = questionPatterns.some(pattern => lowerMessage.includes(pattern)) && !hasModificationKeyword;
+        
+        console.log('[ASSISTANT] Modification detection:', {
+            userMessage,
+            hasModificationKeyword,
+            isQuestionOnly,
+            result: hasModificationKeyword && !isQuestionOnly
+        });
+        
+        return hasModificationKeyword && !isQuestionOnly;
     }
 
     // Canvas modification detection and handling methods
@@ -862,10 +1217,10 @@ Requirements:
    - LEFT IMAGE: Flow icon with alt matching action name  
    - RIGHT IMAGE: Down arrow ALWAYS present
    - NEVER EVER remove, modify, or omit any img tags under any circumstances
-7. CRITICAL - PRESERVE TOPIC ICON: The header block with "Room Services" MUST ALWAYS contain this exact image:
+7. CRITICAL - PRESERVE TOPIC ICON: The header block MUST ALWAYS contain this exact image:
    <img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">
    - This topic icon image MUST NEVER be removed or modified
-   - It must appear BEFORE the "Room Services" text in the header
+   - It must appear BEFORE the text in the header
 8. When adding new actions, copy the EXACT img tag format from existing examples character-for-character
 9. If you accidentally remove images, the system will not work - this is the MOST IMPORTANT requirement
 10. When adding new requirements, integrate them naturally into existing list structures
@@ -898,19 +1253,17 @@ ${this.summarizeConversationHistory()}`;
             await this.addMessageWithCanvasActions(assistantMessage);
             console.log('[ASSISTANT] Canvas modification response handling completed');
             
+            // Collapse step sequence after canvas work is complete
+            this.collapseStepSequenceIfExists();
+            
         } catch (error) {
             console.error('[ASSISTANT] Error handling canvas modification response:', error);
         }
     }
 
     clearProgressMessages() {
-        // Remove the single progress message if it exists
-        this.removeProgressMessage();
-        
-        // Also remove progress messages from conversation history
-        this.conversationHistory = this.conversationHistory.filter(msg => !msg.isProgress);
-        
-        console.log('[ASSISTANT] Cleared progress messages');
+        // Legacy method - no longer needed with step-based system
+        console.log('[ASSISTANT] clearProgressMessages called - step-based system handles its own cleanup');
     }
 
     async addMessageWithCanvasActions(content) {

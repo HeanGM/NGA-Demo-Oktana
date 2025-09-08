@@ -7,6 +7,7 @@ import urllib.request
 import urllib.parse
 import re
 from urllib.parse import parse_qs, urlparse
+from config import Config
 
 class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
@@ -63,7 +64,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                 print(f"[SERVER] Canvas modification: {is_canvas_modification}")
                 
                 # API key - replace with your actual key
-                API_KEY = 'sk-Zaya72_-mF3CvxTNeu3bdw'
+                API_KEY = Config.OPENAI_API_KEY
                 
                 if API_KEY == 'YOUR_OPENAI_API_KEY_HERE':
                     print(f"[SERVER] OpenAI API key not set")
@@ -175,7 +176,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
         elif self.path == '/api/generate-description':
             # Handle description generation requests
             # API key - replace with your actual key
-            API_KEY = 'sk-Zaya72_-mF3CvxTNeu3bdw'
+            API_KEY = Config.OPENAI_API_KEY
             
             # Check if API key is configured
             if not API_KEY or API_KEY == 'your-openai-api-key-here':
@@ -207,7 +208,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     "messages": [
                         {
                             "role": "system",
-                            "content": "You are a concierge for a hotel. Generate specific, detailed descriptions that explain exactly what each step does. Be concrete, avoid generic language, and provide specific examples. Focus on the actual business process and systems involved."
+                            "content": "You are a Lennar Homes customer service expert. Generate specific, detailed descriptions that explain exactly what each step does. Be concrete, avoid generic language, and provide specific examples. Focus on the actual home construction business process and systems involved."
                         },
                         {
                             "role": "user",
@@ -266,7 +267,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
         elif self.path == '/api/generate-subtitle':
             # Handle subtitle generation requests
             # API key - replace with your actual key
-            API_KEY = 'sk-Zaya72_-mF3CvxTNeu3bdw'
+            API_KEY = Config.OPENAI_API_KEY
             
             # Check if API key is configured
             if not API_KEY or API_KEY == 'your-openai-api-key-here':
@@ -298,7 +299,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     "messages": [
                         {
                             "role": "system",
-                            "content": "You are a customer service AI expert. Generate concise, specific subtitles that clearly describe what each step does. Avoid generic words and be specific about the action or data involved."
+                            "content": "You are a Lennar Homes customer service AI expert. Generate concise, specific subtitles that clearly describe what each step does. Avoid generic words and be specific about the home construction action or data involved."
                         },
                         {
                             "role": "user",
@@ -357,7 +358,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
         elif self.path == '/api/generate-batch-descriptions':
             # Handle batch description generation requests
             # API key - replace with your actual key
-            API_KEY = 'sk-Zaya72_-mF3CvxTNeu3bdw'
+            API_KEY = Config.OPENAI_API_KEY
             
             # Check if API key is configured
             if not API_KEY or API_KEY == 'your-openai-api-key-here':
@@ -403,7 +404,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     "messages": [
                         {
                             "role": "system",
-                            "content": "You are a customer service AI expert. Generate specific, detailed descriptions and concise subtitles for multiple interaction steps. You must respond with valid JSON containing 'descriptions' and 'subtitles' objects. Be concrete, avoid generic language, and provide specific examples."
+                            "content": "You are a Lennar Homes customer service AI expert. Generate specific, detailed descriptions and concise subtitles for multiple interaction steps. You must respond with valid JSON containing 'descriptions' and 'subtitles' objects. Be concrete, avoid generic language, and provide specific examples related to home construction services."
                         },
                         {
                             "role": "user",
@@ -482,13 +483,13 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                                     fallback_subtitles[key] = f"Selected from {len(self.get_valid_actions())} actions"
                                 elif step['type'] == 'variable':
                                     # Simulate variable names
-                                    variables = ['guest_name', 'room_number', 'preferences']
+                                    variables = ['CustomerRecordId', 'HomeModel', 'CommunityLocation']
                                     variable_names = ', '.join(variables[:2])  # Show first 2
                                     fallback_descriptions[key] = f"Used variables: {variable_names}"
                                     fallback_subtitles[key] = f"2 local and 1 global variables"
                                 elif step['type'] == 'retrieval':
-                                    fallback_descriptions[key] = '"...Our hotel services include room service, spa treatments, and local recommendations..."'
-                                    fallback_subtitles[key] = "Hotel Services Guide"
+                                    fallback_descriptions[key] = '"...Lennar Homes offers construction progress updates, design center appointments, and warranty services..."'
+                                    fallback_subtitles[key] = "Lennar Customer Service Guide"
                                 else:
                                     formatted_value = step['value']
                                     fallback_descriptions[key] = f"Processed {step['type']}: {formatted_value}"
@@ -532,7 +533,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                 print(f"[SERVER] Trace events prompt: {prompt}")
                 
                 # API key - replace with your actual key
-                API_KEY = 'sk-Zaya72_-mF3CvxTNeu3bdw'
+                API_KEY = Config.OPENAI_API_KEY
                 
                 if not API_KEY or API_KEY == 'your-openai-api-key-here':
                     print(f"[SERVER] OpenAI API key not set, using fallback events")
@@ -605,7 +606,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                     print(f"[SERVER] Error reading af-script.yaml: {str(e)}")
                     af_script_content = "# AF Script content not available"
 
-                system_prompt = f"""You are a technical expert in AI agent execution traces for hotel concierge agents. You must generate comprehensive trace data including both events and detailed span information for each event.
+                system_prompt = f"""You are a technical expert in AI agent execution traces for Lennar Homes customer service agents. You must generate comprehensive trace data including both events and detailed span information for each event.
 
 CONTEXT FROM AF-SCRIPT.YAML:
 {af_script_content}
@@ -614,7 +615,7 @@ IMPORTANT REQUIREMENTS:
 1. MUST include ALL steps from interaction details (topic classification, each action, variables processing, retrieval, output)
 2. Generate additional realistic processing events to show complete execution flow
 3. Each event needs comprehensive span details for debugging panel
-4. Events should be hotel concierge domain specific when relevant
+4. Events should be Lennar Homes home construction domain specific when relevant
 
 RESPONSE FORMAT - Return ONLY valid JSON with this exact structure:
 {{
@@ -633,7 +634,7 @@ RESPONSE FORMAT - Return ONLY valid JSON with this exact structure:
           "Action Name": "from interaction details if applicable", 
           "Variables": "list of variables processed",
           "Status": "Success/Error",
-          "Agent ID": "Agentforce_Hotel_Concierge_001",
+          "Agent ID": "Agentforce_Lennar_Customer_Service_001",
           "Model": "gpt-4o (for LLM steps)",
           "Duration": "actual duration",
           "Confidence": "0.95 (for ML steps)",
@@ -762,12 +763,12 @@ Generate realistic, detailed content that matches the specific interaction conte
                                 "duration": 45,
                                 "startTime": 15,
                                 "spanDetails": {
-                                    "instructions": "Analyze customer message to understand intent and extract key information for hotel concierge assistance.",
+                                    "instructions": "Analyze customer message to understand intent and extract key information for Lennar Homes customer service assistance.",
                                     "input": "Customer message: [from user interaction]",
                                     "output": "Intent classification and extracted entities",
                                     "attributes": {
                                         "Status": "Success",
-                                        "Agent ID": "Agentforce_Hotel_Concierge_001",
+                                        "Agent ID": "Agentforce_Lennar_Customer_Service_001",
                                         "Model": "gpt-4o",
                                         "Confidence": "0.95",
                                         "Processing Type": "Natural Language Understanding"
@@ -813,45 +814,45 @@ Generate realistic, detailed content that matches the specific interaction conte
                                 "duration": 65,
                                 "startTime": 70,
                                 "spanDetails": {
-                                    "instructions": "Execute hotel concierge business logic based on classified topic and extracted information.",
-                                    "input": "Topic, entities, and guest context",
+                                    "instructions": "Execute Lennar Homes customer service business logic based on classified topic and extracted information.",
+                                    "input": "Topic, entities, and customer context",
                                     "output": "Business logic results and data retrieved",
                                     "attributes": {
                                         "Status": "Success",
-                                        "Agent ID": "Agentforce_Hotel_Concierge_001",
-                                        "Data Sources": "Hotel Management System, Guest Preferences DB"
+                                        "Agent ID": "Agentforce_Lennar_Customer_Service_001",
+                                        "Data Sources": "Construction Management System, Customer Preferences DB"
                                     }
                                 },
                                 "children": [
                                     {
-                                        "name": "validateGuestContext",
+                                        "name": "validateCustomerContext",
                                         "duration": 25,
                                         "startTime": 80,
                                         "children": [],
                                         "spanDetails": {
                                             "instructions": None,
-                                            "input": "Guest identification and context",
-                                            "output": "Validated guest information and preferences",
+                                            "input": "Customer identification and context",
+                                            "output": "Validated customer information and preferences",
                                             "attributes": {
                                                 "Status": "Success",
-                                                "Guest Verified": "True",
-                                                "Data Source": "PMS Guest Database"
+                                                "Customer Verified": "True",
+                                                "Data Source": "Lennar Customer Database"
                                             }
                                         }
                                     },
                                     {
-                                        "name": "retrieveHotelData",
+                                        "name": "retrieveLennarData",
                                         "duration": 30,
                                         "startTime": 110,
                                         "children": [],
                                         "spanDetails": {
                                             "instructions": None,
-                                            "input": "Query parameters for hotel data",
-                                            "output": "Retrieved hotel information and availability",
+                                            "input": "Query parameters for Lennar Homes data",
+                                            "output": "Retrieved home construction information and availability",
                                             "attributes": {
                                                 "Status": "Success",
                                                 "Records Retrieved": "12",
-                                                "Data Sources": "Hotel Amenities DB, Availability System"
+                                                "Data Sources": "Construction Progress DB, Design Center System"
                                             }
                                         }
                                     }
@@ -862,12 +863,12 @@ Generate realistic, detailed content that matches the specific interaction conte
                                 "duration": 35,
                                 "startTime": 140,
                                 "spanDetails": {
-                                    "instructions": "Generate personalized, helpful response for hotel guest based on their inquiry and retrieved data.",
-                                    "input": "Business logic results, guest preferences, available data",
-                                    "output": "Personalized concierge response",
+                                    "instructions": "Generate personalized, helpful response for Lennar Homes customer based on their inquiry and retrieved data.",
+                                    "input": "Business logic results, customer preferences, available data",
+                                    "output": "Personalized customer service response",
                                     "attributes": {
                                         "Status": "Success",
-                                        "Agent ID": "Agentforce_Hotel_Concierge_001",
+                                        "Agent ID": "Agentforce_Lennar_Customer_Service_001",
                                         "Model": "gpt-4o",
                                         "LLM Input Tokens": "485",
                                         "LLM Output Tokens": "127",
@@ -927,7 +928,7 @@ Generate realistic, detailed content that matches the specific interaction conte
                                 "output": "Processed request ready for response generation",
                                 "attributes": {
                                     "Status": "Success",
-                                    "Agent ID": "Agentforce_Hotel_Concierge_001",
+                                    "Agent ID": "Agentforce_Lennar_Customer_Service_001",
                                     "Processing Mode": "Emergency Fallback"
                                 }
                             }
@@ -937,17 +938,17 @@ Generate realistic, detailed content that matches the specific interaction conte
                             "duration": 40,
                             "startTime": 80,
                             "children": [],
-                            "spanDetails": {
-                                "instructions": "Generate helpful response for hotel concierge interaction.",
-                                "input": "Processed user request",
-                                "output": "Generated concierge response",
-                                "attributes": {
-                                    "Status": "Success",
-                                    "Agent ID": "Agentforce_Hotel_Concierge_001",
-                                    "Model": "Emergency Fallback",
-                                    "Response Type": "Standard Concierge Assistance"
+                                                            "spanDetails": {
+                                    "instructions": "Generate helpful response for Lennar Homes customer service interaction.",
+                                    "input": "Processed user request",
+                                    "output": "Generated customer service response",
+                                    "attributes": {
+                                        "Status": "Success",
+                                        "Agent ID": "Agentforce_Lennar_Customer_Service_001",
+                                        "Model": "Emergency Fallback",
+                                        "Response Type": "Standard Customer Service Assistance"
+                                    }
                                 }
-                            }
                         }
                     ]
                     
@@ -979,7 +980,7 @@ Generate realistic, detailed content that matches the specific interaction conte
                 print(f"[SERVER] User message: {user_message}")
                 
                 # API key - replace with your actual key
-                API_KEY = 'sk-Zaya72_-mF3CvxTNeu3bdw'
+                API_KEY = Config.OPENAI_API_KEY
                 
                 if API_KEY == 'YOUR_OPENAI_API_KEY_HERE':
                     print(f"[SERVER] OpenAI API key not set")
@@ -1043,7 +1044,14 @@ Generate realistic, detailed content that matches the specific interaction conte
                 valid_topics = self.get_valid_topics()
                 valid_actions = self.get_valid_actions()
                 
+                # Get current date for timeline context
+                from datetime import datetime, timedelta
+                current_date = datetime.now()
+                current_date_str = current_date.strftime("%B %d, %Y")
+                
                 full_prompt = f"""{simulator_prompt}
+
+CURRENT DATE CONTEXT: Today is {current_date_str}. When providing any construction timelines, project dates, or completion dates, you MUST use dates that are today ({current_date_str}) or in the future. Never provide dates earlier than today.
 
 {conversation_context}Customer message: {user_message}
 
@@ -1061,26 +1069,30 @@ CRITICAL RULES:
 - DO NOT modify, change, or create new topics or actions
 - DO NOT use generic terms like "Search", "Compile", "Process", etc.
 - If unsure, use "General Inquiries" for topic and "Process Request" for actions
+- **TIMELINE RULE**: When providing construction progress, completion dates, or project timelines, ALWAYS use dates that are today ({current_date_str}) or in the future. For example:
+  * If asked about completion date: "Your home is scheduled for completion in March 2025" (not "was completed in January 2024")
+  * If asked about current progress: "Foundation work was completed last week, and framing is scheduled to begin next Monday"
+  * If asked about site visits: "I can schedule a site visit for next Tuesday, January 14th"
 
 EXAMPLE CORRECT RESPONSE:
 {{
   "interaction_details": {{
-    "topic": "Local Attractions",
-    "actions": ["Get Local Attractions", "Book Attraction Tickets"],
-    "variables": ["guest_preferences", "current_location"],
-    "retrieval": "Local attractions database",
-    "output": "Structured response with attraction options"
+    "topic": "Home Construction",
+    "actions": ["Get Construction Progress", "Schedule Site Visit"],
+    "variables": ["CustomerRecordId", "HomeModel", "CommunityLocation"],
+    "retrieval": "Construction management database",
+    "output": "Structured response with construction timeline"
   }}
 }}
 
 EXAMPLE INCORRECT (DO NOT DO THIS):
 {{
   "interaction_details": {{
-    "topic": "Search Local Attractions",  // WRONG - not in valid list
-    "actions": ["Search Local Attractions", "Compile Activity List"],  // WRONG - not in valid list
-    "variables": ["guest_preferences", "current_location"],
-    "retrieval": "Local attractions database",
-    "output": "Structured response with attraction options"
+    "topic": "Search Construction Status",  // WRONG - not in valid list
+    "actions": ["Search Construction", "Compile Progress Report"],  // WRONG - not in valid list
+    "variables": ["CustomerRecordId", "HomeModel"],
+    "retrieval": "Construction database",
+    "output": "Structured response with progress"
   }}
 }}
 
@@ -1104,7 +1116,7 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
                     "messages": [
                         {
                             "role": "system",
-                            "content": "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step."
+                            "content": "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step. IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
                         },
                         {
                             "role": "user",
@@ -1390,12 +1402,12 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
     def get_valid_topics(self):
         """Get valid topics from af-script.yaml"""
         return [
-            "Room Services",
-            "Dining Reservations", 
-            "Spa Wellness",
-            "Transportation Services",
-            "Local Attractions",
-            "Hotel Amenities",
+            "Home Construction",
+            "Design Center", 
+            "Warranty Service",
+            "Financing Options",
+            "Community Information",
+            "Home Features",
             "Billing Questions",
             "General Inquiries",
             "Emergency Assistance",
@@ -1406,29 +1418,29 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
         """Get valid actions from af-script.yaml"""
         return [
             "Set Topic",
-            "Get Room Service Menu",
-            "Request Housekeeping",
-            "Update Guest Preferences",
-            "Get Restaurant Availability",
-            "Get Restaurant Recommendations",
-            "Cancel Dining Reservation",
-            "Get Spa Services",
-            "Book Spa Appointment",
-            "Get Wellness Activities",
-            "Request Airport Transfer",
-            "Get Local Transportation",
-            "Book Car Service",
-            "Get Local Attractions",
-            "Book Attraction Tickets",
-            "Get Event Recommendations",
-            "Get Hotel Amenities",
-            "Reserve Facility",
-            "Get Business Services",
-            "Get Guest Billing",
+            "Get Construction Progress",
+            "Schedule Site Visit",
+            "Update Home Preferences",
+            "Get Design Options",
+            "Schedule Design Appointment",
+            "Get Upgrade Pricing",
+            "Submit Warranty Request",
+            "Schedule Warranty Service",
+            "Get Warranty Information",
+            "Get Financing Options",
+            "Calculate Payment",
+            "Get Pre Approval",
+            "Get Community Information",
+            "Get School Information",
+            "Get Neighborhood Amenities",
+            "Get Home Features",
+            "Get Floor Plans",
+            "Get Energy Efficiency",
+            "Get Home Billing",
             "Process Payment",
             "Dispute Charge",
             "Emergency Contact",
-            "Medical Assistance"
+            "Construction Emergency"
         ]
     
     def format_topic_name(self, topic):
@@ -1526,7 +1538,7 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
         # Retrieval subtitle - show document title
         retrieval = interaction_details.get('retrieval', 'None')
         if retrieval and retrieval != 'None':
-            subtitles['retrieval'] = f"Hotel Services Guide"
+            subtitles['retrieval'] = f"Lennar Customer Service Guide"
         else:
             subtitles['retrieval'] = "No document accessed"
         

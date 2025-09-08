@@ -11,7 +11,7 @@ class Config:
     HOST = os.getenv('HOST', '')
     
     # API settings
-    OPENAI_API_KEY = os.getenv('sk-Zaya72_-mF3CvxTNeu3bdw', 'YOUR_OPENAI_API_KEY_HERE')
+    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', 'sk-Zaya72_-mF3CvxTNeu3bdw')
     OPENAI_URL = os.getenv('OPENAI_URL', 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions')
     
     # Model settings

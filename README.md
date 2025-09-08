@@ -229,9 +229,13 @@ All technical documentation and guides are organized in the `docs/` directory:
    # Python standard library modules are used
    ```
 
-3. **Configure API keys** (optional):
+3. **Configure API keys** (recommended):
    ```bash
-   # Edit server.py or set environment variables
+   # Option 1: Copy the example file and set your API key
+   cp env.example .env
+   # Edit .env and set your OPENAI_API_KEY
+   
+   # Option 2: Set environment variable directly
    export OPENAI_API_KEY="your-api-key-here"
    ```
 
@@ -254,22 +258,58 @@ All technical documentation and guides are organized in the `docs/` directory:
 
 ### Configuration
 
-The application uses a centralized configuration system:
+The application uses a centralized configuration system with environment variable support:
 
-```python
-# config.py - Central configuration management
-class Config:
-    PORT = 3003
-    OPENAI_API_KEY = 'your-api-key'
-    DEFAULT_MODEL = 'gpt-4o'
-    MAX_TOKENS = 1024
-```
+#### Configuration Files
+- **`config.py`**: Server-side configuration with environment variable support
+- **`config.js`**: Client-side configuration for HTML files
+- **`env.example`**: Template file showing all available environment variables
 
-### Environment Variables
-- `PORT`: Server port (default: 3003)
-- `OPENAI_API_KEY`: OpenAI API key for AI features
-- `DEFAULT_MODEL`: AI model to use (default: gpt-4o)
-- `MAX_TOKENS`: Maximum tokens for AI responses
+#### Setting Up Configuration
+
+1. **Copy the environment template**:
+   ```bash
+   cp env.example .env
+   ```
+
+2. **Edit the `.env` file** with your settings:
+   ```bash
+   # OpenAI API Configuration
+   OPENAI_API_KEY=your_actual_api_key_here
+   
+   # Server Configuration
+   PORT=3002
+   HOST=
+   
+   # Model Configuration
+   DEFAULT_MODEL=gpt-4o
+   MAX_TOKENS=1024
+   ```
+
+3. **The application will automatically use environment variables** when available, falling back to defaults in the configuration files.
+
+#### Environment Variables
+- **`OPENAI_API_KEY`**: OpenAI API key for AI features (required for full functionality)
+- **`PORT`**: Server port (default: 3002)
+- **`HOST`**: Server host (default: empty for all interfaces)
+- **`OPENAI_URL`**: OpenAI API endpoint (default: Salesforce internal gateway)
+- **`DEFAULT_MODEL`**: AI model to use (default: gpt-4o)
+- **`MAX_TOKENS`**: Maximum tokens for AI responses (default: 1024)
+- **`DEFAULT_FILENAME`**: Default filename for agent scripts (default: af-script.yaml)
+- **`CORS_ORIGIN`**: CORS origin setting (default: *)
+- **`CORS_METHODS`**: Allowed CORS methods (default: POST, OPTIONS)
+- **`CORS_HEADERS`**: Allowed CORS headers (default: Content-Type)
+
+#### Configuration Priority
+1. **Environment variables** (highest priority)
+2. **Default values in config files** (fallback)
+3. **Hardcoded values** (last resort)
+
+#### Security Best Practices
+- ✅ **Use environment variables** for production deployments
+- ✅ **Never commit `.env` files** to version control
+- ✅ **Use different API keys** for development and production
+- ✅ **Rotate API keys** regularly
 
 ## 📁 File Structure
 
@@ -277,6 +317,9 @@ class Config:
 /
 ├── 📄 index.html              # Main application interface
 ├── 📄 server.py               # Python HTTP server with API endpoints
+├── 📄 config.py               # Server-side configuration management
+├── 📄 config.js               # Client-side configuration
+├── 📄 env.example             # Environment variables template
 ├── 📄 README.md               # Main project documentation
 ├── 📄 requirements.txt        # Python dependencies (standard library only)
 ├── 📄 system_prompt.txt       # AI assistant system prompt
@@ -406,15 +449,17 @@ class Config:
 ## 📝 Changelog
 
 ### Recent Updates
+- **🔧 Centralized Configuration**: Consolidated all API keys into centralized config files with environment variable support
+- **📝 Enhanced Documentation**: Added comprehensive environment variable setup guide and configuration best practices
+- **🔒 Security Improvements**: Implemented proper API key management with environment variable fallbacks
+- **📁 Configuration Files**: Added `config.py`, `config.js`, and `env.example` for better configuration management
 - **Documentation Reorganization**: Moved all technical docs to `docs/` directory for better organization
 - **Repository Cleanup**: Removed 27 unused SVG files and 1 PNG file to reduce repository size
 - **Enhanced README**: Added comprehensive Quick Start section and documentation navigation
 - **Debugging Panel**: Added comprehensive trace waterfall with LLM-powered event generation
 - **Enhanced Simulator**: Added conversation history and structured responses
-- **Improved Configuration**: Centralized configuration management
 - **Performance Optimizations**: Reduced redundant calculations and API calls
 - **Better Error Handling**: Graceful fallbacks and user feedback
-- **Documentation**: Comprehensive README and inline documentation
 
 ## 📄 License
 

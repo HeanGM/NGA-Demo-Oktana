@@ -130,6 +130,7 @@
 
 
     </style>
+    <script src="config.js"></script>
 </head>
 <body>
     <!-- Gradient blur effect -->
@@ -203,7 +204,7 @@ The first message should be cheeky/funny, the rest should be professional. Subti
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': 'Bearer sk-Zaya72_-mF3CvxTNeu3bdw'
+                        'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
                     },
                     body: JSON.stringify({
                         model: 'gpt-4o',
