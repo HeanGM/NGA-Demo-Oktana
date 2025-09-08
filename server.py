@@ -1300,25 +1300,25 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
                                 response = json.dumps(fallback_response)
                                 self.wfile.write(response.encode())
                                 
-                        except json.JSONDecodeError as e:
-                            print(f"[SERVER] JSON parsing error: {str(e)}")
-                            # Fallback response
-                            fallback_interaction_details = {
-                                'topic': 'General Inquiries',
-                                'actions': ['Process Request'],
-                                'variables': [],
-                                'retrieval': 'None',
-                                'output': 'Text Response'
-                            }
-                            
-                            fallback_response = {
-                                'response': response_text,
-                                'interaction_details': fallback_interaction_details,
-                                'summary': 'The agent processed the customer request and provided a helpful response.',
-                                'descriptions': self.generate_fallback_descriptions(fallback_interaction_details),
-                                'subtitles': self.generate_fallback_subtitles(fallback_interaction_details)
-                            }
-                            self.send_response(200)
+                    except json.JSONDecodeError as e:
+                        print(f"[SERVER] JSON parsing error: {str(e)}")
+                        # Fallback response
+                        fallback_interaction_details = {
+                            'topic': 'General Inquiries',
+                            'actions': ['Process Request'],
+                            'variables': [],
+                            'retrieval': 'None',
+                            'output': 'Text Response'
+                        }
+                        
+                        fallback_response = {
+                            'response': response_text,
+                            'interaction_details': fallback_interaction_details,
+                            'summary': 'The agent processed the customer request and provided a helpful response.',
+                            'descriptions': self.generate_fallback_descriptions(fallback_interaction_details),
+                            'subtitles': self.generate_fallback_subtitles(fallback_interaction_details)
+                        }
+                        self.send_response(200)
                             self.send_header('Content-type', 'application/json')
                             self.send_header('Access-Control-Allow-Origin', '*')
                             self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
