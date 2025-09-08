@@ -1549,7 +1549,8 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
         return subtitles
 
 if __name__ == "__main__":
-    PORT = 3003
+    # Use Heroku's PORT environment variable or fallback to 3003 for local development
+    PORT = int(os.environ.get('PORT', 3003))
     Handler = FileSaveHandler
     
     with socketserver.TCPServer(("", PORT), Handler) as httpd:

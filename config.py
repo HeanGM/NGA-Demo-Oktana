@@ -26,6 +26,12 @@ class Config:
     CORS_METHODS = os.getenv('CORS_METHODS', 'POST, OPTIONS')
     CORS_HEADERS = os.getenv('CORS_HEADERS', 'Content-Type')
     
+    # Heroku settings
+    @classmethod
+    def is_heroku(cls):
+        """Check if running on Heroku"""
+        return 'DYNO' in os.environ
+    
     @classmethod
     def is_demo_mode(cls):
         """Check if the server is running in demo mode"""

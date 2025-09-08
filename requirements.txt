@@ -4,3 +4,6 @@
 
 # Python version requirement
 # Python >= 3.6
+
+# Heroku requires a requirements.txt file even if empty
+# Add any future dependencies here
