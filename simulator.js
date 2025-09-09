@@ -340,22 +340,37 @@ class Simulator {
         const validTopics = this.getValidTopics();
         const validActions = this.getValidActions();
         
-        // Validate topic
-        if (interactionDetails.topic && !validTopics.includes(interactionDetails.topic)) {
-            console.warn('[VALIDATION] Invalid topic:', interactionDetails.topic);
-            return false;
+        console.log('[VALIDATION] Validating interaction details:', interactionDetails);
+        console.log('[VALIDATION] Valid topics:', validTopics);
+        console.log('[VALIDATION] Valid actions:', validActions);
+        
+        // Validate topic - be more flexible with formatting
+        if (interactionDetails.topic) {
+            const topicToCheck = interactionDetails.topic.toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const validTopicsLower = validTopics.map(t => t.toLowerCase());
+            
+            console.log('[VALIDATION] Checking topic:', interactionDetails.topic, '-> normalized:', topicToCheck);
+            
+            if (!validTopicsLower.includes(topicToCheck)) {
+                console.warn('[VALIDATION] Invalid topic:', interactionDetails.topic, 'normalized:', topicToCheck);
+                return false;
+            }
         }
         
-        // Validate actions
+        // Validate actions - be more flexible with formatting
         if (interactionDetails.actions && Array.isArray(interactionDetails.actions)) {
             for (const action of interactionDetails.actions) {
-                if (!validActions.includes(action)) {
-                    console.warn('[VALIDATION] Invalid action:', action);
+                const actionToCheck = action.replace(/[^a-zA-Z0-9_]/g, '');
+                console.log('[VALIDATION] Checking action:', action, '-> normalized:', actionToCheck);
+                
+                if (!validActions.includes(actionToCheck)) {
+                    console.warn('[VALIDATION] Invalid action:', action, 'normalized:', actionToCheck);
                     return false;
                 }
             }
         }
         
+        console.log('[VALIDATION] Validation passed');
         return true;
     }
 
@@ -775,19 +790,25 @@ class Simulator {
                     console.log('[CHAT SIMULATOR] Response field type:', typeof parsedResponse.response);
                     console.log('[CHAT SIMULATOR] Response field value:', parsedResponse.response);
                     
-                    // Validate interaction details if present
-                    if (parsedResponse.interaction_details && !this.validateInteractionDetails(parsedResponse.interaction_details)) {
-                        console.warn('[CHAT SIMULATOR] Invalid interaction details detected, using fallback response');
-                        const fallbackResponse = "I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.";
-                        return fallbackResponse;
+                    // Validate interaction details if present (temporarily disabled for debugging)
+                    if (parsedResponse.interaction_details) {
+                        const isValid = this.validateInteractionDetails(parsedResponse.interaction_details);
+                        console.log('[CHAT SIMULATOR] Validation result:', isValid);
+                        if (!isValid) {
+                            console.warn('[CHAT SIMULATOR] Invalid interaction details detected, but allowing response for debugging');
+                            // Temporarily comment out the fallback to see what's being generated
+                            // const fallbackResponse = "I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.";
+                            // return fallbackResponse;
+                        }
                     }
                     
                     if (parsedResponse.response) {
-                        // Check for lookup language in response
+                        // Check for lookup language in response (temporarily disabled for debugging)
                         if (this.containsLookupLanguage(parsedResponse.response)) {
-                            console.warn('[CHAT SIMULATOR] Lookup language detected in response, using fallback');
-                            const fallbackResponse = "I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.";
-                            return fallbackResponse;
+                            console.warn('[CHAT SIMULATOR] Lookup language detected in response, but allowing for debugging');
+                            // Temporarily comment out the fallback to see what's being generated
+                            // const fallbackResponse = "I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.";
+                            // return fallbackResponse;
                         }
                         // Cache the response
                         this.responseCache.set(cacheKey, {
