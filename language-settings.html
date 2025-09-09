@@ -205,7 +205,7 @@
                 <label class="form-label required">Primary Language</label>
                 <select class="form-select">
                     <option value="">Select a language</option>
-                    <option value="en">English</option>
+                    <option value="en" selected>English</option>
                     <option value="es">Spanish</option>
                     <option value="fr">French</option>
                     <option value="de">German</option>
@@ -245,7 +245,7 @@
                 <div class="picklist-column">
                     <div class="picklist-label">Selected Languages</div>
                     <div class="picklist-container" id="selected-languages">
-                        <div class="empty-state">No languages selected</div>
+                        <div class="picklist-item" data-lang="en">English</div>
                     </div>
                 </div>
             </div>
@@ -283,6 +283,16 @@
                                 const newItem = availableItem.cloneNode(true);
                                 selectedContainer.appendChild(newItem);
                                 availableItem.remove();
+                            } else {
+                                // If language is not in available list, it might be English (which is pre-selected)
+                                // or another language that was already moved
+                                if (langCode === 'en') {
+                                    const englishItem = document.createElement('div');
+                                    englishItem.className = 'picklist-item';
+                                    englishItem.setAttribute('data-lang', 'en');
+                                    englishItem.textContent = 'English';
+                                    selectedContainer.appendChild(englishItem);
+                                }
                             }
                         });
                         
@@ -304,6 +314,9 @@
 
             let selectedAvailableItem = null;
             let selectedSelectedItem = null;
+
+            // Initialize default state - English is already selected by default
+            // No need to move it from available to selected since it's already there
 
             // Add click handlers for available languages
             availableContainer.addEventListener('click', function(e) {
