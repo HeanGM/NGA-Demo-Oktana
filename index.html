@@ -3016,12 +3016,12 @@
             <div class="editor-area">
                 <div class="editor-tabs">
                     <div class="tabs-container">
-                        <div class="editor-tab" id="simulator-tab" data-tab="simulator">
+                        <div class="editor-tab active" id="simulator-tab" data-tab="simulator">
                             <img src="img/Utility Icons/P/play.svg" alt="Play Icon">
                             <span class="tab-text">Simulator</span>
                             <img src="img/Utility Icons/C/chevrondown.svg" alt="Down Icon">
                         </div>
-                        <div class="editor-tab active" id="agent-summary-tab" data-tab="agent-summary">
+                        <div class="editor-tab" id="agent-summary-tab" data-tab="agent-summary" style="display: none;">
                             <img src="img/Standard Icons/D/display_text.svg" alt="Display Text Icon">
                             <span class="tab-text">Agent Summary</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
@@ -3045,7 +3045,7 @@
                 </div>
                 <div class="editor-content">
                     <div class="code-editor" id="monaco-editor-container" style="display: none;"></div>
-                    <div class="canvas-content active" id="canvas-content">
+                    <div class="canvas-content" id="canvas-content" style="display: none;">
                         <iframe src="agent-summary.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="topic-1-content" id="topic-1-content">
@@ -3054,7 +3054,7 @@
                     <div class="topic-2-content" id="topic-2-content">
                         <iframe src="topic-2.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
-                    <div class="simulator-content" id="simulator-content">
+                    <div class="simulator-content active" id="simulator-content">
                         <div class="simulator-container">
                             <div class="simulator-panels">
                                 <div class="simulator-panel" id="simulator-left-panel">
@@ -4152,7 +4152,17 @@
                         this.classList.add('active');
                         
                         // Handle file selection logic here
-                        if (name === 'Home Construction') {
+                        if (name === 'Agent Summary') {
+                            console.log('[FILE TREE] Agent Summary file selected');
+                            // Show and switch to Agent Summary tab
+                            const agentSummaryTab = document.getElementById('agent-summary-tab');
+                            if (agentSummaryTab) {
+                                // Show the tab if it was hidden
+                                agentSummaryTab.style.display = 'flex';
+                                // Switch to Agent Summary tab
+                                agentSummaryTab.click();
+                            }
+                        } else if (name === 'Home Construction') {
                             console.log('[FILE TREE] Home Construction file selected');
                             // Show and switch to Home Construction tab
                             const homeConstructionTab = document.getElementById('topic-1-tab');
@@ -4656,6 +4666,116 @@ version: "1.0"`;
                     canvasContent.classList.remove('active');
                 });
             }
+
+            // Tab close functionality
+            function closeTab(tabId) {
+                console.log('[TABS] Closing tab:', tabId);
+                
+                const tab = document.getElementById(tabId);
+                if (!tab) {
+                    console.log('[TABS] Tab not found:', tabId);
+                    return;
+                }
+                
+                // Hide the tab
+                tab.style.display = 'none';
+                tab.classList.remove('active');
+                
+                // Hide the corresponding content
+                let contentId = '';
+                switch(tabId) {
+                    case 'agent-summary-tab':
+                        contentId = 'canvas-content';
+                        break;
+                    case 'topic-1-tab':
+                        contentId = 'topic-1-content';
+                        break;
+                    case 'topic-2-tab':
+                        contentId = 'topic-2-content';
+                        break;
+                    case 'simulator-tab':
+                        contentId = 'simulator-content';
+                        break;
+                }
+                
+                if (contentId) {
+                    const content = document.getElementById(contentId);
+                    if (content) {
+                        content.style.display = 'none';
+                        content.classList.remove('active');
+                    }
+                }
+                
+                // If this was the active tab, switch to another visible tab
+                if (tab.classList.contains('active')) {
+                    // Find the first visible tab and make it active
+                    const allTabs = document.querySelectorAll('.editor-tab');
+                    let firstVisibleTab = null;
+                    
+                    for (let tabElement of allTabs) {
+                        const isVisible = tabElement.style.display !== 'none' && tabElement.id !== tabId;
+                        if (isVisible) {
+                            firstVisibleTab = tabElement;
+                            break;
+                        }
+                    }
+                    
+                    if (firstVisibleTab) {
+                        firstVisibleTab.click();
+                    } else {
+                        // If no other tabs are visible, default to simulator
+                        const simulatorTab = document.getElementById('simulator-tab');
+                        if (simulatorTab) {
+                            simulatorTab.style.display = 'flex';
+                            simulatorTab.click();
+                        }
+                    }
+                }
+                
+                console.log('[TABS] Tab closed successfully:', tabId);
+            }
+            
+            // Add close button event listeners
+            function addTabCloseListeners() {
+                // Agent Summary tab close
+                const agentSummaryClose = document.querySelector('#agent-summary-tab .close-icon');
+                if (agentSummaryClose) {
+                    agentSummaryClose.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        closeTab('agent-summary-tab');
+                    });
+                }
+                
+                // Home Construction tab close
+                const homeConstructionClose = document.querySelector('#topic-1-tab .close-icon');
+                if (homeConstructionClose) {
+                    homeConstructionClose.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        closeTab('topic-1-tab');
+                    });
+                }
+                
+                // Design Center tab close
+                const designCenterClose = document.querySelector('#topic-2-tab .close-icon');
+                if (designCenterClose) {
+                    designCenterClose.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        closeTab('topic-2-tab');
+                    });
+                }
+                
+                // Simulator tab close
+                const simulatorClose = document.querySelector('#simulator-tab .close-icon');
+                if (simulatorClose) {
+                    simulatorClose.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        closeTab('simulator-tab');
+                    });
+                }
+            }
+            
+            // Initialize tab close listeners
+            addTabCloseListeners();
 
             // Helper function to get current mode
             function getCurrentMode() {
