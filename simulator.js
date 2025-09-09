@@ -611,6 +611,9 @@ class Simulator {
                     // Try to parse as JSON (expected format)
                     const parsedResponse = JSON.parse(content);
                     console.log('[CHAT SIMULATOR] Parsed JSON response:', parsedResponse);
+                    console.log('[CHAT SIMULATOR] Response field exists:', !!parsedResponse.response);
+                    console.log('[CHAT SIMULATOR] Response field type:', typeof parsedResponse.response);
+                    console.log('[CHAT SIMULATOR] Response field value:', parsedResponse.response);
                     
                     if (parsedResponse.response) {
                         // Cache the response
@@ -623,8 +626,21 @@ class Simulator {
                         const totalTime = performance.now() - startTime;
                         console.log(`[CHAT SIMULATOR] Agent response time: ${totalTime.toFixed(2)}ms`);
                         
-                        // Return response FIRST so it appears in chat immediately
-                        const responseToReturn = parsedResponse.response;
+                        // Handle different response formats
+                        let responseToReturn;
+                        if (typeof parsedResponse.response === 'string') {
+                            responseToReturn = parsedResponse.response;
+                            console.log('[CHAT SIMULATOR] Using string response:', responseToReturn);
+                        } else if (typeof parsedResponse.response === 'object') {
+                            // Extract meaningful text from nested response object
+                            responseToReturn = this.extractResponseFromObject(parsedResponse.response, parsedResponse);
+                            console.log('[CHAT SIMULATOR] Using extracted object response:', responseToReturn);
+                        } else {
+                            responseToReturn = String(parsedResponse.response);
+                            console.log('[CHAT SIMULATOR] Using string-converted response:', responseToReturn);
+                        }
+                        
+                        console.log('[CHAT SIMULATOR] Final response to return:', responseToReturn);
                         
                         // Update other components AFTER returning response (non-blocking)
                         if (parsedResponse.interaction_details && parsedResponse.summary) {
@@ -635,13 +651,44 @@ class Simulator {
                         
                         return responseToReturn;
                     } else {
-                        // If it's not the expected format, return the content as plain text
-                        console.log('[CHAT SIMULATOR] JSON parsed but no response field, returning as plain text');
-                        return content;
+                        // If no direct response field, try to extract a meaningful response from the JSON structure
+                        console.log('[CHAT SIMULATOR] JSON parsed but no response field, extracting meaningful response');
+                        
+                        // Look for common response patterns in the JSON
+                        let extractedResponse = '';
+                        
+                        if (parsedResponse.summary) {
+                            extractedResponse = parsedResponse.summary;
+                        } else if (parsedResponse.descriptions && Array.isArray(parsedResponse.descriptions) && parsedResponse.descriptions.length > 0) {
+                            extractedResponse = parsedResponse.descriptions.join('. ');
+                        } else if (parsedResponse.interaction_details && parsedResponse.interaction_details.output) {
+                            extractedResponse = parsedResponse.interaction_details.output;
+                        } else if (parsedResponse.content) {
+                            extractedResponse = parsedResponse.content;
+                        } else {
+                            // Generate a helpful response based on available data
+                            extractedResponse = this.generateFallbackResponseFromJSON(parsedResponse);
+                        }
+                        
+                        // Still process interaction details if available
+                        if (parsedResponse.interaction_details) {
+                            setTimeout(() => {
+                                this.updateComponentsAfterResponse(
+                                    parsedResponse.interaction_details, 
+                                    parsedResponse.summary || 'Response generated from provided data',
+                                    parsedResponse.descriptions, 
+                                    parsedResponse.subtitles
+                                );
+                            }, 50);
+                        }
+                        
+                        return extractedResponse;
                     }
                 } catch (parseError) {
                     // If JSON parsing fails, return the content as plain text
                     console.log('[CHAT SIMULATOR] Response is not JSON, returning as plain text:', parseError.message);
+                    console.log('[CHAT SIMULATOR] Raw content being returned:', content);
+                    console.log('[CHAT SIMULATOR] Content length:', content.length);
                     return content;
                 }
             } else if (data.response && data.interaction_details && data.summary) {
@@ -666,6 +713,89 @@ class Simulator {
         // Create a simple cache key based on the message content
         // In a real app, you might want to include conversation history
         return userMessage.toLowerCase().trim();
+    }
+
+    // Extract meaningful response text from a nested response object
+    extractResponseFromObject(responseObj, fullResponse) {
+        try {
+            console.log('[CHAT SIMULATOR] Extracting response from nested object:', responseObj);
+            
+            // Check if the response object has a topic and actions (like the user's example)
+            if (responseObj.topic && responseObj.actions) {
+                const topic = responseObj.topic;
+                const actions = responseObj.actions;
+                
+                // Build a helpful response about the topic and actions
+                let response = `I can help you with ${topic.toLowerCase()}. `;
+                
+                if (Array.isArray(actions) && actions.length > 0) {
+                    response += `Here's what I can do: ${actions.join(', ')}.`;
+                }
+                
+                // Add summary if available from the full response
+                if (fullResponse.summary) {
+                    response += ` ${fullResponse.summary}`;
+                }
+                
+                return response.trim();
+            }
+            
+            // If it has a message or text field, use that
+            if (responseObj.message) {
+                return responseObj.message;
+            }
+            if (responseObj.text) {
+                return responseObj.text;
+            }
+            
+            // Fall back to using the full response to generate a meaningful message
+            return this.generateFallbackResponseFromJSON(fullResponse);
+            
+        } catch (error) {
+            console.error('[CHAT SIMULATOR] Error extracting response from object:', error);
+            return this.generateFallbackResponseFromJSON(fullResponse);
+        }
+    }
+
+    // Generate a helpful fallback response from JSON structure
+    generateFallbackResponseFromJSON(jsonData) {
+        try {
+            console.log('[CHAT SIMULATOR] Generating fallback response from JSON data');
+            
+            // Try to construct a meaningful response based on available data
+            let response = '';
+            
+            // Check for topic information
+            if (jsonData.interaction_details && jsonData.interaction_details.topic) {
+                response += `I can help you with ${jsonData.interaction_details.topic.toLowerCase()}. `;
+            }
+            
+            // Check for actions
+            if (jsonData.interaction_details && jsonData.interaction_details.actions && Array.isArray(jsonData.interaction_details.actions)) {
+                const actions = jsonData.interaction_details.actions;
+                if (actions.length > 0) {
+                    response += `I'll help you with the following: ${actions.join(', ')}. `;
+                }
+            }
+            
+            // Check for descriptions array
+            if (jsonData.descriptions && Array.isArray(jsonData.descriptions)) {
+                if (jsonData.descriptions.length > 0) {
+                    response += jsonData.descriptions[0] + ' ';
+                }
+            }
+            
+            // If we still don't have a good response, provide a generic helpful message
+            if (response.trim().length === 0) {
+                response = "I'm here to help you with your Lennar Homes inquiry. How can I assist you today?";
+            }
+            
+            return response.trim();
+            
+        } catch (error) {
+            console.error('[CHAT SIMULATOR] Error generating fallback response from JSON:', error);
+            return "I'm here to help you with your Lennar Homes inquiry. How can I assist you today?";
+        }
     }
 
     // Update interaction details in background (non-blocking)
@@ -1219,6 +1349,9 @@ Subtitle:`
                     // Generate LLM response
                     try {
                         const response = await this.generateLLMResponse(message);
+                        console.log('[CHAT SIMULATOR] Response received from generateLLMResponse:', response);
+                        console.log('[CHAT SIMULATOR] Response type:', typeof response);
+                        console.log('[CHAT SIMULATOR] Response length:', response?.length);
                         this.removeTypingIndicator();
                         this.addMessage(response, 'assistant');
                     } catch (error) {
