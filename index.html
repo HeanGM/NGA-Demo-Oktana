@@ -4723,6 +4723,7 @@ version: "1.0"`;
             const homeConstructionContent = document.getElementById('topic-1-content');
             const designCenterContent = document.getElementById('topic-2-content');
             const languageSettingsContent = document.getElementById('language-settings-content');
+            const languageSettingsTab = document.getElementById('language-settings-tab');
 
             if (simulatorTab) {
                 simulatorTab.addEventListener('click', function() {
@@ -4734,6 +4735,7 @@ version: "1.0"`;
                     homeConstructionTab.classList.remove('active');
                     designCenterTab.classList.remove('active');
                     systemMessagesTab.classList.remove('active');
+                    if (languageSettingsTab) languageSettingsTab.classList.remove('active');
                     
                     // Show simulator content, hide other content
                     simulatorContent.classList.add('active');
@@ -4883,7 +4885,6 @@ version: "1.0"`;
                     homeConstructionTab.classList.remove('active');
                     agentSummaryTab.classList.remove('active');
                     designCenterTab.classList.remove('active');
-                    const languageSettingsTab = document.getElementById('language-settings-tab');
                     if (languageSettingsTab) languageSettingsTab.classList.remove('active');
                     
                     // Show system messages content, hide other content
