@@ -553,8 +553,22 @@ class Simulator {
             if (cachedResponse && Date.now() - cachedResponse.timestamp < this.cacheTimeout) {
                 console.log('[CHAT SIMULATOR] Using cached response');
                 
-                // Return response FIRST so it appears in chat immediately
-                const responseToReturn = cachedResponse.data.response;
+                // Extract the actual response text from cached data
+                let responseToReturn;
+                const cachedRespField = cachedResponse.data.response;
+                console.log('[CHAT SIMULATOR] Cached response field:', cachedRespField);
+                console.log('[CHAT SIMULATOR] Cached response field type:', typeof cachedRespField);
+                
+                if (typeof cachedRespField === 'string') {
+                    responseToReturn = cachedRespField;
+                    console.log('[CHAT SIMULATOR] Using cached string response:', responseToReturn);
+                } else if (typeof cachedRespField === 'object') {
+                    responseToReturn = this.extractResponseFromObject(cachedRespField, cachedResponse.data);
+                    console.log('[CHAT SIMULATOR] Using cached extracted object response:', responseToReturn);
+                } else {
+                    responseToReturn = String(cachedRespField ?? '');
+                    console.log('[CHAT SIMULATOR] Using cached string-converted response:', responseToReturn);
+                }
                 
                 // Update other components AFTER returning response (non-blocking)
                 setTimeout(() => {
@@ -604,7 +618,12 @@ class Simulator {
             
             // Handle LLM gateway response format
             if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
-                const content = data.choices[0].message.content.trim();
+                // Normalize content: strip Markdown code fences and language hints
+                let content = data.choices[0].message.content.trim();
+                // Remove triple backtick code fences if present
+                if (content.startsWith('```')) {
+                    content = content.replace(/^```\w*\n/, '').replace(/\n```$/, '').trim();
+                }
                 console.log('[CHAT SIMULATOR] Raw LLM content:', content);
                 
                 try {
