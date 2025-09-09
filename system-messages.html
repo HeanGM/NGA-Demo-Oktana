@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Messages</title>
+    <link rel="stylesheet" href="slds-plus.css">
+    <style>
+        body {
+            font-family: var(--slds-g-font-family-base);
+            background-color: var(--slds-g-color-surface-1);
+            margin: 0;
+            padding: 0;
+            color: var(--slds-g-color-on-surface-3);
+            padding: 32px 80px;
+        }
+
+        .container {
+            margin: 0 auto;
+            max-width: 1024px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #396547;
+            border-radius: 4px;
+        }
+
+        .header-icon img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 590;
+            color: var(--slds-g-color-on-surface-2);
+            line-height: 32px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 590;
+            color: var(--slds-g-color-on-surface-2);
+            line-height: 28px;
+            margin-bottom: 8px;
+        }
+
+        .section-subtitle {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--slds-g-color-on-surface-1);
+            line-height: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: var(--slds-g-font-size-base);
+            font-weight: var(--slds-g-font-weight-4);
+            color: var(--slds-g-color-on-surface-1);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-textarea {
+            width: 100%;
+            min-height: 136px;
+            padding: 12px;
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            font-size: var(--slds-g-font-size-base);
+            background-color: var(--slds-g-color-surface-container-1);
+            color: var(--slds-g-color-on-surface-2);
+            resize: vertical;
+            font-family: inherit;
+            line-height: 18px;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--slds-g-color-border-accent-1);
+            box-shadow: 0 0 0 2px var(--slds-g-color-surface-1), 0 0 0 4px var(--slds-g-color-brand-base-15);
+        }
+
+        .form-textarea::placeholder {
+            color: var(--slds-g-color-on-surface-1);
+        }
+
+        .textarea-container {
+            position: relative;
+        }
+
+        .resize-handle {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 13px;
+            height: 13px;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%235c5c5c' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            cursor: nw-resize;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon">
+                <img src="img/Standard Icons/S/settings.svg" alt="Settings Icon">
+            </div>
+            <h1 class="header-title">System Messages</h1>
+        </div>
+
+        <!-- Welcome Message Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Welcome Message</h2>
+                <p class="section-subtitle">Tell your agent how to greet end users. A welcome message is sent at the beginning of each conversation.</p>
+            </div>
+            
+            <div class="form-group">
+                <div class="textarea-container">
+                    <textarea class="form-textarea" placeholder="Enter your welcome message here...">Hello! I'm your Lennar Customer Service representative. I'm here to help you with any questions about your home, construction progress, design selections, warranty service, or any other Lennar-related inquiries. How can I assist you today?</textarea>
+                    <div class="resize-handle"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Error Message</h2>
+                <p class="section-subtitle">Tell your agent how to respond when it encounters errors.</p>
+            </div>
+            
+            <div class="form-group">
+                <div class="textarea-container">
+                    <textarea class="form-textarea" placeholder="Enter your error message here...">I apologize, but I'm experiencing some technical difficulties at the moment. Please try again in a few moments, or if the issue persists, you can contact our support team directly at 1-800-LENNAR-1. Thank you for your patience.</textarea>
+                    <div class="resize-handle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas Mode JavaScript
+        console.log('[CANVAS] System Messages canvas mode initialized');
+
+        // Expose canvas functionality for external access
+        window.canvasMode = {
+            init: function() {
+                console.log('[CANVAS] System Messages canvas mode initialized');
+            },
+            
+            destroy: function() {
+                console.log('[CANVAS] System Messages canvas mode destroyed');
+            },
+            
+            getContent: function() {
+                return new Promise((resolve) => {
+                    // Collect form data
+                    const formData = {
+                        welcomeMessage: document.querySelectorAll('.form-textarea')[0].value,
+                        errorMessage: document.querySelectorAll('.form-textarea')[1].value
+                    };
+                    
+                    resolve({
+                        mode: 'canvas',
+                        content: formData
+                    });
+                });
+            },
+            
+            setContent: function(content) {
+                console.log('[CANVAS] Setting content:', content);
+                if (content && content.welcomeMessage) {
+                    document.querySelectorAll('.form-textarea')[0].value = content.welcomeMessage;
+                }
+                if (content && content.errorMessage) {
+                    document.querySelectorAll('.form-textarea')[1].value = content.errorMessage;
+                }
+            }
+        };
+
+        // Add interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-resize textareas
+            const textareas = document.querySelectorAll('.form-textarea');
+            textareas.forEach(textarea => {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = Math.max(136, this.scrollHeight) + 'px';
+                });
+            });
+
+            // Save content on change
+            textareas.forEach(textarea => {
+                textarea.addEventListener('blur', function() {
+                    console.log('Content saved:', this.value);
+                    // Here you can add auto-save functionality
+                });
+            });
+        });
+
+        // Tab management functionality
+        window.addEventListener('beforeunload', function(e) {
+            // Check if there are unsaved changes
+            const textareas = document.querySelectorAll('.form-textarea');
+            let hasChanges = false;
+            
+            textareas.forEach(textarea => {
+                if (textarea.value.trim() !== '') {
+                    hasChanges = true;
+                }
+            });
+            
+            if (hasChanges) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+            }
+        });
+    </script>
+</body>
+</html>
