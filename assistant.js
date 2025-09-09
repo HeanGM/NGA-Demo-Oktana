@@ -309,23 +309,26 @@ class AssistantPanel {
                 return;
             }
 
-            // Initialize step sequence tracking
-            this.initStepSequence(steps.length);
+            // Step 2: Execute each step with LLM-generated messages (skip the last step)
+            const stepsToShow = steps.slice(0, -1); // Remove the last step
+            
+            // Initialize step sequence tracking with the actual number of steps we'll show
+            this.initStepSequence(stepsToShow.length);
 
-            // Step 2: Execute each step with LLM-generated messages
-            for (let i = 0; i < steps.length; i++) {
-                const step = steps[i];
-                console.log(`[ASSISTANT] Executing step ${i + 1}/${steps.length}: ${step.action}`);
+            for (let i = 0; i < stepsToShow.length; i++) {
+                const step = stepsToShow[i];
+                console.log(`[ASSISTANT] Executing step ${i + 1}/${stepsToShow.length}: ${step.action}`);
                 
                 // Generate contextual step message via LLM
-                const stepMessage = await this.generateStepMessage(step, userMessage, i + 1, steps.length);
+                const stepMessage = await this.generateStepMessage(step, userMessage, i + 1, stepsToShow.length);
                 
                 // Display the step message
                 this.addStepMessage(stepMessage);
                 
-                // Brief delay between steps for better UX
-                if (i < steps.length - 1) {
-                    await this.delay(400);
+                // Random delay between steps for more natural feel
+                if (i < stepsToShow.length - 1) {
+                    const randomDelay = 500 + Math.random() * 1000; // 500ms to 1500ms
+                    await this.delay(randomDelay);
                 }
                     }
                     
@@ -648,23 +651,25 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
                 return;
             }
 
-            // Initialize step sequence tracking
-            this.initStepSequence(steps.length);
-
-            // Execute each step with canvas-aware messages
-            for (let i = 0; i < steps.length; i++) {
-                const step = steps[i];
-                console.log(`[ASSISTANT] Executing canvas step ${i + 1}/${steps.length}: ${step.action}`);
+            // Execute each step with canvas-aware messages (skip the last step)
+            const stepsToShow = steps.slice(0, -1); // Remove the last step
+            
+            // Initialize step sequence tracking with the actual number of steps we'll show
+            this.initStepSequence(stepsToShow.length);
+            for (let i = 0; i < stepsToShow.length; i++) {
+                const step = stepsToShow[i];
+                console.log(`[ASSISTANT] Executing canvas step ${i + 1}/${stepsToShow.length}: ${step.action}`);
                 
                 // Generate contextual canvas step message via LLM
-                const stepMessage = await this.generateStepMessage(step, userMessage, i + 1, steps.length, 'canvas');
+                const stepMessage = await this.generateStepMessage(step, userMessage, i + 1, stepsToShow.length, 'canvas');
                 
                 // Display the step message
                 this.addStepMessage(stepMessage);
                 
-                // Brief delay between steps for better UX
-                if (i < steps.length - 1) {
-                    await this.delay(500); // Faster for canvas operations
+                // Random delay between steps for more natural feel
+                if (i < stepsToShow.length - 1) {
+                    const randomDelay = 500 + Math.random() * 1000; // 500ms to 1500ms
+                    await this.delay(randomDelay);
                 }
             }
             
