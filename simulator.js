@@ -260,6 +260,30 @@ class Simulator {
         }
     }
 
+    getRetrievalDisplayText(retrieval) {
+        // If retrieval contains document-like information, show document name
+        if (retrieval && retrieval !== 'None' && retrieval !== 'No retrieval') {
+            // Check if it looks like a document name or contains document information
+            if (retrieval.toLowerCase().includes('document') || 
+                retrieval.toLowerCase().includes('policy') || 
+                retrieval.toLowerCase().includes('manual') || 
+                retrieval.toLowerCase().includes('guide') ||
+                retrieval.toLowerCase().includes('kb') ||
+                retrieval.toLowerCase().includes('knowledge') ||
+                retrieval.includes('.pdf') ||
+                retrieval.includes('.doc') ||
+                retrieval.includes('.txt')) {
+                return retrieval;
+            }
+            // For other types of retrieval, show a generic message with the source if appropriate
+            if (retrieval.length > 50) {
+                return retrieval.substring(0, 47) + '...';
+            }
+            return retrieval;
+        }
+        return 'No retrieval';
+    }
+
     async updateInteractionDetails(interactionDetails, summary = '', descriptions = null, subtitles = null) {
         this.currentInteractionDetails = interactionDetails;
         
@@ -375,7 +399,7 @@ class Simulator {
                                 <div class="step-label">Retrieval:</div>
                                 <div class="step-value">
                                     <div class="step-icon"><img src="img/Standard Icons/D/database.svg" alt="Database Icon"></div>
-                                    <span class="step-link" data-type="retrieval" data-value="${interactionDetails.retrieval}">${interactionDetails.retrieval}</span>
+                                    <span class="step-link" data-type="retrieval" data-value="${interactionDetails.retrieval}">${this.getRetrievalDisplayText(interactionDetails.retrieval)}</span>
                                 </div>
                             </div>
                         </div>
@@ -598,7 +622,7 @@ class Simulator {
                     messages: [
                         {
                             role: "system",
-                            content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step. IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
+                            content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step. The 'summary' field should describe what the customer inquired about and how the agent responded, including any information requested or actions taken. For example: 'The customer inquired about the status of their home project, but before responding, their email and home address was requested.' IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
                         },
                         {
                             role: "user",
