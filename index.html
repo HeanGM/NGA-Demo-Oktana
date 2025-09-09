@@ -5002,12 +5002,16 @@ version: "1.0"`;
                     }
                 }
                 
+                console.log('[TABS] After closing tab:', tabId, 'Visible tabs count:', visibleTabsCount, 'First visible tab:', firstVisibleTab?.id);
+                
                 // If no tabs are visible, or if this was the active tab, switch to another tab
                 if (visibleTabsCount === 0 || tab.classList.contains('active')) {
                     if (firstVisibleTab) {
+                        console.log('[TABS] Switching to first visible tab:', firstVisibleTab.id);
                         firstVisibleTab.click();
                     } else {
                         // If no other tabs are visible, default to simulator
+                        console.log('[TABS] No visible tabs found, defaulting to simulator');
                         const simulatorTab = document.getElementById('simulator-tab');
                         if (simulatorTab) {
                             simulatorTab.style.display = 'flex';
