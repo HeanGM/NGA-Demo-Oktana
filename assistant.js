@@ -86,8 +86,9 @@ class AssistantPanel {
         const isCanvasModification = await this.detectCanvasModification(message);
         
         if (isCanvasModification) {
-                // For canvas modifications, show contextual step-based progress
+                // For canvas modifications, show contextual step-based progress (handles LLM response internally)
                 await this.showCanvasStepBasedProgress(message);
+                return; // Exit early since canvas progress handles everything
         } else {
                 // For regular modification requests, show step-based progress
                 await this.showStepBasedProgress(message);
@@ -324,7 +325,7 @@ class AssistantPanel {
                 
                 // Brief delay between steps for better UX
                 if (i < steps.length - 1) {
-                    await this.delay(800);
+                    await this.delay(400);
                 }
                     }
                     
@@ -431,18 +432,18 @@ COMPLEX (4-5 steps):
             
             const contextExamples = context === 'canvas' 
                 ? [
-                    "Let's update your agent configuration - checking what sections exist for site visits.",
-                    "I can see we have basic service instructions but nothing specific about site visits. I think we need a dedicated section for client communication during visits.",
-                    "I'm designing this to cover arrival procedures, what clients should expect, and how to handle questions during the visit.",
-                    "Adding the new site visit communication instructions to the canvas now with specific guidance for different visit scenarios.",
-                    "Perfect! Now the agent will know exactly what to tell clients about their site visit experience."
+                    "Checking what's already in place for site visits.",
+                    "Need to add client communication guidance for the visit process.",
+                    "Organizing this into clear step-by-step instructions.",
+                    "Adding the new site visit instructions now.",
+                    "Done! The agent now has complete site visit guidance."
                 ]
                 : [
-                    "Got your request to add construction update instructions. Let me see what's already in place first.",
-                    "I can see we have basic project rules but nothing specific about construction updates. I think we need triggers for timeline questions and status requests.",
-                    "I'm designing this to cover common scenarios like schedule changes, material delays, and progress milestones.",
-                    "Adding the new construction update rules now with specific triggers for different types of client questions.",
-                    "Perfect! Now the agent will automatically share construction updates when clients ask about timelines or project status."
+                    "Looking at what's already implemented for construction updates.",
+                    "Need triggers for timeline questions and status requests.",
+                    "Designing this to cover schedule changes and delays.",
+                    "Adding the new construction update rules now.",
+                    "Perfect! The agent will now handle construction inquiries automatically."
                 ];
             
             const messagePrompt = `You are an AI assistant providing a brief, helpful progress update to the user.
@@ -453,16 +454,16 @@ Context:
 - Current step (${stepNumber}/${totalSteps}): ${step.action} - ${step.description}
 - This is a progress update, not the final response
 
-Generate a brief, stream-of-consciousness message (1 sentence max) that sounds like you're thinking out loud while working on the user's request.
+Generate a brief, concise message (1 short sentence) that shows your thinking progression.
 
-CRITICAL: Each step must be UNIQUELY different and show clear progression. Each step should have a distinct purpose:
-- Step 1 (discover): Focus on understanding what currently exists
-- Step 2 (analyze): Focus on what needs to change and why
-- Step 3 (design): Focus on specific approach and structure
-- Step 4 (implement): Focus on actual changes being made
-- Step 5 (validate): Focus on testing and finalizing
+CRITICAL: Each step must be UNIQUELY different and show clear progression. Keep messages SHORT and VARIED:
+- Step 1 (discover): What you're checking/looking at
+- Step 2 (analyze): What you found that needs to change
+- Step 3 (design): How you're organizing/structuring it
+- Step 4 (implement): What you're actually doing now
+- Step 5 (validate): Confirmation it's working
 
-Be very specific to what the user asked for and share your reasoning or ideas about it. Each step should build on the previous one with a completely different focus.
+Use different action words and avoid repetition. Be specific but concise.
 
 Examples of GOOD varied stream-of-consciousness thinking:
 ${contextExamples.map(ex => `- "${ex}"`).join('\n')}
@@ -663,8 +664,27 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
                 
                 // Brief delay between steps for better UX
                 if (i < steps.length - 1) {
-                    await this.delay(1000); // Slightly longer for canvas operations
+                    await this.delay(500); // Faster for canvas operations
                 }
+            }
+            
+            // Start LLM response immediately after step messages complete
+            console.log('[ASSISTANT] Step messages complete, starting LLM response immediately');
+            this.isProcessing = true;
+            try {
+                const response = await this.generateLLMResponse(userMessage);
+                
+                // Only add message if response is not null (canvas modifications handle their own messaging)
+                if (response !== null) {
+                    this.addMessage(response, 'assistant');
+                }
+                
+                // Collapse step sequence after the work is actually complete
+                this.collapseStepSequenceIfExists();
+            } catch (error) {
+                console.error('[ASSISTANT] Error generating LLM response after steps:', error);
+                this.addMessage("I've completed the analysis. Let me know if you need any adjustments!", 'assistant');
+                this.collapseStepSequenceIfExists();
             }
             
         } catch (error) {
