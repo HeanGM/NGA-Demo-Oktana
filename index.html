@@ -568,9 +568,6 @@
             flex-shrink: 0;
         }
 
-        .editor-tab .close-icon:hover {
-            background-color: rgba(0, 0, 0, 0.1);
-        }
 
         .editor-tabs .right-actions {
             display: flex;
@@ -3000,7 +2997,7 @@
                             <img src="img/Utility Icons/A/add.svg" alt="Add Icon">
                         </button>
                         <button class="action-button">
-                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon" class="close-icon">
                         </button>
                     </div>
                 </div>
@@ -3019,22 +3016,22 @@
                         <div class="editor-tab" id="simulator-tab" data-tab="simulator">
                             <img src="img/Utility Icons/P/play.svg" alt="Play Icon">
                             <span class="tab-text">Simulator</span>
-                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                            <img src="img/Utility Icons/C/chevrondown.svg" alt="Down Icon">
                         </div>
                         <div class="editor-tab active" id="agent-summary-tab" data-tab="agent-summary">
                             <img src="img/Standard Icons/D/display_text.svg" alt="Display Text Icon">
                             <span class="tab-text">Agent Summary</span>
-                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon" class="close-icon">
                         </div>
                         <div class="editor-tab" id="topic-1-tab" data-tab="topic-1" style="display: none;">
                             <img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon">
                             <span class="tab-text">Home Construction</span>
-                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon" class="close-icon">
                         </div>
                         <div class="editor-tab" id="topic-2-tab" data-tab="topic-2" style="display: none;">
                             <img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon">
                             <span class="tab-text">Design Center</span>
-                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon" class="close-icon">
                         </div>
                     </div>
                     <div class="right-actions">
@@ -4123,6 +4120,17 @@
 
 
 
+        // Function to move tab to end of container (for ordering by opening sequence)
+        function moveTabToEnd(tabElement) {
+            const tabsContainer = document.querySelector('.tabs-container');
+            if (tabsContainer && tabElement) {
+                // Remove tab from current position
+                tabElement.remove();
+                // Append to end (after all existing tabs)
+                tabsContainer.appendChild(tabElement);
+            }
+        }
+
         // Function to attach click handlers for file tree items
         function reattachFileTreeHandlers() {
             console.log('[FILE TREE] Attaching click handlers...');
@@ -4683,29 +4691,6 @@ version: "1.0"`;
                     return;
                 }
                 
-                // Special handling for simulator tab - it should always be available
-                if (tabId === 'simulator-tab') {
-                    console.log('[TABS] Simulator tab closed, but keeping it available');
-                    // Don't actually hide the simulator tab, just switch to another tab
-                    const allTabs = document.querySelectorAll('.editor-tab');
-                    let otherVisibleTab = null;
-                    
-                    for (let tabElement of allTabs) {
-                        const isVisible = tabElement.style.display !== 'none' && tabElement.id !== 'simulator-tab';
-                        if (isVisible) {
-                            otherVisibleTab = tabElement;
-                            break;
-                        }
-                    }
-                    
-                    if (otherVisibleTab) {
-                        otherVisibleTab.click();
-                    } else {
-                        // If no other tabs are visible, stay on simulator
-                        console.log('[TABS] No other tabs visible, staying on simulator');
-                    }
-                    return;
-                }
                 
                 // Hide the tab
                 tab.style.display = 'none';
@@ -4791,29 +4776,10 @@ version: "1.0"`;
                     });
                 }
                 
-                // Simulator tab close
-                const simulatorClose = document.querySelector('#simulator-tab .close-icon');
-                if (simulatorClose) {
-                    simulatorClose.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        closeTab('simulator-tab');
-                    });
-                }
             }
             
             // Initialize tab close listeners
             addTabCloseListeners();
-
-            // Function to move tab to end of container (for ordering by opening sequence)
-            function moveTabToEnd(tabElement) {
-                const tabsContainer = document.querySelector('.tabs-container');
-                if (tabsContainer && tabElement) {
-                    // Remove tab from current position
-                    tabElement.remove();
-                    // Append to end (after all existing tabs)
-                    tabsContainer.appendChild(tabElement);
-                }
-            }
 
             // Helper function to get current mode
             function getCurrentMode() {
