@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Center - Lennar Customer Service</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-size: 13px !important;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Canvas container - extends to full viewport */
+        .canvas-container {
+            width: 100%;
+            height: 100vh;
+            background-color: #ffffff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Editor content area - now takes full height */
+        .editor-content {
+            flex: 1;
+            padding: 24px 80px;
+            overflow-y: auto;
+            background-color: #ffffff;
+        }
+
+        /* Editor.js container - with strong overrides */
+        #editorjs {
+            background-color: #ffffff !important;
+            border: none !important;
+            outline: none !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            min-height: 400px !important;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Strong Editor.js style overrides to prevent SLDS interference */
+        .codex-editor {
+            border: none !important;
+            box-shadow: none !important;
+            background-color: #ffffff !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        .codex-editor__redactor {
+            padding: 0 !important;
+            background-color: #ffffff !important;
+        }
+
+        .ce-block__content {
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .ce-paragraph {
+            line-height: 1.6 !important;
+            color: #2c3e50 !important;
+            font-size: 13px !important;
+            margin-bottom: 16px !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        .ce-header {
+            color: #2c3e50 !important;
+            font-weight: 400 !important;
+            margin-bottom: 16px !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        .ce-list {
+            color: #2c3e50 !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        .ce-list__item {
+            line-height: 1.6 !important;
+            font-size: 13px !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        /* Override any SLDS rich text editor styles */
+        .slds-rich-text-editor,
+        .slds-rich-text-editor *,
+        .slds-rich-text-editor__textarea,
+        .slds-rich-text-editor__textarea * {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        /* Ensure Editor.js blocks are not affected by SLDS */
+        .ce-block,
+        .ce-block * {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            color: #2c3e50 !important;
+        }
+
+        /* Override any SLDS font family variables */
+        :root {
+            --slds-g-font-family-monospace: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        /* Error state */
+        .error {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: #dc3545;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .error button {
+            margin-top: 16px;
+            padding: 8px 16px;
+            background-color: #0070d2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .error button:hover {
+            background-color: #005fb2;
+        }
+
+
+
+        /* Ensure proper spacing and layout */
+        .ce-block__content {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .ce-block__content p {
+            margin: 0 0 16px 0 !important;
+            padding: 0 !important;
+        }
+
+        .ce-block__content p:last-child {
+            margin-bottom: 0 !important;
+        }
+
+
+
+        /* Ensure block positioning is correct */
+        .ce-block {
+            position: relative !important;
+        }
+
+
+
+        /* Ensure proper block structure */
+        .ce-block__content {
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+
+
+
+
+
+        /* Override SLDS styles that affect Editor.js content */
+        /* Headings - restore proper sizing and weight */
+        .ce-block__content h1,
+        .ce-block__content h2,
+        .ce-block__content h3,
+        .ce-block__content h4,
+        .ce-block__content h5,
+        .ce-block__content h6 {
+            font-weight: 550 !important;
+            margin: 0 0 16px 0 !important;
+            padding: 0 !important;
+            line-height: 1.2 !important;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .ce-block__content h1 {
+            font-size: 2rem !important;
+        }
+
+        .ce-block__content h2 {
+            font-size: 1.75rem !important;
+        }
+
+        .ce-block__content h3 {
+            font-size: 1.5rem !important;
+        }
+
+        .ce-block__content h4 {
+            font-size: 1.25rem !important;
+        }
+
+        .ce-block__content h5 {
+            font-size: 1.25rem !important;
+        }
+
+        .ce-block__content h6 {
+            font-size: 1rem !important;
+        }
+
+        /* Paragraphs - restore proper spacing */
+        .ce-block__content p {
+            margin: 0 0 16px 0 !important;
+            padding: 0 !important;
+            line-height: 1.6 !important;
+            font-size: 13px !important;
+        }
+
+        .ce-block__content p:last-child {
+            margin-bottom: 0 !important;
+        }
+
+        /* Lists - restore bullet points and proper spacing */
+        .ce-block__content ul,
+        .ce-block__content ol {
+            margin: 0 0 8px 0 !important;
+            padding: 0 0 0 8px !important;
+            list-style: disc !important;
+            font-size: 13px !important;
+        }
+
+        .ce-block__content ol {
+            list-style: decimal !important;
+        }
+
+        .ce-block__content li {
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1.6 !important;
+        }
+
+        .ce-block__content li:last-child {
+            margin-bottom: 0 !important;
+        }
+
+        /* Ensure parent list items with sub-items have proper bottom margin */
+        .ce-block__content li:has(> ul),
+        .ce-block__content li:has(> ol) {
+            margin-bottom: 8px !important;
+        }
+
+        .ce-block__content li:has(> ul) li,
+        .ce-block__content li:has(> ol) li {
+            margin-bottom: -4px !important;
+        }
+
+        /* Alternative approach for browsers that don't support :has() */
+        .ce-block__content li ul,
+        .ce-block__content li ol {
+            margin-top: 4px !important;
+        }
+
+        /* Mention Menu Styles */
+        .mention-menu {
+            position: absolute;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            min-width: 250px;
+        }
+
+        .mention-menu-group {
+            border-bottom: 1px solid #f0f0f0;
+            background: white;
+        }
+
+        .mention-menu-group:last-child {
+            border-bottom: none;
+        }
+
+        .mention-menu-items {
+            background: white;
+        }
+
+        /* Popover styles */
+        .mention-popover {
+            position: absolute;
+            background: #001642;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            max-width: 300px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            line-height: 1.4;
+            display: none;
+            left: calc(100% + 8px);
+            top: 0;
+        }
+
+        .mention-popover-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mention-popover-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .mention-popover-description {
+            color: #E5E5E5;
+            font-size: 12px;
+        }
+
+        .mention-menu-group-header {
+            padding: 8px 12px;
+            font-weight: 600;
+            color: #03234D;
+            font-size: 11px;
+            text-transform: capitalize;
+            position: sticky;
+            top: 0;
+            background: #f8f9fa;
+            z-index: 1;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .mention-menu-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.15s ease;
+        }
+
+        .mention-menu-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .mention-menu-item.selected {
+            background-color: #e3f2fd;
+        }
+
+        .mention-menu-item-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .mention-menu-item-text {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mention-menu-item-type {
+            font-size: 11px;
+            color: #6c757d;
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: auto;
+        }
+
+        code.inline-code {
+            background-color: #EDF4FF;
+            padding: 0px 6px 0px 4px !important;
+            border-radius: 99px !important;
+            font-size: 13px !important;
+            font-weight: 550 !important;
+            color: #0250D9 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        code.inline-code img {
+            width: 13px !important;
+            height: 13px;
+            border-radius: 100%;
+        }
+
+        code.inline-code:hover {
+            background-color: #D6E6FF !important;
+            cursor: pointer !important;
+        }
+        
+        code.inline-code .down-icon {
+            cursor: pointer !important;
+        }
+
+        /* Diff visualization styles */
+        .ce-block.diff-added {
+            background-color: #DEF9F3 !important;
+            border-left: 3px solid #03B4A7 !important;
+            margin-left: -3px !important;
+            animation: diffFadeIn 0.5s ease-in-out;
+        }
+
+
+        .ce-block.diff-removed {
+            background-color: #FDDDE3 !important;
+            border-left: 3px solid #B60554 !important;
+            margin-left: -3px !important;
+            animation: diffFadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes diffFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Diff indicator badges */
+        .diff-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            z-index: 10;
+        }
+
+        .diff-indicator.added {
+            background-color: #0B827C;
+            color: white !important;
+        }
+
+
+        .diff-indicator.removed {
+            background-color: #B60554;
+            color: white !important;
+        }
+
+        /* Ensure Editor.js content uses the same font as the rest of the app */
+        .ce-block__content * {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+
+        .cdx-list__item-content {
+            display: inline-flex !important;
+        }
+
+        .ce-block--selected .ce-block__content {
+            background-color: #f5f5f5 !important;
+        }
+
+        .ce-block__content,
+        .ce-block,
+        .codex-editor__redactor,
+        .ce-toolbar__content {
+            max-width: var(--block-width); /* Or a fixed value like 780px */
+            width: var(--block-width);
+            margin: 0 auto; /* For centering */
+        }
+    </style>
+</head>
+<body>
+    <div class="canvas-container">
+        <!-- Editor Content - now takes full height -->
+        <div class="editor-content">
+            <div id="editorjs">
+                <div class="loading">Loading Editor.js...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Tools -->
+    <!--
+     You can upload Tools to your project's directory and connect them by relative links.
+
+     Also you can load each Tool from CDN or use NPM/Yarn packages.
+
+     Read more at Tools Connection doc:
+     https://editorjs.io/getting-started#tools-connection
+     -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/header@latest"></script><!-- Header -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/simple-image@latest"></script><!-- Image -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@latest"></script><!-- Delimiter -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/list@latest"></script><!-- List -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/checklist@latest"></script><!-- Checklist -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/quote@latest"></script><!-- Quote -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/code@latest"></script><!-- Code -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/embed@latest"></script><!-- Embed -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/table@latest"></script><!-- Table -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/link@latest"></script><!-- Link -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/warning@latest"></script><!-- Warning -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/marker@latest"></script><!-- Marker -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/inline-code@latest"></script><!-- Inline Code -->
+
+    <!-- Load Editor.js's Core -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@latest"></script>
+
+    <script>
+        let editor = null;
+        let mentionMenu = null;
+        let mentionMenuVisible = false;
+        let selectedMentionIndex = 0;
+        let lastCursorPosition = null;
+        let lastEditableElement = null;
+        let mentionPopover = null;
+        let popoverTimeout = null;
+        let hasShownFirstTooltip = false;
+
+        // Mention data from af-script.yaml
+        const mentionData = {
+            topics: [
+                { name: 'Home Construction', value: 'home_construction', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle home construction, building progress, and construction-related requests' },
+                { name: 'Design Center', value: 'design_center', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle design selections, upgrades, and customization options' },
+                { name: 'Warranty Service', value: 'warranty_service', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle warranty claims and home service requests' },
+                { name: 'Financing Options', value: 'financing_options', icon: 'img/Standard Icons/T/topic2.svg', description: 'Provide information about financing, loans, and payment options' },
+                { name: 'Community Information', value: 'community_information', icon: 'img/Standard Icons/T/topic2.svg', description: 'Provide information about Lennar communities and neighborhoods' },
+                { name: 'Home Features', value: 'home_features', icon: 'img/Standard Icons/T/topic2.svg', description: 'Provide information about home features, amenities, and specifications' },
+                { name: 'Billing Questions', value: 'billing_questions', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle billing inquiries and payment questions' },
+                { name: 'General Inquiries', value: 'general_inquiries', icon: 'img/Standard Icons/T/topic2.svg', description: 'Answer general questions about Lennar policies and services' },
+                { name: 'Emergency Assistance', value: 'emergency_assistance', icon: 'img/Standard Icons/T/topic2.svg', description: 'Handle emergency situations and urgent assistance requests' },
+                { name: 'Off Topic', value: 'Off_Topic', icon: 'img/Standard Icons/T/topic2.svg', description: 'Redirect off-topic discussions to home construction services' }
+            ],
+            actions: [
+                { name: 'Get Construction Progress', value: 'Get_Construction_Progress', icon: 'img/Standard Icons/F/flow.svg', description: 'Get current construction progress and timeline updates' },
+                { name: 'Schedule Site Visit', value: 'Schedule_Site_Visit', icon: 'img/Standard Icons/F/flow.svg', description: 'Schedule construction site visits and walkthroughs' },
+                { name: 'Update Home Preferences', value: 'Update_Home_Preferences', icon: 'img/Standard Icons/F/flow.svg', description: 'Update home customization preferences and special requests' },
+                { name: 'Get Design Options', value: 'Get_Design_Options', icon: 'img/Standard Icons/F/flow.svg', description: 'Get available design center options and upgrades' },
+                { name: 'Schedule Design Appointment', value: 'Schedule_Design_Appointment', icon: 'img/Standard Icons/F/flow.svg', description: 'Schedule design center appointments and consultations' },
+                { name: 'Get Upgrade Pricing', value: 'Get_Upgrade_Pricing', icon: 'img/Standard Icons/F/flow.svg', description: 'Get pricing information for home upgrades and options' },
+                { name: 'Submit Warranty Request', value: 'Submit_Warranty_Request', icon: 'img/Standard Icons/F/flow.svg', description: 'Submit warranty service requests and claims' },
+                { name: 'Schedule Warranty Service', value: 'Schedule_Warranty_Service', icon: 'img/Standard Icons/F/flow.svg', description: 'Schedule warranty service appointments and repairs' },
+                { name: 'Get Warranty Information', value: 'Get_Warranty_Information', icon: 'img/Standard Icons/F/flow.svg', description: 'Get warranty coverage information and terms' },
+                { name: 'Get Financing Options', value: 'Get_Financing_Options', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about financing and loan options' },
+                { name: 'Calculate Payment', value: 'Calculate_Payment', icon: 'img/Standard Icons/F/flow.svg', description: 'Calculate monthly payments and financing scenarios' },
+                { name: 'Get Pre-Approval', value: 'Get_Pre_Approval', icon: 'img/Standard Icons/F/flow.svg', description: 'Get pre-approval for financing and loan applications' },
+                { name: 'Get Community Information', value: 'Get_Community_Information', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about Lennar communities and neighborhoods' },
+                { name: 'Get School Information', value: 'Get_School_Information', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about local schools and education options' },
+                { name: 'Get Neighborhood Amenities', value: 'Get_Neighborhood_Amenities', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about neighborhood amenities and features' },
+                { name: 'Get Home Features', value: 'Get_Home_Features', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about home features and specifications' },
+                { name: 'Get Floor Plans', value: 'Get_Floor_Plans', icon: 'img/Standard Icons/F/flow.svg', description: 'Get floor plans and home layout information' },
+                { name: 'Get Energy Efficiency', value: 'Get_Energy_Efficiency', icon: 'img/Standard Icons/F/flow.svg', description: 'Get information about energy-efficient features and certifications' },
+                { name: 'Get Home Billing', value: 'Get_Home_Billing', icon: 'img/Standard Icons/F/flow.svg', description: 'Get home purchase billing information and charges' },
+                { name: 'Process Payment', value: 'Process_Payment', icon: 'img/Standard Icons/F/flow.svg', description: 'Process payments and handle billing adjustments' },
+                { name: 'Dispute Charge', value: 'Dispute_Charge', icon: 'img/Standard Icons/F/flow.svg', description: 'Handle charge disputes and billing corrections' },
+                { name: 'Emergency Contact', value: 'Emergency_Contact', icon: 'img/Standard Icons/F/flow.svg', description: 'Contact emergency services or construction site security' },
+                { name: 'Construction Emergency', value: 'Construction_Emergency', icon: 'img/Standard Icons/F/flow.svg', description: 'Handle construction-related emergencies and urgent issues' }
+            ]
+        };
+
+        // Simple initialization function
+        function initEditor() {
+            console.log('[EDITOR] Starting initialization...');
+            
+            // Check if EditorJS and required plugins are available
+            if (typeof EditorJS === 'undefined') {
+                console.error('[EDITOR] EditorJS not loaded');
+                document.getElementById('editorjs').innerHTML = `
+                    <div class="error">
+                        <div>EditorJS not loaded</div>
+                        <button onclick="location.reload()">Reload Page</button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Debug: Log available plugins
+            console.log('[EDITOR] Checking available plugins...');
+            console.log('EditorJS:', typeof EditorJS !== 'undefined');
+            console.log('Header:', typeof Header !== 'undefined');
+            console.log('List:', typeof List !== 'undefined');
+            console.log('EditorjsList:', typeof EditorjsList !== 'undefined');
+            console.log('Delimiter:', typeof Delimiter !== 'undefined');
+            console.log('SimpleImage:', typeof SimpleImage !== 'undefined');
+            console.log('Checklist:', typeof Checklist !== 'undefined');
+            console.log('Quote:', typeof Quote !== 'undefined');
+            console.log('CodeTool:', typeof CodeTool !== 'undefined');
+            console.log('Embed:', typeof Embed !== 'undefined');
+            console.log('Table:', typeof Table !== 'undefined');
+            console.log('Warning:', typeof Warning !== 'undefined');
+            console.log('InlineCode:', typeof InlineCode !== 'undefined');
+            console.log('Marker:', typeof Marker !== 'undefined');
+
+            // Check for essential plugins only
+            if (typeof EditorJS === 'undefined') {
+                console.error('[EDITOR] EditorJS core not loaded');
+                document.getElementById('editorjs').innerHTML = `
+                    <div class="error">
+                        <div>Editor.js core not loaded</div>
+                        <button onclick="location.reload()">Reload Page</button>
+                    </div>
+                `;
+                return;
+            }
+
+            console.log('[EDITOR] All plugins found, initializing...');
+
+            // Clear loading message
+            document.getElementById('editorjs').innerHTML = '';
+
+            // Initialize with new default blocks
+            editor = new EditorJS({
+                holder: 'editorjs',
+                placeholder: 'Start writing your design center configuration...',
+                tools: {
+                    // Inline tools must be defined first
+                    ...(typeof InlineCode !== 'undefined' && {
+                        'inline-code': {
+                            class: InlineCode,
+                            sanitize: false  // Completely disable sanitization for inline-code to preserve images
+                        }
+                    }),
+                    ...(typeof Marker !== 'undefined' && {
+                        marker: {
+                            class: Marker,
+                            sanitize: {
+                                mark: {
+                                    class: true
+                                }
+                            }
+                        }
+                    }),
+                    
+                    // Default paragraph tool with proper sanitize config
+                    paragraph: {
+                        inlineToolbar: ['marker', 'inline-code'],
+                        sanitize: {
+                            text: {
+                                b: true,
+                                i: true,
+                                code: {
+                                    class: true
+                                },
+                                img: {
+                                    src: true,
+                                    alt: true,
+                                    class: true
+                                },
+                                mark: {
+                                    class: true
+                                }
+                            }
+                        }
+                    },
+                    
+                    // Block tools
+                    ...(typeof Header !== 'undefined' && {
+                        header: {
+                            class: Header,
+                            inlineToolbar: ['marker', 'inline-code'],
+                            sanitize: {
+                                level: true,
+                                text: {
+                                    b: true,
+                                    i: true,
+                                    code: {
+                                        class: true
+                                    },
+                                    img: {
+                                        src: true,
+                                        alt: true,
+                                        class: true
+                                    },
+                                    mark: {
+                                        class: true
+                                    }
+                                }
+                            }
+                        }
+                    }),
+                    ...(typeof EditorjsList !== 'undefined' && {
+                        list: {
+                            class: EditorjsList,
+                            inlineToolbar: ['marker', 'inline-code'],
+                            config: {
+                                defaultStyle: 'unordered'
+                            },
+                            sanitize: {
+                                style: true,
+                                items: {
+                                    content: {
+                                        b: true,
+                                        i: true,
+                                        code: {
+                                            class: true,
+                                            img: {
+                                                src: true,
+                                                alt: true,
+                                                class: true,
+                                                style: true
+                                            }
+                                        },
+                                        img: {
+                                            src: true,
+                                            alt: true,
+                                            class: true,
+                                            style: true
+                                        },
+                                        mark: {
+                                            class: true
+                                        }
+                                    },
+                                    meta: true
+                                }
+                            }
+                        }
+                    }),
+                    ...(typeof Checklist !== 'undefined' && {
+                        checklist: {
+                            class: Checklist,
+                            inlineToolbar: ['marker', 'inline-code'],
+                            sanitize: {
+                                items: {
+                                    text: {
+                                        b: true,
+                                        i: true,
+                                        code: {
+                                            class: true,
+                                            img: {
+                                                src: true,
+                                                alt: true,
+                                                class: true,
+                                                style: true
+                                            }
+                                        },
+                                        img: {
+                                            src: true,
+                                            alt: true,
+                                            class: true,
+                                            style: true
+                                        },
+                                        mark: {
+                                            class: true
+                                        }
+                                    },
+                                    checked: true
+                                }
+                            }
+                        }
+                    }),
+                    ...(typeof Quote !== 'undefined' && {
+                        quote: {
+                            class: Quote,
+                            inlineToolbar: ['marker', 'inline-code'],
+                            config: {
+                                quotePlaceholder: 'Enter a quote',
+                                captionPlaceholder: 'Quote\'s author'
+                            },
+                            sanitize: {
+                                text: {
+                                    b: true,
+                                    i: true,
+                                    code: {
+                                        class: true
+                                    },
+                                    mark: {
+                                        class: true
+                                    }
+                                },
+                                caption: {
+                                    b: true,
+                                    i: true,
+                                    mark: {
+                                        class: true
+                                    }
+                                }
+                            }
+                        }
+                    }),
+                    ...(typeof CodeTool !== 'undefined' && {
+                        code: {
+                            class: CodeTool,
+                            config: {
+                                placeholder: 'Enter a code'
+                            },
+                            sanitize: {
+                                code: true
+                            }
+                        }
+                    }),
+                    ...(typeof Delimiter !== 'undefined' && {
+                        delimiter: {
+                            class: Delimiter,
+                            sanitize: {}
+                        }
+                    }),
+                    ...(typeof Embed !== 'undefined' && {
+                        embed: {
+                            class: Embed,
+                            config: {
+                                services: {
+                                    youtube: true,
+                                    coub: true
+                                }
+                            },
+                            sanitize: {
+                                service: true,
+                                source: true,
+                                embed: true,
+                                width: true,
+                                height: true,
+                                caption: {
+                                    b: true,
+                                    i: true,
+                                    mark: {
+                                        class: true
+                                    }
+                                }
+                            }
+                        }
+                    }),
+                    ...(typeof Table !== 'undefined' && {
+                        table: {
+                            class: Table,
+                            inlineToolbar: ['marker', 'inline-code'],
+                            config: {
+                                rows: 2,
+                                cols: 3
+                            },
+                            sanitize: {
+                                withHeadings: true,
+                                content: {
+                                    '*': {
+                                        b: true,
+                                        i: true,
+                                        code: {
+                                            class: true
+                                        },
+                                        mark: {
+                                            class: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }),
+                    ...(typeof Warning !== 'undefined' && {
+                        warning: {
+                            class: Warning,
+                            inlineToolbar: ['marker', 'inline-code'],
+                            config: {
+                                titlePlaceholder: 'Title',
+                                messagePlaceholder: 'Message'
+                            },
+                            sanitize: {
+                                title: {
+                                    b: true,
+                                    i: true,
+                                    mark: {
+                                        class: true
+                                    }
+                                },
+                                message: {
+                                    b: true,
+                                    i: true,
+                                    code: {
+                                        class: true
+                                    },
+                                    mark: {
+                                        class: true
+                                    }
+                                }
+                            }
+                        }
+                    }),
+                    ...(typeof SimpleImage !== 'undefined' && {
+                        image: {
+                            class: SimpleImage,
+                            config: {
+                                placeholder: 'Paste image URL'
+                            },
+                            sanitize: {
+                                url: true,
+                                caption: {
+                                    b: true,
+                                    i: true,
+                                    mark: {
+                                        class: true
+                                    }
+                                }
+                            }
+                        }
+                    })
+                },
+                // Add comprehensive global sanitization config
+                sanitizer: {
+                    p: {
+                        b: true,
+                        i: true,
+                        code: {
+                            class: true
+                        },
+                        img: {
+                            src: true,
+                            alt: true,
+                            class: true,
+                            style: true
+                        },
+                        mark: {
+                            class: true
+                        }
+                    },
+                    div: {
+                        class: true
+                    },
+                    code: {
+                        class: true,
+                        img: {
+                            src: true,
+                            alt: true,
+                            class: true,
+                            style: true
+                        }
+                    },
+                    img: {
+                        src: true,
+                        alt: true,
+                        class: true,
+                        style: true
+                    },
+                    mark: {
+                        class: true
+                    },
+                    b: true,
+                    i: true,
+                    strong: true,
+                    em: true
+                },
+                // Add fallback for tools without explicit sanitize config
+                defaultBlock: 'paragraph',
+                data: {
+                    blocks: [
+                        {
+                            type: "header",
+                            data: {
+                                text: '<img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">Design Center',
+                                level: 1
+                            }
+                        },
+                        {
+                            type: 'paragraph',
+                            data: {
+                                text: 'This topic covers all aspects of design center services, including design selections, upgrades, and customization options. You can explore available design options, schedule design center appointments, and get pricing information for home upgrades. We provide detailed information about flooring options, cabinet styles, paint colors, appliance upgrades, and other customization choices. If you have questions about design center hours, what to bring to appointments, or want to understand the selection process, this is the right place. Our team can also help you coordinate design decisions with your construction timeline and budget. We aim to make your home truly yours through our comprehensive design services. For any design-related requests or appointments, please select this topic.'
+                            }
+                        },
+                        {
+                            type: "header",
+                            data: {
+                                text: "Topic Instructions",
+                                level: 4
+                            }
+                        },
+                        {
+                            type: 'list',
+                            data: {
+                                style: 'unordered',
+                                items: [
+                                    {
+                                        content: 'You are handling design center appointments and customization for Lennar Homes.',
+                                        meta: {},
+                                        items: []
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            type: 'list',
+                            data: {
+                                style: 'unordered',
+                                items: [
+                                    {
+                                        content: 'For design appointments:',
+                                        meta: {},
+                                        items: [
+                                            {
+                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Get Design Options" />Get Design Options<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to show available upgrades and options',
+                                                meta: {},
+                                                items: []
+                                            },
+                                            {
+                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Schedule Design Appointment" />Schedule Design Appointment<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to book design consultations',
+                                                meta: {},
+                                                items: []
+                                            },
+                                            {
+                                                content: 'Confirm appointment details and provide confirmation number',
+                                                meta: {},
+                                                items: []
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            type: 'list',
+                            data: {
+                                style: 'unordered',
+                                items: [
+                                    {
+                                        content: 'For upgrade pricing:',
+                                        meta: {},
+                                        items: [
+                                            {
+                                                content: 'Use <code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Get Upgrade Pricing" />Get Upgrade Pricing<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code> to provide pricing information',
+                                                meta: {},
+                                                items: []
+                                            },
+                                            {
+                                                content: 'Explain payment options and financing available',
+                                                meta: {},
+                                                items: []
+                                            },
+                                            {
+                                                content: 'Provide clear information about design center hours, location, and what to bring',
+                                                meta: {},
+                                                items: []
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            type: 'list',
+                            data: {
+                                style: 'unordered',
+                                items: [
+                                    {
+                                        content: 'Always ask about style preferences, budget, and timeline.',
+                                        meta: {},
+                                        items: []
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            type: 'list',
+                            data: {
+                                style: 'unordered',
+                                items: [
+                                    {
+                                        content: 'Always be courteous, confirm details, and provide clear information about design center services.',
+                                        meta: {},
+                                        items: []
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            type: "header",
+                            data: {
+                                text: "Available Actions",
+                                level: 4
+                            }
+                        },
+                        {
+                            type: 'list',
+                            data: {
+                                style: 'unordered',
+                                items: [
+                                    {
+                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Get Design Options" />Get Design Options<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
+                                        meta: {},
+                                        items: []
+                                    },
+                                    {
+                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Schedule Design Appointment" />Schedule Design Appointment<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
+                                        meta: {},
+                                        items: []
+                                    },
+                                    {
+                                        content: '<code class="inline-code"><img src="img/Standard Icons/F/flow.svg" alt="Get Upgrade Pricing" />Get Upgrade Pricing<img src="img/Utility Icons/D/down.svg" alt="Down Icon" /></code>',
+                                        meta: {},
+                                        items: []
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                onReady: function() {
+                    console.log('[EDITOR] Editor is ready');
+                    // Setup mention detection after editor is ready
+                    setTimeout(() => {
+                        setupMentionDetection();
+                    }, 100);
+                },
+                onChange: function(api, event) {
+                    console.log('[EDITOR] Content changed', event);
+                }
+            });
+
+            console.log('[EDITOR] Editor initialized successfully');
+        }
+
+        // Wait for page to load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                console.log('[EDITOR] DOM loaded, initializing...');
+                // Give scripts a moment to load
+                setTimeout(initEditor, 500);
+                // Also setup mention detection independently
+                setTimeout(setupMentionDetection, 1000);
+            });
+        } else {
+            console.log('[EDITOR] DOM already loaded, initializing...');
+            setTimeout(initEditor, 500);
+            // Also setup mention detection independently
+            setTimeout(setupMentionDetection, 1000);
+        }
+
+        // Canvas Mode JavaScript
+        console.log('[CANVAS] Canvas mode initialized');
+
+        // Expose canvas functionality for external access
+        window.canvasMode = {
+            originalBlocks: null,
+            
+            init: function() {
+                console.log('[CANVAS] Canvas mode initialized');
+            },
+            
+            destroy: function() {
+                console.log('[CANVAS] Canvas mode destroyed');
+            },
+            
+            getContent: function() {
+                return new Promise((resolve) => {
+                    if (editor) {
+                        editor.save().then((outputData) => {
+                            resolve({
+                                mode: 'canvas',
+                                content: outputData
+                            });
+                        }).catch(() => {
+                            resolve({
+                                mode: 'canvas',
+                                content: { blocks: [] }
+                            });
+                        });
+                    } else {
+                        resolve({
+                            mode: 'canvas',
+                            content: { blocks: [] }
+                        });
+                    }
+                });
+            },
+            
+            setContent: function(content) {
+                console.log('[CANVAS] Setting content:', content);
+                if (editor && content && content.blocks) {
+                    this.originalBlocks = null; // Clear diff state
+                    this.clearDiffHighlights();
+                    
+                    // CRITICAL: Ensure topic icons are preserved in block data before rendering
+                    this.ensureTopicIconInBlockData(content.blocks);
+                    
+                    editor.render(content).then(() => {
+                        // Ensure images are preserved in regular content setting too
+                        setTimeout(() => {
+                            this.ensureInlineCodeImages();
+                            // CRITICAL: Ensure topic icon is preserved in header blocks
+                            this.ensureTopicIconPreservation();
+                        }, 100);
+                    });
+                }
+            },
+            
+            setContentWithDiff: function(newContent, originalContent) {
+                console.log('[CANVAS] Setting content with diff visualization (removed/added pairs)');
+                if (!editor || !newContent || !newContent.blocks) {
+                    return;
+                }
+                
+                this.originalBlocks = originalContent ? originalContent.blocks : null;
+                
+                // CRITICAL: Ensure topic icons are preserved in block data before diff creation
+                this.ensureTopicIconInBlockData(newContent.blocks);
+                
+                // Create content with explicit removed/added pairs
+                const diffContent = this.createDiffContent(newContent.blocks, originalContent ? originalContent.blocks : []);
+                
+                // Debug: Check for img tags in the content before rendering
+                console.log('[CANVAS] Debugging img tags before render:');
+                diffContent.blocks.forEach((block, index) => {
+                    if (block.type === 'list' && block.data && block.data.items) {
+                        block.data.items.forEach((item, itemIndex) => {
+                            if (item.content && item.content.includes('<img')) {
+                                console.log(`[CANVAS] Block ${index}, Item ${itemIndex} has img tags:`, item.content);
+                            }
+                            if (item.items) {
+                                item.items.forEach((subItem, subIndex) => {
+                                    if (subItem.content && subItem.content.includes('<img')) {
+                                        console.log(`[CANVAS] Block ${index}, Item ${itemIndex}, SubItem ${subIndex} has img tags:`, subItem.content);
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+                
+                // Render the diff content
+                editor.render(diffContent).then(() => {
+                    // Debug: Check if img tags are still there after render
+                    console.log('[CANVAS] Checking img tags after render:');
+                    setTimeout(() => {
+                        // Force-restore images in all inline-code elements
+                        this.ensureInlineCodeImages();
+                        
+                        // CRITICAL: Ensure topic icon is preserved in header blocks
+                        this.ensureTopicIconPreservation();
+                        
+                        const codeElements = document.querySelectorAll('#editorjs code.inline-code');
+                        codeElements.forEach((codeEl, index) => {
+                            const imgTags = codeEl.querySelectorAll('img');
+                            console.log(`[CANVAS] Code element ${index} has ${imgTags.length} img tags:`, codeEl.innerHTML);
+                        });
+                        
+                        // Apply diff indicators to the rendered blocks
+                        this.applyDiffIndicators();
+                    }, 100); // Small delay to ensure DOM is updated
+                }).catch(error => {
+                    console.error('[CANVAS] Error rendering content with diff:', error);
+                });
+            },
+            
+            createDiffContent: function(newBlocks, originalBlocks) {
+                console.log('[CANVAS] Creating diff content with removed/added pairs');
+                const diffBlocks = [];
+                this.diffTypeMap = new Map(); // Store diff types separately
+                
+                // Create a position-aware diff that maintains order
+                const maxLength = Math.max(newBlocks.length, originalBlocks.length);
+                const processedNew = new Set();
+                const processedOrig = new Set();
+                
+                // Process blocks in order to maintain positioning
+                for (let i = 0; i < maxLength; i++) {
+                    const newBlock = i < newBlocks.length ? newBlocks[i] : null;
+                    const origBlock = i < originalBlocks.length ? originalBlocks[i] : null;
+                    
+                    if (newBlock && origBlock) {
+                        // Both blocks exist at this position
+                        const areEqual = this.blocksEqual(origBlock, newBlock);
+                        console.log(`[CANVAS] Position ${i} comparison:`, {
+                            origType: origBlock.type,
+                            newType: newBlock.type,
+                            areEqual: areEqual,
+                            origData: JSON.stringify(origBlock.data).substring(0, 100),
+                            newData: JSON.stringify(newBlock.data).substring(0, 100)
+                        });
+                        
+                        if (areEqual) {
+                            // Blocks are identical - unchanged
+                            console.log(`[CANVAS] Position ${i}: UNCHANGED`);
+                            const blockIndex = diffBlocks.length;
+                            diffBlocks.push(newBlock);
+                            this.diffTypeMap.set(blockIndex, 'unchanged');
+                            processedNew.add(i);
+                            processedOrig.add(i);
+                        } else {
+                            // Blocks are different - show removed then added
+                            console.log(`[CANVAS] Position ${i}: MODIFIED`);
+                            
+                            // Add removed version (original)
+                            const removedIndex = diffBlocks.length;
+                            diffBlocks.push(origBlock);
+                            this.diffTypeMap.set(removedIndex, 'removed');
+                            
+                            // Add added version (new)
+                            const addedIndex = diffBlocks.length;
+                            diffBlocks.push(newBlock);
+                            this.diffTypeMap.set(addedIndex, 'added');
+                            
+                            processedNew.add(i);
+                            processedOrig.add(i);
+                        }
+                    } else if (newBlock && !origBlock) {
+                        // New block added at this position
+                        console.log(`[CANVAS] Position ${i}: NEW BLOCK ADDED`);
+                        const blockIndex = diffBlocks.length;
+                        diffBlocks.push(newBlock);
+                        this.diffTypeMap.set(blockIndex, 'added');
+                        processedNew.add(i);
+                    } else if (!newBlock && origBlock) {
+                        // Original block removed at this position
+                        console.log(`[CANVAS] Position ${i}: BLOCK REMOVED`);
+                        const blockIndex = diffBlocks.length;
+                        diffBlocks.push(origBlock);
+                        this.diffTypeMap.set(blockIndex, 'removed');
+                        processedOrig.add(i);
+                    }
+                }
+                
+                // Handle any remaining unprocessed blocks (shouldn't happen with the above logic, but just in case)
+                newBlocks.forEach((newBlock, index) => {
+                    if (!processedNew.has(index)) {
+                        console.log(`[CANVAS] Unprocessed new block ${index}: ADDED`);
+                        const blockIndex = diffBlocks.length;
+                        diffBlocks.push(newBlock);
+                        this.diffTypeMap.set(blockIndex, 'added');
+                    }
+                });
+                
+                originalBlocks.forEach((origBlock, index) => {
+                    if (!processedOrig.has(index)) {
+                        console.log(`[CANVAS] Unprocessed original block ${index}: REMOVED`);
+                        const blockIndex = diffBlocks.length;
+                        diffBlocks.push(origBlock);
+                        this.diffTypeMap.set(blockIndex, 'removed');
+                    }
+                });
+                
+                console.log(`[CANVAS] Created diff content with ${diffBlocks.length} blocks`);
+                console.log(`[CANVAS] Diff type map:`, Array.from(this.diffTypeMap.entries()));
+                return { blocks: diffBlocks };
+            },
+            
+            applyDiffIndicators: function() {
+                console.log('[CANVAS] Applying diff indicators to rendered blocks');
+                
+                setTimeout(() => {
+                    const editorBlocks = document.querySelectorAll('.ce-block');
+                    console.log('[CANVAS] Found editor blocks:', editorBlocks.length);
+                    console.log('[CANVAS] Diff type map entries:', Array.from(this.diffTypeMap?.entries() || []));
+                    
+                    // Clear any existing indicators first
+                    this.clearDiffHighlights();
+                    
+                    // Apply diff indicators using our stored diff type map
+                    if (this.diffTypeMap) {
+                        editorBlocks.forEach((blockElement, index) => {
+                            const diffType = this.diffTypeMap.get(index);
+                            if (diffType && diffType !== 'unchanged') {
+                                console.log(`[CANVAS] Adding ${diffType} indicator to block ${index}`);
+                                this.addDiffHighlight(blockElement, diffType);
+                            } else {
+                                console.log(`[CANVAS] Block ${index} has diff type: ${diffType || 'none'}`);
+                            }
+                        });
+                    } else {
+                        console.log('[CANVAS] No diff type map available');
+                    }
+                }, 200); // Slightly longer delay to ensure editor is fully rendered
+            },
+            
+            
+            addDiffHighlight: function(blockElement, type) {
+                // Check if already highlighted
+                if (blockElement.classList.contains(`diff-${type}`)) {
+                    console.log(`[CANVAS] Block already has ${type} highlight, skipping`);
+                    return;
+                }
+                
+                blockElement.classList.add(`diff-${type}`);
+                
+                // Add diff indicator badge with user-friendly labels
+                const indicator = document.createElement('div');
+                indicator.className = `diff-indicator ${type}`;
+                
+                // Use user-friendly labels instead of technical terms
+                const labelMap = {
+                    'removed': 'ORIGINAL',
+                    'added': 'UPDATED'
+                };
+                indicator.textContent = labelMap[type] || type.toUpperCase();
+                
+                // Make the block element relative positioned
+                blockElement.style.position = 'relative';
+                blockElement.appendChild(indicator);
+                
+                // Log the block content for debugging
+                const blockContent = blockElement.querySelector('.ce-block__content');
+                const contentText = blockContent ? blockContent.textContent || blockContent.innerHTML : 'No content';
+                console.log(`[CANVAS] Added ${type} highlight to block:`, {
+                    type: type,
+                    content: contentText.substring(0, 100) + (contentText.length > 100 ? '...' : ''),
+                    element: blockElement
+                });
+            },
+            
+            clearDiffHighlights: function() {
+                console.log('[CANVAS] Clearing diff highlights');
+                
+                // Remove all diff classes
+                document.querySelectorAll('.ce-block.diff-added, .ce-block.diff-removed')
+                    .forEach(block => {
+                        block.classList.remove('diff-added', 'diff-removed');
+                        block.style.position = '';
+                    });
+                
+                // Remove all diff indicators
+                document.querySelectorAll('.diff-indicator').forEach(indicator => {
+                    indicator.remove();
+                });
+            },
+            
+            blocksEqual: function(block1, block2) {
+                // Enhanced comparison for better diff detection
+                if (block1.type !== block2.type) {
+                    console.log('[CANVAS] Blocks different types:', block1.type, 'vs', block2.type);
+                    return false;
+                }
+                
+                // For header blocks, normalize the content for comparison
+                if (block1.type === 'header') {
+                    const text1 = block1.data.text || '';
+                    const text2 = block2.data.text || '';
+                    
+                    // Remove HTML tags and normalize whitespace for comparison
+                    const normalizeText = (text) => {
+                        return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                    };
+                    
+                    const normalized1 = normalizeText(text1);
+                    const normalized2 = normalizeText(text2);
+                    
+                    // Also check if levels are the same
+                    const level1 = block1.data.level || 1;
+                    const level2 = block2.data.level || 1;
+                    
+                    const isEqual = normalized1 === normalized2 && level1 === level2;
+                    
+                    console.log('[CANVAS] Header comparison:', {
+                        original1: text1,
+                        original2: text2,
+                        normalized1: normalized1,
+                        normalized2: normalized2,
+                        level1: level1,
+                        level2: level2,
+                        equal: isEqual
+                    });
+                    
+                    return isEqual;
+                }
+                
+                // For list blocks, compare items recursively
+                if (block1.type === 'list') {
+                    if (!block1.data.items || !block2.data.items) {
+                        console.log('[CANVAS] List comparison failed: missing items array');
+                        return false;
+                    }
+                    if (block1.data.items.length !== block2.data.items.length) {
+                        console.log('[CANVAS] List comparison failed: different lengths', block1.data.items.length, 'vs', block2.data.items.length);
+                        return false;
+                    }
+                    
+                    // Also check list style
+                    const style1 = block1.data.style || 'unordered';
+                    const style2 = block2.data.style || 'unordered';
+                    if (style1 !== style2) {
+                        console.log('[CANVAS] List comparison failed: different styles', style1, 'vs', style2);
+                        return false;
+                    }
+                    
+                    // Compare each item recursively
+                    for (let i = 0; i < block1.data.items.length; i++) {
+                        const itemsEqual = this.listItemsEqual(block1.data.items[i], block2.data.items[i]);
+                        if (!itemsEqual) {
+                            console.log(`[CANVAS] List item ${i} not equal:`, {
+                                item1: block1.data.items[i],
+                                item2: block2.data.items[i]
+                            });
+                            return false;
+                        }
+                    }
+                    console.log('[CANVAS] List blocks are equal');
+                    return true;
+                }
+                
+                // For paragraph blocks, normalize text content
+                if (block1.type === 'paragraph') {
+                    const text1 = block1.data.text || '';
+                    const text2 = block2.data.text || '';
+                    
+                    // Remove HTML tags and normalize whitespace for comparison
+                    const normalizeText = (text) => {
+                        return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                    };
+                    
+                    const normalized1 = normalizeText(text1);
+                    const normalized2 = normalizeText(text2);
+                    
+                    return normalized1 === normalized2;
+                }
+                
+                // For other block types, use JSON comparison
+                return JSON.stringify(block1.data) === JSON.stringify(block2.data);
+            },
+            
+            listItemsEqual: function(item1, item2) {
+                if (!item1 || !item2) {
+                    console.log('[CANVAS] List item comparison failed: null items');
+                    return false;
+                }
+                
+                // Compare content - normalize HTML for comparison
+                const content1 = item1.content || '';
+                const content2 = item2.content || '';
+                
+                // For content with HTML, normalize it for comparison
+                const normalizeContent = (content) => {
+                    // Remove HTML tags and normalize whitespace, but preserve the semantic content
+                    return content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                };
+                
+                const normalizedContent1 = normalizeContent(content1);
+                const normalizedContent2 = normalizeContent(content2);
+                
+                if (normalizedContent1 !== normalizedContent2) {
+                    console.log('[CANVAS] List item content differs:', {
+                        content1: content1,
+                        content2: content2,
+                        normalized1: normalizedContent1,
+                        normalized2: normalizedContent2
+                    });
+                    return false;
+                }
+                
+                // Compare meta
+                const meta1Str = JSON.stringify(item1.meta || {});
+                const meta2Str = JSON.stringify(item2.meta || {});
+                if (meta1Str !== meta2Str) {
+                    console.log('[CANVAS] List item meta differs:', {
+                        meta1: meta1Str,
+                        meta2: meta2Str
+                    });
+                    return false;
+                }
+                
+                // Compare sub-items recursively
+                if (item1.items && item2.items) {
+                    if (item1.items.length !== item2.items.length) {
+                        console.log('[CANVAS] List item sub-items length differs:', item1.items.length, 'vs', item2.items.length);
+                        return false;
+                    }
+                    for (let i = 0; i < item1.items.length; i++) {
+                        if (!this.listItemsEqual(item1.items[i], item2.items[i])) {
+                            return false;
+                        }
+                    }
+                } else if (item1.items || item2.items) {
+                    // One has items, the other doesn't
+                    console.log('[CANVAS] List item sub-items existence differs:', {
+                        item1HasItems: !!item1.items,
+                        item2HasItems: !!item2.items
+                    });
+                    return false;
+                }
+                
+                return true;
+            },
+            
+            restoreOriginal: function() {
+                if (this.originalBlocks) {
+                    console.log('[CANVAS] Restoring original content');
+                    this.setContent({ blocks: this.originalBlocks });
+                    this.originalBlocks = null;
+                }
+            },
+            
+            ensureInlineCodeImages: function() {
+                console.log('[CANVAS] Ensuring all inline-code elements have proper images');
+                const codeElements = document.querySelectorAll('#editorjs code.inline-code');
+                
+                codeElements.forEach((codeEl, index) => {
+                    let content = codeEl.innerHTML;
+                    console.log(`[CANVAS] Before fix - Code element ${index}:`, content);
+                    
+                    // If it has no images at all, try to add them based on text content
+                    const hasImages = content.includes('<img');
+                    if (!hasImages) {
+                        // Extract the text content
+                        const textOnly = codeEl.textContent || content;
+                        console.log(`[CANVAS] No images found, text content:`, textOnly);
+                        
+                        // Add standard flow icon and down arrow
+                        const fixedContent = `<img src="img/Standard Icons/F/flow.svg" alt="${textOnly}" />${textOnly}<img src="img/Utility Icons/D/down.svg" alt="Down Icon" />`;
+                        codeEl.innerHTML = fixedContent;
+                        console.log(`[CANVAS] Fixed content for element ${index}:`, fixedContent);
+                    } else {
+                        // Check if it has both left and right images
+                        const leftImg = content.includes('img/Standard Icons/F/flow.svg') || content.includes('alt="');
+                        const rightImg = content.includes('img/Utility Icons/D/down.svg');
+                        
+                        if (!rightImg) {
+                            // Add missing down arrow
+                            const textMatch = content.match(/>([^<]+)(?:<img|$)/);
+                            const text = textMatch ? textMatch[1] : codeEl.textContent;
+                            if (!content.includes('down.svg')) {
+                                content += `<img src="img/Utility Icons/D/down.svg" alt="Down Icon" />`;
+                                codeEl.innerHTML = content;
+                                console.log(`[CANVAS] Added missing down arrow to element ${index}`);
+                            }
+                        }
+                        
+                        if (!leftImg && !content.match(/^<img/)) {
+                            // Add missing left icon  
+                            const textMatch = content.match(/>([^<]+)</);
+                            const text = textMatch ? textMatch[1] : codeEl.textContent;
+                            content = `<img src="img/Standard Icons/F/flow.svg" alt="${text}" />` + content;
+                            codeEl.innerHTML = content;
+                            console.log(`[CANVAS] Added missing left icon to element ${index}`);
+                        }
+                    }
+                });
+                
+                // CRITICAL: Ensure the topic icon in the header block is never removed
+                this.ensureTopicIconPreservation();
+            },
+            
+            ensureTopicIconInBlockData: function(blocks) {
+                console.log('[CANVAS] Ensuring topic icons are preserved in block data');
+                
+                blocks.forEach((block, index) => {
+                    if (block.type === 'header' && block.data && block.data.text) {
+                        const text = block.data.text;
+                        const normalizedText = text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+                        
+                        // Check if this is the Design Center header
+                        if (normalizedText.includes('Design Center')) {
+                            console.log(`[CANVAS] Found Design Center header block ${index} in data:`, text);
+                            
+                            // Check if the topic icon is already present
+                            const hasTopicIcon = text.includes('img/Standard Icons/T/topic2.svg');
+                            
+                            if (!hasTopicIcon) {
+                                console.log(`[CANVAS] Topic icon missing from header block data ${index}, adding...`);
+                                
+                                // Add the topic icon to the block data
+                                const iconHTML = '<img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">';
+                                block.data.text = iconHTML + normalizedText;
+                                
+                                console.log(`[CANVAS] Added topic icon to header block data ${index}:`, block.data.text);
+                            } else {
+                                console.log(`[CANVAS] Topic icon already present in header block data ${index}`);
+                            }
+                        }
+                    }
+                });
+            },
+            
+            ensureTopicIconPreservation: function() {
+                console.log('[CANVAS] Ensuring topic icon in header block is preserved');
+                
+                // Find the header block with "Design Center" text
+                const headerBlocks = document.querySelectorAll('#editorjs .ce-header');
+                headerBlocks.forEach((headerBlock, index) => {
+                    const headerContent = headerBlock.querySelector('.ce-header__text');
+                    if (headerContent && headerContent.textContent.includes('Design Center')) {
+                        console.log(`[CANVAS] Found Design Center header block ${index}:`, headerContent.innerHTML);
+                        
+                        // Check if the topic icon is present
+                        const hasTopicIcon = headerContent.innerHTML.includes('img/Standard Icons/T/topic2.svg');
+                        
+                        if (!hasTopicIcon) {
+                            console.log(`[CANVAS] Topic icon missing from header block ${index}, restoring...`);
+                            
+                            // Restore the topic icon
+                            const currentText = headerContent.textContent || headerContent.innerHTML;
+                            const restoredContent = `<img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon" style="height: 32px; vertical-align: middle; margin-right: 12px; display:inline-flex">${currentText}`;
+                            
+                            headerContent.innerHTML = restoredContent;
+                            console.log(`[CANVAS] Restored topic icon in header block ${index}:`, restoredContent);
+                        } else {
+                            console.log(`[CANVAS] Topic icon already present in header block ${index}`);
+                        }
+                    }
+                });
+            },
+            
+            // Debug function to show content differences
+            debugContentComparison: function(newBlocks, originalBlocks) {
+                console.log('[CANVAS] === CONTENT COMPARISON DEBUG ===');
+                
+                newBlocks.forEach((newBlock, index) => {
+                    const originalBlock = originalBlocks[index];
+                    console.log(`[CANVAS] Block ${index} (${newBlock.type}):`);
+                    
+                    if (originalBlock) {
+                        const isEqual = this.blocksEqual(newBlock, originalBlock);
+                        console.log(`  - Original exists: YES`);
+                        console.log(`  - Equal: ${isEqual}`);
+                        
+                        if (!isEqual) {
+                            console.log(`  - NEW content:`, newBlock.data);
+                            console.log(`  - ORIGINAL content:`, originalBlock.data);
+                        }
+                    } else {
+                        console.log(`  - Original exists: NO (NEW BLOCK)`);
+                        console.log(`  - NEW content:`, newBlock.data);
+                    }
+                });
+                
+                console.log('[CANVAS] === END CONTENT COMPARISON ===');
+            },
+            
+            // Calculate similarity between two blocks (0.0 to 1.0)
+            calculateBlockSimilarity: function(block1, block2) {
+                if (block1.type !== block2.type) return 0.0;
+                
+                // For header blocks, compare text content
+                if (block1.type === 'header') {
+                    const text1 = this.normalizeText(block1.data.text || '');
+                    const text2 = this.normalizeText(block2.data.text || '');
+                    return this.calculateTextSimilarity(text1, text2);
+                }
+                
+                // For paragraph blocks, compare text content
+                if (block1.type === 'paragraph') {
+                    const text1 = this.normalizeText(block1.data.text || '');
+                    const text2 = this.normalizeText(block2.data.text || '');
+                    return this.calculateTextSimilarity(text1, text2);
+                }
+                
+                // For list blocks, compare items
+                if (block1.type === 'list') {
+                    return this.calculateListSimilarity(block1.data.items || [], block2.data.items || []);
+                }
+                
+                // For other block types, use JSON comparison
+                const json1 = JSON.stringify(block1.data);
+                const json2 = JSON.stringify(block2.data);
+                return json1 === json2 ? 1.0 : 0.0;
+            },
+            
+            // Normalize text for comparison
+            normalizeText: function(text) {
+                return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+            },
+            
+            // Calculate text similarity using Levenshtein distance
+            calculateTextSimilarity: function(text1, text2) {
+                if (text1 === text2) return 1.0;
+                if (text1.length === 0 || text2.length === 0) return 0.0;
+                
+                const distance = this.levenshteinDistance(text1, text2);
+                const maxLength = Math.max(text1.length, text2.length);
+                return 1.0 - (distance / maxLength);
+            },
+            
+            // Calculate list similarity
+            calculateListSimilarity: function(items1, items2) {
+                if (items1.length === 0 && items2.length === 0) return 1.0;
+                if (items1.length === 0 || items2.length === 0) return 0.0;
+                
+                let totalSimilarity = 0;
+                const maxItems = Math.max(items1.length, items2.length);
+                
+                for (let i = 0; i < Math.min(items1.length, items2.length); i++) {
+                    const itemSimilarity = this.calculateListItemSimilarity(items1[i], items2[i]);
+                    totalSimilarity += itemSimilarity;
+                }
+                
+                return totalSimilarity / maxItems;
+            },
+            
+            // Calculate list item similarity
+            calculateListItemSimilarity: function(item1, item2) {
+                if (!item1 || !item2) return 0.0;
+                
+                // Compare content
+                const contentSimilarity = this.calculateTextSimilarity(
+                    this.normalizeText(item1.content || ''),
+                    this.normalizeText(item2.content || '')
+                );
+                
+                // Compare sub-items if they exist
+                let subItemSimilarity = 1.0;
+                if (item1.items && item2.items) {
+                    subItemSimilarity = this.calculateListSimilarity(item1.items, item2.items);
+                } else if (item1.items || item2.items) {
+                    subItemSimilarity = 0.0; // One has sub-items, the other doesn't
+                }
+                
+                // Weight content more heavily than sub-items
+                return (contentSimilarity * 0.7) + (subItemSimilarity * 0.3);
+            },
+            
+            // Levenshtein distance calculation
+            levenshteinDistance: function(str1, str2) {
+                const matrix = [];
+                
+                for (let i = 0; i <= str2.length; i++) {
+                    matrix[i] = [i];
+                }
+                
+                for (let j = 0; j <= str1.length; j++) {
+                    matrix[0][j] = j;
+                }
+                
+                for (let i = 1; i <= str2.length; i++) {
+                    for (let j = 1; j <= str1.length; j++) {
+                        if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                            matrix[i][j] = matrix[i - 1][j - 1];
+                        } else {
+                            matrix[i][j] = Math.min(
+                                matrix[i - 1][j - 1] + 1,
+                                matrix[i][j - 1] + 1,
+                                matrix[i - 1][j] + 1
+                            );
+                        }
+                    }
+                }
+                
+                return matrix[str2.length][str1.length];
+            }
+        };
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (editor && typeof editor.resize === 'function') {
+                editor.resize();
+            }
+        });
+        
+        // Periodic check to ensure topic icon is always preserved
+        setInterval(() => {
+            if (window.canvasMode && typeof window.canvasMode.ensureTopicIconPreservation === 'function') {
+                window.canvasMode.ensureTopicIconPreservation();
+            }
+        }, 5000); // Check every 5 seconds
+
+        // Mention Menu Functions
+        function createMentionMenu() {
+            const menu = document.createElement('div');
+            menu.className = 'mention-menu';
+            menu.style.display = 'none';
+            // Use the current document (iframe document) instead of parent document
+            document.body.appendChild(menu);
+            return menu;
+        }
+        
+        function createMentionPopover() {
+            const popover = document.createElement('div');
+            popover.className = 'mention-popover';
+            document.body.appendChild(popover);
+            return popover;
+        }
+
+        function showMentionMenu(query = '', position = null, replaceElement = null) {
+            console.log('[MENTION] Showing menu with query:', query, 'replaceElement:', replaceElement);
+            
+            if (!mentionMenu) {
+                mentionMenu = createMentionMenu();
+            }
+            
+            // Store the element to replace if provided
+            if (replaceElement) {
+                mentionMenu.dataset.replaceElement = 'true';
+                mentionMenu.dataset.replaceElementId = Date.now(); // Use timestamp as unique ID
+                window.replaceElementMap = window.replaceElementMap || {};
+                window.replaceElementMap[mentionMenu.dataset.replaceElementId] = replaceElement;
+            } else {
+                mentionMenu.dataset.replaceElement = 'false';
+            }
+
+            // Filter items based on query
+            const filteredTopics = mentionData.topics.filter(item => 
+                item.name.toLowerCase().includes(query.toLowerCase())
+            );
+            const filteredActions = mentionData.actions.filter(item => 
+                item.name.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            console.log('[MENTION] Filtered topics:', filteredTopics.length, 'actions:', filteredActions.length);
+
+            // Build menu HTML
+            let menuHTML = '';
+            
+            if (filteredTopics.length > 0) {
+                menuHTML += '<div class="mention-menu-group">';
+                menuHTML += '<div class="mention-menu-group-header">Topics</div>';
+                menuHTML += '<div class="mention-menu-items">';
+                filteredTopics.forEach((item, index) => {
+                    menuHTML += `
+                        <div class="mention-menu-item" data-type="topic" data-value="${item.value}" data-index="${index}">
+                            <img src="${item.icon}" alt="Topic" class="mention-menu-item-icon">
+                            <span class="mention-menu-item-text">${item.name}</span>
+                        </div>
+                    `;
+                });
+                menuHTML += '</div>';
+                menuHTML += '</div>';
+            }
+
+            if (filteredActions.length > 0) {
+                menuHTML += '<div class="mention-menu-group">';
+                menuHTML += '<div class="mention-menu-group-header">Actions</div>';
+                menuHTML += '<div class="mention-menu-items">';
+                filteredActions.forEach((item, index) => {
+                    const actionIndex = index + filteredTopics.length;
+                    menuHTML += `
+                        <div class="mention-menu-item" data-type="action" data-value="${item.value}" data-index="${actionIndex}">
+                            <img src="${item.icon}" alt="Action" class="mention-menu-item-icon">
+                            <span class="mention-menu-item-text">${item.name}</span>
+                        </div>
+                    `;
+                });
+                menuHTML += '</div>';
+                menuHTML += '</div>';
+            }
+
+            mentionMenu.innerHTML = menuHTML;
+
+            // Position menu
+            if (position) {
+                mentionMenu.style.left = position.x + 'px';
+                mentionMenu.style.top = position.y + 'px';
+            }
+
+            mentionMenu.style.display = 'block';
+            mentionMenuVisible = true;
+            selectedMentionIndex = 0;
+            updateMentionSelection();
+
+            // Add event listeners
+            addMentionMenuEventListeners();
+            addMentionPopoverHandlers();
+        }
+
+        function hideMentionMenu() {
+            if (mentionMenu) {
+                mentionMenu.style.display = 'none';
+                mentionMenuVisible = false;
+            }
+            // Also hide popover when menu is hidden
+            hideMentionPopover();
+            // Reset the first tooltip flag when menu is hidden
+            hasShownFirstTooltip = false;
+        }
+        
+        function showMentionPopover(value, type, element) {
+            // Find the item data
+            let itemData = null;
+            if (type === 'topic') {
+                itemData = mentionData.topics.find(item => item.value === value);
+            } else {
+                itemData = mentionData.actions.find(item => item.value === value);
+            }
+            
+            if (!itemData) {
+                console.log('[MENTION] No data found for popover:', value, type);
+                return;
+            }
+            
+            // Create popover if it doesn't exist
+            if (!mentionPopover) {
+                mentionPopover = createMentionPopover();
+            }
+            
+            // Set popover content
+            mentionPopover.innerHTML = `
+                <div class="mention-popover-title">
+                    <img src="${itemData.icon}" alt="${itemData.name}" class="mention-popover-icon">
+                    ${itemData.name}
+                </div>
+                <div class="mention-popover-description">
+                    ${itemData.description}
+                </div>
+            `;
+            
+            // Position the popover
+            const rect = element.getBoundingClientRect();
+            mentionPopover.style.left = (rect.right + 8) + 'px';
+            mentionPopover.style.top = rect.top + 'px';
+            mentionPopover.style.display = 'block';
+            
+            console.log('[MENTION] Popover shown for:', itemData.name);
+        }
+        
+        function hideMentionPopover() {
+            if (mentionPopover) {
+                mentionPopover.style.display = 'none';
+            }
+        }
+
+        function updateMentionSelection() {
+            const items = mentionMenu.querySelectorAll('.mention-menu-item');
+            items.forEach((item, index) => {
+                item.classList.toggle('selected', index === selectedMentionIndex);
+            });
+        }
+
+        function addMentionMenuEventListeners() {
+            const items = mentionMenu.querySelectorAll('.mention-menu-item');
+            
+            items.forEach(item => {
+                item.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    
+                    const value = item.dataset.value;
+                    const type = item.dataset.type;
+                    
+                    console.log('[MENTION] Menu item clicked:', value, type);
+                    
+                    // Check if we're replacing an existing element
+                    const isReplacing = mentionMenu.dataset.replaceElement === 'true';
+                    if (isReplacing) {
+                        console.log('[MENTION] Replacing existing element');
+                        replaceExistingMention(value, type);
+                        hideMentionMenu();
+                        return;
+                    }
+                    
+                    // For iframe context, use a simpler approach
+                    const isInIframe = window.frameElement !== null;
+                    if (isInIframe) {
+                        console.log('[MENTION] Using iframe-specific insertion method');
+                        hideMentionMenu();
+                        setTimeout(() => {
+                            insertMentionInIframe(value, type);
+                        }, 10);
+                    } else {
+                        // Focus back to the editor before inserting
+                        const editorElement = document.querySelector('#editorjs');
+                        if (editorElement) {
+                            editorElement.focus();
+                        }
+                        
+                        // Small delay to ensure focus is set
+                        setTimeout(() => {
+                            insertMention(value, type);
+                            hideMentionMenu();
+                        }, 10);
+                    }
+                });
+            });
+        }
+        
+        function addMentionPopoverHandlers() {
+            const items = mentionMenu.querySelectorAll('.mention-menu-item');
+            
+            items.forEach(item => {
+                item.addEventListener('mouseenter', (event) => {
+                    const value = item.dataset.value;
+                    const type = item.dataset.type;
+                    
+                    // Clear any existing timeout
+                    if (popoverTimeout) {
+                        clearTimeout(popoverTimeout);
+                    }
+                    
+                    // Show popover immediately if first tooltip has been shown, otherwise after delay
+                    const delay = hasShownFirstTooltip ? 0 : 300;
+                    popoverTimeout = setTimeout(() => {
+                        showMentionPopover(value, type, item);
+                        // Mark that first tooltip has been shown
+                        if (!hasShownFirstTooltip) {
+                            hasShownFirstTooltip = true;
+                        }
+                    }, delay);
+                });
+                
+                item.addEventListener('mouseleave', () => {
+                    // Clear timeout and hide popover
+                    if (popoverTimeout) {
+                        clearTimeout(popoverTimeout);
+                        popoverTimeout = null;
+                    }
+                    hideMentionPopover();
+                });
+            });
+        }
+
+        function insertMention(value, type) {
+            console.log('[MENTION] Inserting mention:', value, type);
+            
+            // Create the mention HTML
+            const iconPath = type === 'topic' ? 'img/Standard Icons/T/topic2.svg' : 'img/Standard Icons/F/flow.svg';
+            const displayName = value.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+            
+            const mentionHTML = `<code class="inline-code"><img src="${iconPath}" alt="${displayName}" />${displayName}<img src="img/Utility Icons/D/down.svg" alt="Down Icon" class="down-icon" /></code>`;
+
+            // Get the current selection
+            const selection = window.getSelection();
+            if (selection.rangeCount === 0) {
+                console.log('[MENTION] No selection found');
+                return;
+            }
+
+            const range = selection.getRangeAt(0);
+            console.log('[MENTION] Range found:', range);
+            
+            // Find the current editable element - improved detection for Editor.js
+            let editableElement = range.startContainer;
+            console.log('[MENTION] Initial container:', editableElement);
+            
+            // If it's a text node, get its parent
+            if (editableElement.nodeType === Node.TEXT_NODE) {
+                editableElement = editableElement.parentElement;
+                console.log('[MENTION] Text node parent:', editableElement);
+            }
+            
+            // Find the closest contenteditable element
+            let searchElement = editableElement;
+            while (searchElement && searchElement !== document.body) {
+                console.log('[MENTION] Checking element:', searchElement, 'contentEditable:', searchElement.contentEditable);
+                if (searchElement.contentEditable === 'true') {
+                    editableElement = searchElement;
+                    break;
+                }
+                searchElement = searchElement.parentElement;
+            }
+            
+            // If still not found, try to find any contenteditable element in the editor
+            if (!editableElement || editableElement.contentEditable !== 'true') {
+                console.log('[MENTION] No contenteditable found in hierarchy, searching editor...');
+                const editorElement = document.querySelector('#editorjs');
+                if (editorElement) {
+                    const contentEditableElements = editorElement.querySelectorAll('[contenteditable="true"]');
+                    console.log('[MENTION] Found contenteditable elements:', contentEditableElements.length);
+                    if (contentEditableElements.length > 0) {
+                        // Use the last one (most likely to be active)
+                        editableElement = contentEditableElements[contentEditableElements.length - 1];
+                        console.log('[MENTION] Using last contenteditable element:', editableElement);
+                    }
+                }
+            }
+            
+            if (!editableElement || editableElement.contentEditable !== 'true') {
+                console.log('[MENTION] No editable element found');
+                return;
+            }
+            
+            console.log('[MENTION] Editable element found:', editableElement);
+            
+            // Get the text content and find the @ symbol
+            const text = editableElement.textContent || '';
+            const cursorPosition = getCaretPosition(editableElement);
+            const beforeCursor = text.substring(0, cursorPosition);
+            
+            console.log('[MENTION] Text:', text, 'Cursor position:', cursorPosition, 'Before cursor:', beforeCursor);
+            
+            // Check for @ symbol
+            const atMatch = beforeCursor.match(/@(\w*)$/);
+            if (!atMatch) {
+                console.log('[MENTION] No @ symbol found');
+                return;
+            }
+            
+            console.log('[MENTION] @ symbol found:', atMatch[0]);
+            
+            // Calculate the start position of the @ symbol
+            const atStart = cursorPosition - atMatch[0].length;
+            
+            // Create a new range to delete the @ symbol and following text
+            const deleteRange = document.createRange();
+            
+            // Find the text node and position
+            let textNode = editableElement.firstChild;
+            let currentPos = 0;
+            
+            // Navigate to find the correct text node and position
+            while (textNode && currentPos + (textNode.textContent?.length || 0) < atStart) {
+                currentPos += textNode.textContent?.length || 0;
+                textNode = textNode.nextSibling;
+            }
+            
+            if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
+                console.log('[MENTION] Could not find text node for insertion');
+                return;
+            }
+            
+            const nodeOffset = atStart - currentPos;
+            deleteRange.setStart(textNode, nodeOffset);
+            deleteRange.setEnd(textNode, Math.min(nodeOffset + atMatch[0].length, textNode.textContent.length));
+            
+            console.log('[MENTION] Deleting range from', nodeOffset, 'to', nodeOffset + atMatch[0].length);
+            deleteRange.deleteContents();
+            
+            // Insert the mention HTML
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = mentionHTML;
+            const mentionElement = tempDiv.firstChild;
+            
+            // Insert the mention
+            deleteRange.insertNode(mentionElement);
+            
+            // Move cursor after the inserted mention
+            deleteRange.collapse(false);
+            selection.removeAllRanges();
+            selection.addRange(deleteRange);
+            
+            console.log('[MENTION] Mention inserted successfully');
+            
+            // Trigger editor change by dispatching a custom event
+            const event = new Event('input', { bubbles: true });
+            editableElement.dispatchEvent(event);
+            
+            // Also trigger Editor.js change event if available
+            if (editor && typeof editor.save === 'function') {
+                setTimeout(() => {
+                    editor.save();
+                }, 10);
+            }
+            
+            // Alternative insertion method for Editor.js
+            setTimeout(() => {
+                console.log('[MENTION] Trying alternative insertion method');
+                
+                // Try to find the active Editor.js block
+                const activeBlock = document.querySelector('.ce-block--selected');
+                if (activeBlock) {
+                    console.log('[MENTION] Found active block:', activeBlock);
+                    const contentElement = activeBlock.querySelector('.ce-block__content');
+                    if (contentElement) {
+                        console.log('[MENTION] Found content element:', contentElement);
+                        
+                        // Find or create a paragraph element
+                        let paragraphElement = contentElement.querySelector('p');
+                        if (!paragraphElement) {
+                            paragraphElement = document.createElement('p');
+                            contentElement.appendChild(paragraphElement);
+                        }
+                        
+                        // Insert the mention
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = mentionHTML;
+                        paragraphElement.appendChild(tempDiv.firstChild);
+                        
+                        // Trigger change event
+                        const event = new Event('input', { bubbles: true });
+                        paragraphElement.dispatchEvent(event);
+                        
+                        console.log('[MENTION] Alternative insertion completed');
+                        return;
+                    }
+                }
+                
+                // Fallback: Try to find any contenteditable element and insert there
+                const contentEditableElements = document.querySelectorAll('[contenteditable="true"]');
+                if (contentEditableElements.length > 0) {
+                    const lastElement = contentEditableElements[contentEditableElements.length - 1];
+                    const text = lastElement.textContent || '';
+                    
+                    // If the element doesn't contain the mention, try to add it
+                    if (!text.includes(displayName)) {
+                        console.log('[MENTION] Using fallback insertion method');
+                        lastElement.focus();
+                        
+                        // Create a simple text insertion
+                        const textNode = document.createTextNode(' ' + displayName + ' ');
+                        lastElement.appendChild(textNode);
+                        
+                        // Trigger change event
+                        const event = new Event('input', { bubbles: true });
+                        lastElement.dispatchEvent(event);
+                    }
+                }
+            }, 50);
+        }
+        
+        // Special insertion method for iframe context
+        function insertMentionInIframe(value, type) {
+            console.log('[MENTION] Inserting mention in iframe:', value, type);
+            
+            // Create the mention HTML
+            const iconPath = type === 'topic' ? 'img/Standard Icons/T/topic2.svg' : 'img/Standard Icons/F/flow.svg';
+            const displayName = value.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+            
+            const mentionHTML = `<code class="inline-code"><img src="${iconPath}" alt="${displayName}" />${displayName}<img src="img/Utility Icons/D/down.svg" alt="Down Icon" class="down-icon" /></code>`;
+            
+            // Use stored cursor position and editable element
+            if (lastEditableElement && lastCursorPosition !== null) {
+                console.log('[MENTION] Using stored cursor position:', lastCursorPosition, 'element:', lastEditableElement);
+                
+                // Get the text content
+                const text = lastEditableElement.textContent || '';
+                console.log('[MENTION] Text content:', text);
+                
+                                    // Find the @ symbol position
+                    const atIndex = text.lastIndexOf('@');
+                    if (atIndex !== -1) {
+                        console.log('[MENTION] Found @ at position:', atIndex);
+                        
+                        // Create a new text content without the @ symbol and any following text
+                        const beforeAt = text.substring(0, atIndex);
+                        // Don't include any text after the @ symbol
+                    
+                                            // Clear the element and rebuild it
+                        lastEditableElement.innerHTML = '';
+                        
+                        // Add text before @
+                        if (beforeAt) {
+                            const beforeText = document.createTextNode(beforeAt);
+                            lastEditableElement.appendChild(beforeText);
+                        }
+                        
+                        // Add the mention
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = mentionHTML;
+                        lastEditableElement.appendChild(tempDiv.firstChild);
+                    
+                    // Set cursor position after the mention
+                    const selection = window.getSelection();
+                    const range = document.createRange();
+                    
+                    // Find the mention element and set cursor after it
+                    const mentionElement = lastEditableElement.querySelector('.inline-code');
+                    if (mentionElement && mentionElement.nextSibling) {
+                        range.setStart(mentionElement.nextSibling, 0);
+                        range.collapse(true);
+                    } else if (mentionElement) {
+                        range.setStartAfter(mentionElement);
+                        range.collapse(true);
+                    } else {
+                        // Fallback: set cursor at the end
+                        range.selectNodeContents(lastEditableElement);
+                        range.collapse(false);
+                    }
+                    
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    
+                    console.log('[MENTION] Insertion completed at stored cursor position');
+                    
+                    // Trigger change event
+                    const event = new Event('input', { bubbles: true });
+                    lastEditableElement.dispatchEvent(event);
+                    
+                    // Clear stored position
+                    lastCursorPosition = null;
+                    lastEditableElement = null;
+                    
+                    return;
+                }
+            }
+            
+            console.log('[MENTION] No stored position found, using fallback');
+            insertMentionFallback(value, type, mentionHTML);
+        }
+        
+        // Function to replace existing mention elements
+        function replaceExistingMention(value, type) {
+            console.log('[MENTION] Replacing existing mention:', value, type);
+            
+            // Get the element to replace
+            const replaceElementId = mentionMenu.dataset.replaceElementId;
+            const elementToReplace = window.replaceElementMap[replaceElementId];
+            
+            if (!elementToReplace) {
+                console.log('[MENTION] No element found to replace');
+                return;
+            }
+            
+            // Create the new mention HTML
+            const iconPath = type === 'topic' ? 'img/Standard Icons/T/topic2.svg' : 'img/Standard Icons/F/flow.svg';
+            const displayName = value.split('_').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+            
+            const newMentionHTML = `<code class="inline-code"><img src="${iconPath}" alt="${displayName}" />${displayName}<img src="img/Utility Icons/D/down.svg" alt="Down Icon" class="down-icon" /></code>`;
+            
+            // Create the new element
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = newMentionHTML;
+            const newElement = tempDiv.firstChild;
+            
+            // Replace the old element with the new one
+            elementToReplace.parentNode.replaceChild(newElement, elementToReplace);
+            
+            console.log('[MENTION] Element replaced successfully');
+            
+            // Clean up
+            delete window.replaceElementMap[replaceElementId];
+            
+            // Trigger change event
+            const event = new Event('input', { bubbles: true });
+            newElement.dispatchEvent(event);
+        }
+        
+        // Fallback insertion method for iframe
+        function insertMentionFallback(value, type, mentionHTML) {
+            console.log('[MENTION] Using fallback insertion method');
+            
+            // Find the active Editor.js block
+            const activeBlock = document.querySelector('.ce-block--selected');
+            if (activeBlock) {
+                console.log('[MENTION] Found active block in iframe:', activeBlock);
+                const contentElement = activeBlock.querySelector('.ce-block__content');
+                if (contentElement) {
+                    console.log('[MENTION] Found content element in iframe:', contentElement);
+                    
+                    // Find or create a paragraph element
+                    let paragraphElement = contentElement.querySelector('p');
+                    if (!paragraphElement) {
+                        paragraphElement = document.createElement('p');
+                        contentElement.appendChild(paragraphElement);
+                    }
+                    
+                    // Remove the @ symbol and any following text if it exists
+                    const text = paragraphElement.textContent || '';
+                    const atIndex = text.lastIndexOf('@');
+                    if (atIndex !== -1) {
+                        paragraphElement.textContent = text.substring(0, atIndex);
+                    }
+                    
+                    // Insert the mention
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = mentionHTML;
+                    paragraphElement.appendChild(tempDiv.firstChild);
+                    
+                    // Trigger change event
+                    const event = new Event('input', { bubbles: true });
+                    paragraphElement.dispatchEvent(event);
+                    
+                    console.log('[MENTION] Fallback insertion completed');
+                    return;
+                }
+            }
+            
+            // Final fallback: Find any contenteditable element
+            const contentEditableElements = document.querySelectorAll('[contenteditable="true"]');
+            if (contentEditableElements.length > 0) {
+                const lastElement = contentEditableElements[contentEditableElements.length - 1];
+                console.log('[MENTION] Using final fallback insertion:', lastElement);
+                
+                                    // Remove the @ symbol and any following text if it exists
+                    const text = lastElement.textContent || '';
+                    const atIndex = text.lastIndexOf('@');
+                    if (atIndex !== -1) {
+                        lastElement.textContent = text.substring(0, atIndex);
+                    }
+                
+                // Insert the mention
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = mentionHTML;
+                lastElement.appendChild(tempDiv.firstChild);
+                
+                // Trigger change event
+                const event = new Event('input', { bubbles: true });
+                lastElement.dispatchEvent(event);
+                
+                console.log('[MENTION] Final fallback insertion completed');
+            }
+        }
+
+        function handleMentionKeydown(event) {
+            if (!mentionMenuVisible) return;
+
+            const items = mentionMenu.querySelectorAll('.mention-menu-item');
+            const itemCount = items.length;
+
+            switch (event.key) {
+                case 'ArrowDown':
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
+                    selectedMentionIndex = (selectedMentionIndex + 1) % itemCount;
+                    updateMentionSelection();
+                    return false;
+                case 'ArrowUp':
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
+                    selectedMentionIndex = selectedMentionIndex === 0 ? itemCount - 1 : selectedMentionIndex - 1;
+                    updateMentionSelection();
+                    return false;
+                case 'Enter':
+                case 'Return':
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
+                    if (items[selectedMentionIndex]) {
+                        const value = items[selectedMentionIndex].dataset.value;
+                        const type = items[selectedMentionIndex].dataset.type;
+                        
+                        console.log('[MENTION] Keyboard selection:', value, type);
+                        
+                        // Check if we're replacing an existing element
+                        const isReplacing = mentionMenu.dataset.replaceElement === 'true';
+                        if (isReplacing) {
+                            console.log('[MENTION] Keyboard replacement of existing element');
+                            replaceExistingMention(value, type);
+                            hideMentionMenu();
+                            return;
+                        }
+                        
+                        // For iframe context, use the iframe insertion method
+                        const isInIframe = window.frameElement !== null;
+                        if (isInIframe) {
+                            insertMentionInIframe(value, type);
+                        } else {
+                            insertMention(value, type);
+                        }
+                        hideMentionMenu();
+                    }
+                    return false;
+                case 'Escape':
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
+                    hideMentionMenu();
+                    return false;
+            }
+        }
+
+        // Add mention detection to editor
+        function setupMentionDetection() {
+            // Check if we're in an iframe
+            const isInIframe = window.frameElement !== null;
+            console.log('[MENTION] Running in iframe:', isInIframe);
+            
+            // Listen for input events on the entire editor
+            const editorElement = document.querySelector('#editorjs');
+            if (!editorElement) {
+                console.log('[MENTION] Editor element not found, retrying...');
+                setTimeout(setupMentionDetection, 500);
+                return;
+            }
+            
+            console.log('[MENTION] Setting up mention detection for editor:', editorElement);
+            
+            // Log all contenteditable elements in the editor
+            const contentEditableElements = editorElement.querySelectorAll('[contenteditable="true"]');
+            console.log('[MENTION] Found contenteditable elements:', contentEditableElements.length);
+            contentEditableElements.forEach((el, index) => {
+                console.log('[MENTION] Contenteditable', index, ':', el);
+            });
+
+            // Use event delegation to catch input events on any contenteditable element
+            editorElement.addEventListener('input', (event) => {
+                const target = event.target;
+                console.log('[MENTION] Input event on:', target, 'contentEditable:', target.contentEditable);
+                
+                let editableElement = null;
+                if (target.contentEditable === 'true') {
+                    editableElement = target;
+                } else if (target.closest('[contenteditable="true"]')) {
+                    editableElement = target.closest('[contenteditable="true"]');
+                }
+                
+                if (editableElement) {
+                    console.log('[MENTION] Found editable element:', editableElement);
+                    const text = editableElement.textContent || '';
+                    const cursorPosition = getCaretPosition(editableElement);
+                    const beforeCursor = text.substring(0, cursorPosition);
+                    
+                    console.log('[MENTION] Text:', text, 'Cursor position:', cursorPosition, 'Before cursor:', beforeCursor);
+                    
+                    // Check for @ symbol
+                    const atMatch = beforeCursor.match(/@(\w*)$/);
+                    if (atMatch) {
+                        const query = atMatch[1];
+                        const position = getCaretCoordinates(editableElement, cursorPosition);
+                        console.log('[MENTION] @ detected, query:', query, 'position:', position);
+                        
+                        // Store the cursor position and editable element for later use
+                        lastCursorPosition = cursorPosition;
+                        lastEditableElement = editableElement;
+                        console.log('[MENTION] Stored cursor position:', lastCursorPosition, 'element:', lastEditableElement);
+                        
+                        showMentionMenu(query, position);
+                    } else if (mentionMenuVisible) {
+                        hideMentionMenu();
+                    }
+                } else {
+                    console.log('[MENTION] No editable element found in input event');
+                }
+            });
+
+            // Listen for keydown events on the entire editor
+            editorElement.addEventListener('keydown', handleMentionKeydown);
+            
+            // Also listen at document level to catch events before Editor.js
+            document.addEventListener('keydown', handleMentionKeydown, true);
+            
+            // Add a global keydown handler to prevent Editor.js from handling Enter when menu is visible
+            document.addEventListener('keydown', (event) => {
+                if (mentionMenuVisible && (event.key === 'Enter' || event.key === 'Return')) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
+                    return false;
+                }
+            }, true);
+
+            // Also listen for clicks to hide menu when clicking outside
+            document.addEventListener('click', (event) => {
+                if (mentionMenuVisible && !mentionMenu.contains(event.target)) {
+                    hideMentionMenu();
+                }
+            });
+            
+            // Listen for clicks on existing inline-code chips
+            document.addEventListener('click', (event) => {
+                // Check if clicked on a down icon within an inline-code element
+                if (event.target.tagName === 'IMG' && 
+                    event.target.src && 
+                    event.target.src.includes('down.svg') &&
+                    event.target.closest('.inline-code')) {
+                    
+                    event.preventDefault();
+                    event.stopPropagation();
+                    
+                    const inlineCodeElement = event.target.closest('.inline-code');
+                    console.log('[MENTION] Down icon clicked on existing chip:', inlineCodeElement);
+                    
+                    // Get the position of the clicked element
+                    const rect = inlineCodeElement.getBoundingClientRect();
+                    const position = {
+                        x: rect.left,
+                        y: rect.bottom + 5
+                    };
+                    
+                    // Show the menu at the clicked position
+                    showMentionMenu('', position, inlineCodeElement);
+                }
+            });
+            
+            // Listen for iframe-specific events
+            window.addEventListener('blur', () => {
+                if (mentionMenuVisible) {
+                    hideMentionMenu();
+                }
+            });
+
+            // Listen for Editor.js specific events
+            editorElement.addEventListener('keyup', (event) => {
+                // Additional check for @ symbol on keyup
+                const target = event.target;
+                if (target.contentEditable === 'true' || target.closest('[contenteditable="true"]')) {
+                    const editableElement = target.contentEditable === 'true' ? target : target.closest('[contenteditable="true"]');
+                    const text = editableElement.textContent || '';
+                    const cursorPosition = getCaretPosition(editableElement);
+                    const beforeCursor = text.substring(0, cursorPosition);
+                    
+                    // Check for @ symbol
+                    const atMatch = beforeCursor.match(/@(\w*)$/);
+                    if (atMatch && !mentionMenuVisible) {
+                        const query = atMatch[1];
+                        const position = getCaretCoordinates(editableElement, cursorPosition);
+                        console.log('[MENTION] @ detected on keyup, query:', query, 'position:', position);
+                        showMentionMenu(query, position);
+                    }
+                }
+            });
+        }
+
+        function getCaretPosition(element) {
+            const selection = window.getSelection();
+            if (selection.rangeCount === 0) return 0;
+            
+            const range = selection.getRangeAt(0);
+            
+            // Check if the range is within the element
+            if (!element.contains(range.startContainer) && !element.contains(range.endContainer)) {
+                return element.textContent?.length || 0;
+            }
+            
+            const preCaretRange = range.cloneRange();
+            preCaretRange.selectNodeContents(element);
+            preCaretRange.setEnd(range.endContainer, range.endOffset);
+            const position = preCaretRange.toString().length;
+            
+            console.log('[MENTION] Caret position calculated:', position, 'for element:', element);
+            return position;
+        }
+
+        function getCaretCoordinates(element, position) {
+            const selection = window.getSelection();
+            if (selection.rangeCount === 0) {
+                return { x: 0, y: 0 };
+            }
+            
+            const range = selection.getRangeAt(0);
+            const rect = range.getBoundingClientRect();
+            
+            // For iframe, use the iframe's document coordinates
+            return {
+                x: rect.left,
+                y: rect.bottom + 5
+            };
+        }
+    </script>
+</body>
+</html>

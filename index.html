@@ -1319,6 +1319,24 @@
             height: 100% !important;
         }
 
+        /* Design Center content styles */
+        .topic-2-content {
+            flex: 1 !important;
+            height: 100% !important;
+            width: 100% !important;
+            background-color: white !important;
+            display: none !important;
+            position: relative !important;
+            overflow: hidden !important;
+            min-height: 0 !important; /* Allow content to shrink */
+        }
+
+        .topic-2-content.active {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
         /* Simulator content styles */
         #simulator-left-panel {
             max-width: 400px;
@@ -3013,6 +3031,11 @@
                             <span class="tab-text">Home Construction</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
                         </div>
+                        <div class="editor-tab" id="topic-2-tab" data-tab="topic-2" style="display: none;">
+                            <img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon">
+                            <span class="tab-text">Design Center</span>
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
+                        </div>
                     </div>
                     <div class="right-actions">
                         <button class="action-button">
@@ -3027,6 +3050,9 @@
                     </div>
                     <div class="topic-1-content" id="topic-1-content">
                         <iframe src="topic-1.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
+                    </div>
+                    <div class="topic-2-content" id="topic-2-content">
+                        <iframe src="topic-2.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="simulator-content" id="simulator-content">
                         <div class="simulator-container">
@@ -4136,6 +4162,16 @@
                                 // Switch to Home Construction tab
                                 homeConstructionTab.click();
                             }
+                        } else if (name === 'Design Center') {
+                            console.log('[FILE TREE] Design Center file selected');
+                            // Show and switch to Design Center tab
+                            const designCenterTab = document.getElementById('topic-2-tab');
+                            if (designCenterTab) {
+                                // Show the tab if it was hidden
+                                designCenterTab.style.display = 'flex';
+                                // Switch to Design Center tab
+                                designCenterTab.click();
+                            }
                         }
                     }
                     
@@ -4499,10 +4535,12 @@ version: "1.0"`;
             // Tab switching functionality
             const simulatorTab = document.getElementById('simulator-tab');
             const agentSummaryTab = document.getElementById('agent-summary-tab');
-            const roomServicesTab = document.getElementById('topic-1-tab');
+            const homeConstructionTab = document.getElementById('topic-1-tab');
+            const designCenterTab = document.getElementById('topic-2-tab');
             const codeEditor = document.getElementById('monaco-editor-container');
             const simulatorContent = document.getElementById('simulator-content');
-            const roomServicesContent = document.getElementById('topic-1-content');
+            const homeConstructionContent = document.getElementById('topic-1-content');
+            const designCenterContent = document.getElementById('topic-2-content');
 
             if (simulatorTab) {
                 simulatorTab.addEventListener('click', function() {
@@ -4511,12 +4549,15 @@ version: "1.0"`;
                     // Update tab states
                     simulatorTab.classList.add('active');
                     agentSummaryTab.classList.remove('active');
-                    roomServicesTab.classList.remove('active');
+                    homeConstructionTab.classList.remove('active');
+                    designCenterTab.classList.remove('active');
                     
                     // Show simulator content, hide other content
                     simulatorContent.classList.add('active');
-                    roomServicesContent.classList.remove('active');
-                    roomServicesContent.style.display = 'none';
+                    homeConstructionContent.classList.remove('active');
+                    homeConstructionContent.style.display = 'none';
+                    designCenterContent.classList.remove('active');
+                    designCenterContent.style.display = 'none';
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';
@@ -4538,14 +4579,17 @@ version: "1.0"`;
                     // Update tab states
                     agentSummaryTab.classList.add('active');
                     simulatorTab.classList.remove('active');
-                    roomServicesTab.classList.remove('active');
+                    homeConstructionTab.classList.remove('active');
+                    designCenterTab.classList.remove('active');
                     
                     // Hide other content
                     simulatorContent.classList.remove('active');
-                    roomServicesContent.classList.remove('active');
-                    roomServicesContent.style.display = 'none';
+                    homeConstructionContent.classList.remove('active');
+                    homeConstructionContent.style.display = 'none';
+                    designCenterContent.classList.remove('active');
+                    designCenterContent.style.display = 'none';
                     
-                    // Keep Room Services tab visible when switching back to Agent Summary
+                    // Keep Home Construction tab visible when switching back to Agent Summary
                     
                     // Show appropriate content based on current mode
                     const currentMode = getCurrentMode();
@@ -4567,19 +4611,45 @@ version: "1.0"`;
                 });
             }
 
-            if (roomServicesTab) {
-                roomServicesTab.addEventListener('click', function() {
-                    console.log('[TABS] Switching to Room Services tab');
+            if (homeConstructionTab) {
+                homeConstructionTab.addEventListener('click', function() {
+                    console.log('[TABS] Switching to Home Construction tab');
                     
                     // Update tab states
-                    roomServicesTab.classList.add('active');
+                    homeConstructionTab.classList.add('active');
                     simulatorTab.classList.remove('active');
                     agentSummaryTab.classList.remove('active');
+                    designCenterTab.classList.remove('active');
                     
-                    // Show room services content, hide other content
-                    roomServicesContent.style.display = 'block';
-                    roomServicesContent.classList.add('active');
+                    // Show home construction content, hide other content
+                    homeConstructionContent.style.display = 'block';
+                    homeConstructionContent.classList.add('active');
                     simulatorContent.classList.remove('active');
+                    designCenterContent.classList.remove('active');
+                    designCenterContent.style.display = 'none';
+                    codeEditor.style.display = 'none';
+                    const canvasContent = document.getElementById('canvas-content');
+                    canvasContent.style.display = 'none';
+                    canvasContent.classList.remove('active');
+                });
+            }
+
+            if (designCenterTab) {
+                designCenterTab.addEventListener('click', function() {
+                    console.log('[TABS] Switching to Design Center tab');
+                    
+                    // Update tab states
+                    designCenterTab.classList.add('active');
+                    simulatorTab.classList.remove('active');
+                    agentSummaryTab.classList.remove('active');
+                    homeConstructionTab.classList.remove('active');
+                    
+                    // Show design center content, hide other content
+                    designCenterContent.style.display = 'block';
+                    designCenterContent.classList.add('active');
+                    simulatorContent.classList.remove('active');
+                    homeConstructionContent.classList.remove('active');
+                    homeConstructionContent.style.display = 'none';
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';

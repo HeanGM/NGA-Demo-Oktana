@@ -1062,39 +1062,62 @@ COMPLEX canvas changes (4-5 steps):
         const lowerMessage = userMessage.toLowerCase();
         
         // Check if the topic-1 canvas is currently active
-        const roomServicesContent = document.getElementById('topic-1-content');
-        const roomServicesTab = document.getElementById('topic-1-tab');
+        const homeConstructionContent = document.getElementById('topic-1-content');
+        const homeConstructionTab = document.getElementById('topic-1-tab');
         
-        // More robust detection of active room services tab
-        const isRoomServicesActive = 
-            (roomServicesContent && roomServicesContent.classList.contains('active')) ||
-            (roomServicesTab && roomServicesTab.classList.contains('active')) ||
-            (roomServicesContent && roomServicesContent.style.display === 'block');
+        // More robust detection of active home construction tab
+        const isHomeConstructionActive = 
+            (homeConstructionContent && homeConstructionContent.classList.contains('active')) ||
+            (homeConstructionTab && homeConstructionTab.classList.contains('active')) ||
+            (homeConstructionContent && homeConstructionContent.style.display === 'block');
             
-        console.log('[ASSISTANT] Room services active check:', {
-            contentHasActive: roomServicesContent?.classList.contains('active'),
-            tabHasActive: roomServicesTab?.classList.contains('active'),
-            contentDisplayBlock: roomServicesContent?.style.display === 'block',
-            isRoomServicesActive
+        console.log('[ASSISTANT] Home construction active check:', {
+            contentHasActive: homeConstructionContent?.classList.contains('active'),
+            tabHasActive: homeConstructionTab?.classList.contains('active'),
+            contentDisplayBlock: homeConstructionContent?.style.display === 'block',
+            isHomeConstructionActive
+        });
+
+        // Check if the topic-2 canvas is currently active
+        const designCenterContent = document.getElementById('topic-2-content');
+        const designCenterTab = document.getElementById('topic-2-tab');
+        
+        // More robust detection of active design center tab
+        const isDesignCenterActive = 
+            (designCenterContent && designCenterContent.classList.contains('active')) ||
+            (designCenterTab && designCenterTab.classList.contains('active')) ||
+            (designCenterContent && designCenterContent.style.display === 'block');
+            
+        console.log('[ASSISTANT] Design center active check:', {
+            contentHasActive: designCenterContent?.classList.contains('active'),
+            tabHasActive: designCenterTab?.classList.contains('active'),
+            contentDisplayBlock: designCenterContent?.style.display === 'block',
+            isDesignCenterActive
         });
         
-        // Allow manual override for testing - if user explicitly mentions room services context or agent behavior
-        const roomServicesMentioned = lowerMessage.includes('room service') || 
-                                     lowerMessage.includes('housekeeping') ||
-                                     lowerMessage.includes('hotel') ||
-                                     lowerMessage.includes('guest') ||
-                                     lowerMessage.includes('agent') ||
-                                     lowerMessage.includes('concierge') ||
-                                     lowerMessage.includes('assistance') ||
-                                     lowerMessage.includes('service');
+        // Allow manual override for testing - if user explicitly mentions home construction or design center context
+        const homeConstructionMentioned = lowerMessage.includes('home construction') || 
+                                         lowerMessage.includes('construction') ||
+                                         lowerMessage.includes('building') ||
+                                         lowerMessage.includes('progress') ||
+                                         lowerMessage.includes('site visit') ||
+                                         lowerMessage.includes('agent') ||
+                                         lowerMessage.includes('assistance') ||
+                                         lowerMessage.includes('service');
         
-        if (!isRoomServicesActive && !roomServicesMentioned) {
-            console.log('[ASSISTANT] Room services not active and not mentioned, skipping canvas modification');
+        const designCenterMentioned = lowerMessage.includes('design center') ||
+                                     lowerMessage.includes('design') ||
+                                     lowerMessage.includes('upgrade') ||
+                                     lowerMessage.includes('appointment') ||
+                                     lowerMessage.includes('customization');
+        
+        if (!isHomeConstructionActive && !isDesignCenterActive && !homeConstructionMentioned && !designCenterMentioned) {
+            console.log('[ASSISTANT] No topic canvas active and no relevant context mentioned, skipping canvas modification');
             return false;
         }
         
-        if (!isRoomServicesActive && roomServicesMentioned) {
-            console.log('[ASSISTANT] Room services not active but mentioned in context, proceeding with detection');
+        if (!isHomeConstructionActive && !isDesignCenterActive && (homeConstructionMentioned || designCenterMentioned)) {
+            console.log('[ASSISTANT] No topic canvas active but relevant context mentioned, proceeding with detection');
         }
 
         // Enhanced keyword detection for canvas modifications
@@ -1134,35 +1157,51 @@ COMPLEX canvas changes (4-5 steps):
     async getCanvasContent() {
         try {
             console.log('[ASSISTANT] ===== GETTING CANVAS CONTENT =====');
-            // First try to get topic-1 content, or fallback to any iframe
-            let roomServicesContent = document.getElementById('topic-1-content');
+            // First try to get active topic content
+            let activeContent = document.getElementById('topic-1-content');
+            let activeTab = document.getElementById('topic-1-tab');
             
-            // Fallback: try to find any iframe that might contain room services
-            if (!roomServicesContent) {
-                console.log('[ASSISTANT] Topic-1 content not found, searching for iframes...');
+            // Check if Design Center is active instead
+            const designCenterContent = document.getElementById('topic-2-content');
+            const designCenterTab = document.getElementById('topic-2-tab');
+            
+            if (designCenterContent && designCenterTab && 
+                (designCenterContent.classList.contains('active') || 
+                 designCenterTab.classList.contains('active') ||
+                 designCenterContent.style.display === 'block')) {
+                console.log('[ASSISTANT] Design Center is active, using topic-2 content');
+                activeContent = designCenterContent;
+                activeTab = designCenterTab;
+            } else {
+                console.log('[ASSISTANT] Home Construction is active, using topic-1 content');
+            }
+            
+            // Fallback: try to find any iframe that might contain topic content
+            if (!activeContent) {
+                console.log('[ASSISTANT] Active topic content not found, searching for iframes...');
                 const allIframes = document.querySelectorAll('iframe');
                 console.log('[ASSISTANT] Found iframes:', allIframes.length);
                 for (let iframe of allIframes) {
-                    if (iframe.src && iframe.src.includes('topic-1.html')) {
-                        console.log('[ASSISTANT] Found topic-1 iframe:', iframe.src);
-                        roomServicesContent = iframe.parentElement;
+                    if (iframe.src && (iframe.src.includes('topic-1.html') || iframe.src.includes('topic-2.html'))) {
+                        console.log('[ASSISTANT] Found topic iframe:', iframe.src);
+                        activeContent = iframe.parentElement;
                         break;
                     }
                 }
             } else {
-                console.log('[ASSISTANT] Found topic-1 content element');
+                console.log('[ASSISTANT] Found active topic content element');
             }
             
-            if (!roomServicesContent) {
-                console.log('[ASSISTANT] Room services content not found');
+            if (!activeContent) {
+                console.log('[ASSISTANT] Active topic content not found');
                 return null;
             }
 
-            const iframe = roomServicesContent.querySelector('iframe') || 
-                          (roomServicesContent.tagName === 'IFRAME' ? roomServicesContent : null);
+            const iframe = activeContent.querySelector('iframe') || 
+                          (activeContent.tagName === 'IFRAME' ? activeContent : null);
             
             if (!iframe) {
-                console.log('[ASSISTANT] Room services iframe not found');
+                console.log('[ASSISTANT] Active topic iframe not found');
                 return null;
             }
 
@@ -1373,9 +1412,17 @@ ${this.summarizeConversationHistory()}`;
             });
 
             // Clear diff highlights and apply changes permanently to canvas
-            const roomServicesContent = document.getElementById('topic-1-content');
-            if (roomServicesContent) {
-                const iframe = roomServicesContent.querySelector('iframe');
+            const homeConstructionContent = document.getElementById('topic-1-content');
+            const designCenterContent = document.getElementById('topic-2-content');
+            
+            // Check which topic is active and clear highlights accordingly
+            const activeContent = (homeConstructionContent && homeConstructionContent.classList.contains('active')) ? 
+                                 homeConstructionContent : 
+                                 (designCenterContent && designCenterContent.classList.contains('active')) ? 
+                                 designCenterContent : homeConstructionContent;
+            
+            if (activeContent) {
+                const iframe = activeContent.querySelector('iframe');
                 if (iframe && iframe.contentWindow && iframe.contentWindow.canvasMode) {
                     const canvasMode = iframe.contentWindow.canvasMode;
                     console.log('[ASSISTANT] Clearing diff highlights');
@@ -1389,7 +1436,7 @@ ${this.summarizeConversationHistory()}`;
                     console.log('[ASSISTANT] Canvas mode not found in iframe');
                 }
             } else {
-                console.log('[ASSISTANT] Room services content not found');
+                console.log('[ASSISTANT] Active topic content not found');
             }
             
             // Remove the action buttons and show accepted state
@@ -1411,9 +1458,17 @@ ${this.summarizeConversationHistory()}`;
     async declineCanvasChanges(messageDiv) {
         try {
             // Restore original content using the iframe's method
-            const roomServicesContent = document.getElementById('topic-1-content');
-            if (roomServicesContent) {
-                const iframe = roomServicesContent.querySelector('iframe');
+            const homeConstructionContent = document.getElementById('topic-1-content');
+            const designCenterContent = document.getElementById('topic-2-content');
+            
+            // Check which topic is active and restore accordingly
+            const activeContent = (homeConstructionContent && homeConstructionContent.classList.contains('active')) ? 
+                                 homeConstructionContent : 
+                                 (designCenterContent && designCenterContent.classList.contains('active')) ? 
+                                 designCenterContent : homeConstructionContent;
+            
+            if (activeContent) {
+                const iframe = activeContent.querySelector('iframe');
                 if (iframe && iframe.contentWindow && iframe.contentWindow.canvasMode) {
                     const canvasMode = iframe.contentWindow.canvasMode;
                     canvasMode.clearDiffHighlights();
@@ -1442,15 +1497,23 @@ ${this.summarizeConversationHistory()}`;
 
     async setCanvasContent(content) {
         try {
-            const roomServicesContent = document.getElementById('topic-1-content');
-            if (!roomServicesContent) {
-                console.log('[ASSISTANT] Room services content not found');
+            const homeConstructionContent = document.getElementById('topic-1-content');
+            const designCenterContent = document.getElementById('topic-2-content');
+            
+            // Check which topic is active and set content accordingly
+            const activeContent = (homeConstructionContent && homeConstructionContent.classList.contains('active')) ? 
+                                 homeConstructionContent : 
+                                 (designCenterContent && designCenterContent.classList.contains('active')) ? 
+                                 designCenterContent : homeConstructionContent;
+            
+            if (!activeContent) {
+                console.log('[ASSISTANT] Active topic content not found');
                 return;
             }
 
-            const iframe = roomServicesContent.querySelector('iframe');
+            const iframe = activeContent.querySelector('iframe');
             if (!iframe || !iframe.contentWindow) {
-                console.log('[ASSISTANT] Room services iframe not found');
+                console.log('[ASSISTANT] Active topic iframe not found');
                 return;
             }
 
@@ -1501,12 +1564,20 @@ ${this.summarizeConversationHistory()}`;
                 return;
             }
 
-            const roomServicesContent = document.getElementById('topic-1-content');
-            if (!roomServicesContent) {
-                console.log('[ASSISTANT] Room services content not found, trying to find iframe directly');
-                const allIframes = document.querySelectorAll('iframe[src*="topic-1"]');
+            const homeConstructionContent = document.getElementById('topic-1-content');
+            const designCenterContent = document.getElementById('topic-2-content');
+            
+            // Check which topic is active and apply diff accordingly
+            const activeContent = (homeConstructionContent && homeConstructionContent.classList.contains('active')) ? 
+                                 homeConstructionContent : 
+                                 (designCenterContent && designCenterContent.classList.contains('active')) ? 
+                                 designCenterContent : homeConstructionContent;
+            
+            if (!activeContent) {
+                console.log('[ASSISTANT] Active topic content not found, trying to find iframe directly');
+                const allIframes = document.querySelectorAll('iframe[src*="topic-1"], iframe[src*="topic-2"]');
                 if (allIframes.length > 0) {
-                    console.log('[ASSISTANT] Found topic-1 iframe directly');
+                    console.log('[ASSISTANT] Found topic iframe directly');
                     const iframe = allIframes[0];
                     const canvasMode = iframe.contentWindow?.canvasMode;
                     if (canvasMode) {
@@ -1518,9 +1589,9 @@ ${this.summarizeConversationHistory()}`;
                 return;
             }
 
-            const iframe = roomServicesContent.querySelector('iframe');
+            const iframe = activeContent.querySelector('iframe');
             if (!iframe || !iframe.contentWindow) {
-                console.log('[ASSISTANT] Room services iframe not found or not ready');
+                console.log('[ASSISTANT] Active topic iframe not found or not ready');
                 return;
             }
 
