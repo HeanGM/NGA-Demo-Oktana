@@ -5366,90 +5366,123 @@ version: "1.0"`;
 
 
 
-                // Generate additional realistic events using LLM
+                // Generate fallback trace events based on interaction details
+                generateFallbackTraceEvents(interactionDetails) {
+                    const events = [];
+                    
+                    // Topic classification event
+                    if (interactionDetails?.topic) {
+                        events.push({
+                            id: 'topic-classification',
+                            name: 'classifyTopic',
+                            duration: 45,
+                            startTime: 30,
+                            children: [],
+                            spanDetails: {
+                                instructions: `Classify customer inquiry as "${interactionDetails.topic}" topic`,
+                                input: 'Customer message text',
+                                output: `Topic: ${interactionDetails.topic}`,
+                                attributes: {
+                                    'topic.confidence': '0.95',
+                                    'topic.category': interactionDetails.topic
+                                }
+                            }
+                        });
+                    }
+                    
+                    // Action events
+                    if (interactionDetails?.actions && interactionDetails.actions.length > 0) {
+                        interactionDetails.actions.forEach((action, index) => {
+                            events.push({
+                                id: `action-${index}`,
+                                name: action,
+                                duration: 60 + Math.random() * 40,
+                                startTime: 100 + (index * 80),
+                                children: [],
+                                spanDetails: {
+                                    instructions: `Execute ${action} workflow for customer request`,
+                                    input: `Topic: ${interactionDetails.topic}`,
+                                    output: `Action completed: ${action}`,
+                                    attributes: {
+                                        'action.type': 'workflow',
+                                        'action.name': action,
+                                        'action.status': 'completed'
+                                    }
+                                }
+                            });
+                        });
+                    }
+                    
+                    // Variables processing event
+                    if (interactionDetails?.variables && interactionDetails.variables.length > 0) {
+                        events.push({
+                            id: 'variables-processing',
+                            name: 'processVariables',
+                            duration: 35,
+                            startTime: 200 + (interactionDetails.actions?.length || 0) * 80,
+                            children: [],
+                            spanDetails: {
+                                instructions: `Process variables: ${interactionDetails.variables.join(', ')}`,
+                                input: 'Customer context and preferences',
+                                output: `Variables: ${interactionDetails.variables.join(', ')}`,
+                                attributes: {
+                                    'variables.count': interactionDetails.variables.length.toString(),
+                                    'variables.names': interactionDetails.variables.join(',')
+                                }
+                            }
+                        });
+                    }
+                    
+                    // Retrieval event
+                    if (interactionDetails?.retrieval && interactionDetails.retrieval !== 'None') {
+                        events.push({
+                            id: 'data-retrieval',
+                            name: 'retrieveData',
+                            duration: 50,
+                            startTime: 300 + (interactionDetails.actions?.length || 0) * 80,
+                            children: [],
+                            spanDetails: {
+                                instructions: `Retrieve data from ${interactionDetails.retrieval}`,
+                                input: 'Query parameters',
+                                output: 'Retrieved data',
+                                attributes: {
+                                    'retrieval.source': interactionDetails.retrieval,
+                                    'retrieval.status': 'success'
+                                }
+                            }
+                        });
+                    }
+                    
+                    // Output formatting event
+                    if (interactionDetails?.output) {
+                        events.push({
+                            id: 'output-formatting',
+                            name: 'formatResponse',
+                            duration: 30,
+                            startTime: 400 + (interactionDetails.actions?.length || 0) * 80,
+                            children: [],
+                            spanDetails: {
+                                instructions: `Format response as ${interactionDetails.output}`,
+                                input: 'Processed data and context',
+                                output: 'Formatted response',
+                                attributes: {
+                                    'output.type': interactionDetails.output,
+                                    'output.status': 'completed'
+                                }
+                            }
+                        });
+                    }
+                    
+                    return events;
+                }
+
+                // Generate additional realistic events using fallback data
                 async generateLLMEvents(interactionDetails) {
                     try {
-                        // Get available topics and actions from af-script.yaml
-                        const availableTopics = [
-                            'home_construction', 'design_center', 'warranty_service', 
-                            'financing_options', 'community_information', 'home_features',
-                            'billing_questions', 'general_inquiries', 'emergency_assistance', 'Off_Topic'
-                        ];
-                        
-                        const availableActions = {
-                            'home_construction': ['Get_Construction_Progress', 'Schedule_Site_Visit', 'Update_Home_Preferences'],
-                            'design_center': ['Get_Design_Options', 'Schedule_Design_Appointment', 'Get_Upgrade_Pricing'],
-                            'warranty_service': ['Submit_Warranty_Request', 'Schedule_Warranty_Service', 'Get_Warranty_Information'],
-                            'financing_options': ['Get_Financing_Options', 'Calculate_Payment', 'Get_Pre_Approval'],
-                            'community_information': ['Get_Community_Information', 'Get_School_Information', 'Get_Neighborhood_Amenities'],
-                            'home_features': ['Get_Home_Features', 'Get_Floor_Plans', 'Get_Energy_Efficiency'],
-                            'billing_questions': ['Get_Home_Billing', 'Process_Payment', 'Dispute_Charge'],
-                            'emergency_assistance': ['Emergency_Contact', 'Construction_Emergency'],
-                            'general_inquiries': ['Get_General_Information'],
-                            'Off_Topic': ['Redirect_To_Home_Services']
-                        };
-
-                        // Build comprehensive context from actual interaction details
-                        let context = 'General customer service interaction';
-                        if (interactionDetails) {
-                            const topic = interactionDetails.topic || 'general_inquiries';
-                            const actions = interactionDetails.actions || [];
-                            const variables = interactionDetails.variables || [];
-                            const retrieval = interactionDetails.retrieval || 'None';
-                            const output = interactionDetails.output || 'Text Response';
-                            
-                            context = `HOTEL CONCIERGE INTERACTION CONTEXT:
-
-CURRENT INTERACTION:
-- Topic: ${topic}
-- Actions: ${actions.join(', ')}
-- Variables: ${variables.join(', ')}
-- Retrieval: ${retrieval}
-- Output: ${output}
-
-REQUIREMENTS:
-- MUST include events for: topic classification, each action (${actions.join(', ')}), variables processing, data retrieval, output formatting
-- Generate realistic span details for each event including instructions (for LLM steps), input/output, and relevant attributes
-- Use hotel concierge domain terminology
-- Events should reflect the actual business process from customer message to response
-
-AVAILABLE CONTEXT:
-- Topics: ${availableTopics.join(', ')}
-- Actions for ${topic}: ${availableActions[topic] ? availableActions[topic].join(', ') : 'Get_General_Information'}
-
-Ensure all interaction detail steps are represented with comprehensive span data.`;
-                        }
-
-                        const prompt = `Generate comprehensive trace data for hotel concierge AI agent execution.
-
-${context}
-
-Generate a complete trace that includes ALL interaction detail steps plus additional realistic processing events. Each event must have detailed span information for debugging.
-
-IMPORTANT: This must include events for every step mentioned in the interaction details above.`;
-
-                        // Add timeout to prevent long waits
-                        const timeoutPromise = new Promise((_, reject) => {
-                            setTimeout(() => reject(new Error('LLM request timeout')), 8000); // 8 second timeout
-                        });
-
-                        const fetchPromise = fetch('/generate-trace-events', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({ prompt })
-                        });
-
-                        // Race between fetch and timeout
-                        const response = await Promise.race([fetchPromise, timeoutPromise]);
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            return data.events || [];
-                        }
+                        console.log('[TRACE] Using fallback events (API not available)');
+                        return this.generateFallbackTraceEvents(interactionDetails);
                     } catch (error) {
-                        console.error('[TRACE] Error generating LLM events:', error);
+                        console.error('[TRACE] Error generating fallback events:', error);
                     }
 
                     // Fallback events if LLM fails
