@@ -4242,10 +4242,14 @@
                             // Show and switch to Agent Summary tab
                             const agentSummaryTab = document.getElementById('agent-summary-tab');
                             if (agentSummaryTab) {
+                                // Check if tab is already visible (not hidden)
+                                const isTabVisible = agentSummaryTab.style.display !== 'none';
+                                
                                 // Show the tab if it was hidden
                                 agentSummaryTab.style.display = 'flex';
-                                // Only move to end if it's a new tab, otherwise just switch
-                                if (!agentSummaryTab.classList.contains('active')) {
+                                
+                                // Only move to end if it's a new tab (was hidden), otherwise just switch
+                                if (!isTabVisible) {
                                     moveTabToEnd(agentSummaryTab);
                                 }
                                 // Switch to Agent Summary tab
@@ -4256,10 +4260,14 @@
                             // Show and switch to Home Construction tab
                             const homeConstructionTab = document.getElementById('topic-1-tab');
                             if (homeConstructionTab) {
+                                // Check if tab is already visible (not hidden)
+                                const isTabVisible = homeConstructionTab.style.display !== 'none';
+                                
                                 // Show the tab if it was hidden
                                 homeConstructionTab.style.display = 'flex';
-                                // Only move to end if it's a new tab, otherwise just switch
-                                if (!homeConstructionTab.classList.contains('active')) {
+                                
+                                // Only move to end if it's a new tab (was hidden), otherwise just switch
+                                if (!isTabVisible) {
                                     moveTabToEnd(homeConstructionTab);
                                 }
                                 // Switch to Home Construction tab
@@ -4270,10 +4278,14 @@
                             // Show and switch to Design Center tab
                             const designCenterTab = document.getElementById('topic-2-tab');
                             if (designCenterTab) {
+                                // Check if tab is already visible (not hidden)
+                                const isTabVisible = designCenterTab.style.display !== 'none';
+                                
                                 // Show the tab if it was hidden
                                 designCenterTab.style.display = 'flex';
-                                // Only move to end if it's a new tab, otherwise just switch
-                                if (!designCenterTab.classList.contains('active')) {
+                                
+                                // Only move to end if it's a new tab (was hidden), otherwise just switch
+                                if (!isTabVisible) {
                                     moveTabToEnd(designCenterTab);
                                 }
                                 // Switch to Design Center tab
@@ -4284,10 +4296,14 @@
                             // Show and switch to System Messages tab
                             const systemMessagesTab = document.getElementById('system-messages-tab');
                             if (systemMessagesTab) {
+                                // Check if tab is already visible (not hidden)
+                                const isTabVisible = systemMessagesTab.style.display !== 'none';
+                                
                                 // Show the tab if it was hidden
                                 systemMessagesTab.style.display = 'flex';
-                                // Only move to end if it's a new tab, otherwise just switch
-                                if (!systemMessagesTab.classList.contains('active')) {
+                                
+                                // Only move to end if it's a new tab (was hidden), otherwise just switch
+                                if (!isTabVisible) {
                                     moveTabToEnd(systemMessagesTab);
                                 }
                                 // Switch to System Messages tab
