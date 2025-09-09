@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Settings</title>
+    <link rel="stylesheet" href="slds-plus.css">
+    <style>
+        body {
+            font-family: var(--slds-g-font-family-base);
+            background-color: var(--slds-g-color-surface-1);
+            margin: 0;
+            padding: 0;
+            color: var(--slds-g-color-on-surface-3);
+            padding: 24px 80px;
+        }
+
+        .container {
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            padding-bottom: 1rem;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 550;
+            color: var(--slds-g-color-on-surface-3);
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 590;
+            color: var(--slds-g-color-on-surface-2);
+            line-height: 28px;
+            margin-bottom: 8px;
+        }
+
+        .section-subtitle {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--slds-g-color-on-surface-1);
+            line-height: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: var(--slds-g-font-size-base);
+            font-weight: var(--slds-g-font-weight-4);
+            color: var(--slds-g-color-on-surface-1);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-label.required::after {
+            content: " *";
+            color: var(--slds-g-color-error-1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            font-size: var(--slds-g-font-size-base);
+            background-color: var(--slds-g-color-surface-container-1);
+            color: var(--slds-g-color-on-surface-2);
+            transition: border-color 0.1s ease;
+            max-width: 320px;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--slds-g-color-border-accent-1);
+            box-shadow: 0 0 0 2px var(--slds-g-color-surface-1), 0 0 0 4px var(--slds-g-color-brand-base-15);
+        }
+
+        .dueling-picklist {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-top: 1rem;
+        }
+
+        .picklist-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .picklist-label {
+            font-size: 13px;
+            font-weight: 590;
+            color: var(--slds-g-color-on-surface-2);
+            line-height: 18px;
+        }
+
+        .picklist-container {
+            border: 1px solid var(--slds-g-color-border-2);
+            border-radius: var(--slds-g-radius-border-2);
+            background-color: var(--slds-g-color-surface-container-1);
+            height: 175px;
+            overflow-y: auto;
+        }
+
+        .picklist-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--slds-g-color-border-1);
+            font-size: 13px;
+            color: var(--slds-g-color-on-surface-3);
+            line-height: 18px;
+            cursor: pointer;
+            transition: background-color 0.1s ease;
+        }
+
+        .picklist-item:hover {
+            background-color: var(--slds-g-color-surface-2);
+        }
+
+        .picklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .picklist-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            padding-top: 1.5rem;
+        }
+
+        .control-button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.1s ease;
+        }
+
+        .control-button:hover {
+            background-color: var(--slds-g-color-surface-2);
+        }
+
+        .control-button img {
+            width: 12px;
+            height: 12px;
+        }
+
+        .empty-state {
+            padding: 2rem;
+            text-align: center;
+            color: var(--slds-g-color-on-surface-1);
+            font-size: 13px;
+            line-height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <img class="header-icon" src="img/Standard Icons/S/settings.svg" alt="Settings Icon">
+            <h1 class="header-title">Language Settings</h1>
+        </div>
+
+        <!-- Languages Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Languages</h2>
+                <p class="section-subtitle">Language settings define the language and style of your agent's conversational responses. To edit your agent's language settings, go to the Agentforce Builder.</p>
+            </div>
+
+            <!-- Primary Language Selection -->
+            <div class="form-group">
+                <label class="form-label required">Primary Language</label>
+                <select class="form-select">
+                    <option value="">Select a language</option>
+                    <option value="en">English</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="it">Italian</option>
+                    <option value="pt">Portuguese</option>
+                    <option value="zh">Chinese</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ko">Korean</option>
+                </select>
+            </div>
+
+            <!-- Dueling Picklist for Language Management -->
+            <div class="dueling-picklist">
+                <!-- Available Languages -->
+                <div class="picklist-column">
+                    <div class="picklist-label">Available Languages</div>
+                    <div class="picklist-container" id="available-languages">
+                        <div class="picklist-item" data-lang="ar">Arabic</div>
+                        <div class="picklist-item" data-lang="hi">Hindi</div>
+                        <div class="picklist-item" data-lang="ru">Russian</div>
+                        <div class="picklist-item" data-lang="nl">Dutch</div>
+                        <div class="picklist-item" data-lang="sv">Swedish</div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="picklist-controls">
+                    <button class="control-button" id="add-language" title="Add selected language">
+                        <img src="img/Utility Icons/C/chevronright.svg" alt="Add">
+                    </button>
+                    <button class="control-button" id="remove-language" title="Remove selected language">
+                        <img src="img/Utility Icons/C/chevronleft.svg" alt="Remove">
+                    </button>
+                </div>
+
+                <!-- Selected Languages -->
+                <div class="picklist-column">
+                    <div class="picklist-label">Selected Languages</div>
+                    <div class="picklist-container" id="selected-languages">
+                        <div class="empty-state">No languages selected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Canvas mode functionality for getContent and setContent
+        window.canvasMode = {
+            getContent: function() {
+                const primaryLanguage = document.querySelector('.form-select').value;
+                const selectedLanguages = Array.from(document.querySelectorAll('#selected-languages .picklist-item')).map(item => item.dataset.lang);
+                
+                return {
+                    primaryLanguage: primaryLanguage,
+                    selectedLanguages: selectedLanguages
+                };
+            },
+            
+            setContent: function(data) {
+                if (data && typeof data === 'object') {
+                    if (data.primaryLanguage) {
+                        document.querySelector('.form-select').value = data.primaryLanguage;
+                    }
+                    
+                    if (data.selectedLanguages && Array.isArray(data.selectedLanguages)) {
+                        // Clear current selections
+                        const selectedContainer = document.getElementById('selected-languages');
+                        selectedContainer.innerHTML = '';
+                        
+                        // Add selected languages
+                        data.selectedLanguages.forEach(langCode => {
+                            const availableItem = document.querySelector(`#available-languages .picklist-item[data-lang="${langCode}"]`);
+                            if (availableItem) {
+                                const newItem = availableItem.cloneNode(true);
+                                selectedContainer.appendChild(newItem);
+                                availableItem.remove();
+                            }
+                        });
+                        
+                        // Show empty state if no languages selected
+                        if (data.selectedLanguages.length === 0) {
+                            selectedContainer.innerHTML = '<div class="empty-state">No languages selected</div>';
+                        }
+                    }
+                }
+            }
+        };
+
+        // Dueling picklist functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const availableContainer = document.getElementById('available-languages');
+            const selectedContainer = document.getElementById('selected-languages');
+            const addButton = document.getElementById('add-language');
+            const removeButton = document.getElementById('remove-language');
+
+            let selectedAvailableItem = null;
+            let selectedSelectedItem = null;
+
+            // Add click handlers for available languages
+            availableContainer.addEventListener('click', function(e) {
+                if (e.target.classList.contains('picklist-item')) {
+                    // Remove previous selection
+                    availableContainer.querySelectorAll('.picklist-item').forEach(item => {
+                        item.style.backgroundColor = '';
+                    });
+                    
+                    // Select new item
+                    e.target.style.backgroundColor = 'var(--slds-g-color-surface-2)';
+                    selectedAvailableItem = e.target;
+                    selectedSelectedItem = null;
+                }
+            });
+
+            // Add click handlers for selected languages
+            selectedContainer.addEventListener('click', function(e) {
+                if (e.target.classList.contains('picklist-item')) {
+                    // Remove previous selection
+                    selectedContainer.querySelectorAll('.picklist-item').forEach(item => {
+                        item.style.backgroundColor = '';
+                    });
+                    
+                    // Select new item
+                    e.target.style.backgroundColor = 'var(--slds-g-color-surface-2)';
+                    selectedSelectedItem = e.target;
+                    selectedAvailableItem = null;
+                }
+            });
+
+            // Add language button
+            addButton.addEventListener('click', function() {
+                if (selectedAvailableItem) {
+                    const newItem = selectedAvailableItem.cloneNode(true);
+                    newItem.style.backgroundColor = '';
+                    selectedContainer.appendChild(newItem);
+                    selectedAvailableItem.remove();
+                    
+                    // Clear empty state if it exists
+                    const emptyState = selectedContainer.querySelector('.empty-state');
+                    if (emptyState) {
+                        emptyState.remove();
+                    }
+                    
+                    selectedAvailableItem = null;
+                }
+            });
+
+            // Remove language button
+            removeButton.addEventListener('click', function() {
+                if (selectedSelectedItem) {
+                    const newItem = selectedSelectedItem.cloneNode(true);
+                    newItem.style.backgroundColor = '';
+                    availableContainer.appendChild(newItem);
+                    selectedSelectedItem.remove();
+                    
+                    // Show empty state if no languages selected
+                    if (selectedContainer.children.length === 0) {
+                        selectedContainer.innerHTML = '<div class="empty-state">No languages selected</div>';
+                    }
+                    
+                    selectedSelectedItem = null;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

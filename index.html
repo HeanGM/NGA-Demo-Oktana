@@ -1337,6 +1337,24 @@
             height: 100% !important;
         }
 
+        /* Language Settings content styles */
+        .language-settings-content {
+            flex: 1 !important;
+            height: 100% !important;
+            width: 100% !important;
+            background-color: white !important;
+            display: none !important;
+            position: relative !important;
+            overflow: hidden !important;
+            min-height: 0 !important; /* Allow content to shrink */
+        }
+
+        .language-settings-content.active {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
         /* Design Center content styles */
         .topic-2-content {
             flex: 1 !important;
@@ -3107,6 +3125,11 @@
                             <span class="tab-text">System Messages</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon" class="close-icon">
                         </div>
+                        <div class="editor-tab" id="language-settings-tab" data-tab="language-settings" style="display: none;">
+                            <img src="img/Standard Icons/S/settings.svg" alt="Settings Icon">
+                            <span class="tab-text">Language Settings</span>
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon" class="close-icon">
+                        </div>
                     </div>
                     <div class="right-actions">
                         <button class="action-button">
@@ -3127,6 +3150,9 @@
                     </div>
                     <div class="system-messages-content" id="system-messages-content">
                         <iframe src="system-messages.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
+                    </div>
+                    <div class="language-settings-content" id="language-settings-content">
+                        <iframe src="language-settings.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="simulator-content" id="simulator-content">
                         <div class="simulator-container">
@@ -4309,6 +4335,24 @@
                                 // Switch to System Messages tab
                                 systemMessagesTab.click();
                             }
+                        } else if (name === 'Language Settings') {
+                            console.log('[FILE TREE] Language Settings file selected');
+                            // Show and switch to Language Settings tab
+                            const languageSettingsTab = document.getElementById('language-settings-tab');
+                            if (languageSettingsTab) {
+                                // Check if tab is already visible (not hidden)
+                                const isTabVisible = languageSettingsTab.style.display !== 'none';
+                                
+                                // Show the tab if it was hidden
+                                languageSettingsTab.style.display = 'flex';
+                                
+                                // Only move to end if it's a new tab (was hidden), otherwise just switch
+                                if (!isTabVisible) {
+                                    moveTabToEnd(languageSettingsTab);
+                                }
+                                // Switch to Language Settings tab
+                                languageSettingsTab.click();
+                            }
                         }
                     }
                     
@@ -4699,6 +4743,11 @@ version: "1.0"`;
                     const systemMessagesContent = document.getElementById('system-messages-content');
                     systemMessagesContent.classList.remove('active');
                     systemMessagesContent.style.display = 'none';
+                    const languageSettingsContent = document.getElementById('language-settings-content');
+                    if (languageSettingsContent) {
+                        languageSettingsContent.classList.remove('active');
+                        languageSettingsContent.style.display = 'none';
+                    }
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';
@@ -4733,6 +4782,11 @@ version: "1.0"`;
                     const systemMessagesContent = document.getElementById('system-messages-content');
                     systemMessagesContent.classList.remove('active');
                     systemMessagesContent.style.display = 'none';
+                    const languageSettingsContent = document.getElementById('language-settings-content');
+                    if (languageSettingsContent) {
+                        languageSettingsContent.classList.remove('active');
+                        languageSettingsContent.style.display = 'none';
+                    }
                     
                     // Keep Home Construction tab visible when switching back to Agent Summary
                     
@@ -4776,6 +4830,11 @@ version: "1.0"`;
                     const systemMessagesContent = document.getElementById('system-messages-content');
                     systemMessagesContent.classList.remove('active');
                     systemMessagesContent.style.display = 'none';
+                    const languageSettingsContent = document.getElementById('language-settings-content');
+                    if (languageSettingsContent) {
+                        languageSettingsContent.classList.remove('active');
+                        languageSettingsContent.style.display = 'none';
+                    }
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';
@@ -4803,6 +4862,11 @@ version: "1.0"`;
                     const systemMessagesContent = document.getElementById('system-messages-content');
                     systemMessagesContent.classList.remove('active');
                     systemMessagesContent.style.display = 'none';
+                    const languageSettingsContent = document.getElementById('language-settings-content');
+                    if (languageSettingsContent) {
+                        languageSettingsContent.classList.remove('active');
+                        languageSettingsContent.style.display = 'none';
+                    }
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';
@@ -4822,6 +4886,8 @@ version: "1.0"`;
                     homeConstructionTab.classList.remove('active');
                     agentSummaryTab.classList.remove('active');
                     designCenterTab.classList.remove('active');
+                    const languageSettingsTab = document.getElementById('language-settings-tab');
+                    if (languageSettingsTab) languageSettingsTab.classList.remove('active');
                     
                     // Show system messages content, hide other content
                     const systemMessagesContent = document.getElementById('system-messages-content');
@@ -4832,6 +4898,49 @@ version: "1.0"`;
                     homeConstructionContent.style.display = 'none';
                     designCenterContent.classList.remove('active');
                     designCenterContent.style.display = 'none';
+                    const languageSettingsContent = document.getElementById('language-settings-content');
+                    if (languageSettingsContent) {
+                        languageSettingsContent.classList.remove('active');
+                        languageSettingsContent.style.display = 'none';
+                    }
+                    codeEditor.style.display = 'none';
+                    const canvasContent = document.getElementById('canvas-content');
+                    canvasContent.style.display = 'none';
+                    canvasContent.classList.remove('active');
+                });
+            }
+
+            // Language Settings tab functionality
+            const languageSettingsTab = document.getElementById('language-settings-tab');
+            if (languageSettingsTab) {
+                languageSettingsTab.addEventListener('click', function() {
+                    console.log('[TABS] Switching to Language Settings tab');
+                    
+                    // Update tab states
+                    languageSettingsTab.classList.add('active');
+                    simulatorTab.classList.remove('active');
+                    homeConstructionTab.classList.remove('active');
+                    agentSummaryTab.classList.remove('active');
+                    designCenterTab.classList.remove('active');
+                    systemMessagesTab.classList.remove('active');
+                    
+                    // Show language settings content, hide other content
+                    const languageSettingsContent = document.getElementById('language-settings-content');
+                    languageSettingsContent.style.display = 'block';
+                    languageSettingsContent.classList.add('active');
+                    simulatorContent.classList.remove('active');
+                    homeConstructionContent.classList.remove('active');
+                    homeConstructionContent.style.display = 'none';
+                    designCenterContent.classList.remove('active');
+                    designCenterContent.style.display = 'none';
+                    const systemMessagesContent = document.getElementById('system-messages-content');
+                    systemMessagesContent.classList.remove('active');
+                    systemMessagesContent.style.display = 'none';
+                    const languageSettingsContent = document.getElementById('language-settings-content');
+                    if (languageSettingsContent) {
+                        languageSettingsContent.classList.remove('active');
+                        languageSettingsContent.style.display = 'none';
+                    }
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';
@@ -4868,6 +4977,9 @@ version: "1.0"`;
                         break;
                     case 'system-messages-tab':
                         contentId = 'system-messages-content';
+                        break;
+                    case 'language-settings-tab':
+                        contentId = 'language-settings-content';
                         break;
                 }
                 
@@ -4943,6 +5055,15 @@ version: "1.0"`;
                     systemMessagesClose.addEventListener('click', function(e) {
                         e.stopPropagation();
                         closeTab('system-messages-tab');
+                    });
+                }
+                
+                // Language Settings tab close
+                const languageSettingsClose = document.querySelector('#language-settings-tab .close-icon');
+                if (languageSettingsClose) {
+                    languageSettingsClose.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        closeTab('language-settings-tab');
                     });
                 }
                 
