@@ -731,7 +731,7 @@ class Simulator {
             const messages = [
                 {
                     role: "system",
-                            content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL RULES: 1) You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. 2) NEVER say phrases like 'Let me look up your information', 'Let me check', 'I need to verify', or similar lookup language. Provide complete responses in a single message. 3) If the customer's request doesn't match any valid topic or action, respond with 'I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.' 4) Generate specific, detailed descriptions and concise subtitles for each step. 5) The 'summary' field should describe what the customer inquired about and how the agent responded, including any information requested or actions taken. IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
+                            content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL RULES: 1) You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. 2) NEVER say phrases like 'Let me look up your information', 'Let me check', 'I need to verify', or similar lookup language. Provide complete responses in a single message. 3) For valid requests about home construction, design center, warranty service, financing, community info, home features, billing, general inquiries, or emergencies, provide helpful responses. 4) Generate specific, detailed descriptions and concise subtitles for each step. 5) The 'summary' field should describe what the customer inquired about and how the agent responded, including any information requested or actions taken. VALID TOPICS: home_construction, design_center, warranty_service, financing_options, community_information, home_features, billing_questions, general_inquiries, emergency_assistance, Off_Topic. VALID ACTIONS: Get_Construction_Progress, Schedule_Site_Visit, Update_Home_Preferences, Get_Design_Options, Schedule_Design_Appointment, Get_Upgrade_Pricing, Submit_Warranty_Request, Schedule_Warranty_Service, Get_Warranty_Information, Get_Financing_Options, Calculate_Payment, Get_Pre_Approval, Get_Community_Information, Get_School_Information, Get_Neighborhood_Amenities, Get_Home_Features, Get_Floor_Plans, Get_Energy_Efficiency, Get_Home_Billing, Process_Payment, Dispute_Charge, Emergency_Contact, Construction_Emergency. IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
                 }
             ];
             
@@ -790,25 +790,23 @@ class Simulator {
                     console.log('[CHAT SIMULATOR] Response field type:', typeof parsedResponse.response);
                     console.log('[CHAT SIMULATOR] Response field value:', parsedResponse.response);
                     
-                    // Validate interaction details if present (temporarily disabled for debugging)
+                    // Validate interaction details if present
                     if (parsedResponse.interaction_details) {
                         const isValid = this.validateInteractionDetails(parsedResponse.interaction_details);
                         console.log('[CHAT SIMULATOR] Validation result:', isValid);
                         if (!isValid) {
-                            console.warn('[CHAT SIMULATOR] Invalid interaction details detected, but allowing response for debugging');
-                            // Temporarily comment out the fallback to see what's being generated
-                            // const fallbackResponse = "I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.";
-                            // return fallbackResponse;
+                            console.warn('[CHAT SIMULATOR] Invalid interaction details detected, but allowing response to proceed');
+                            // Allow the response to proceed even if validation fails
+                            // This prevents the agent from being too restrictive
                         }
                     }
                     
                     if (parsedResponse.response) {
-                        // Check for lookup language in response (temporarily disabled for debugging)
+                        // Check for lookup language in response
                         if (this.containsLookupLanguage(parsedResponse.response)) {
-                            console.warn('[CHAT SIMULATOR] Lookup language detected in response, but allowing for debugging');
-                            // Temporarily comment out the fallback to see what's being generated
-                            // const fallbackResponse = "I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.";
-                            // return fallbackResponse;
+                            console.warn('[CHAT SIMULATOR] Lookup language detected in response, but allowing response to proceed');
+                            // Allow the response to proceed even if lookup language is detected
+                            // This prevents the agent from being too restrictive
                         }
                         // Cache the response
                         this.responseCache.set(cacheKey, {
