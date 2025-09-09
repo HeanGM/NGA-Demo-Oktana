@@ -400,6 +400,42 @@ class Simulator {
         return lookupPhrases.some(phrase => lowerText.includes(phrase));
     }
 
+    formatTopicName(topic) {
+        if (!topic) return '';
+        
+        // Handle special cases
+        if (topic === 'Off_Topic') return 'Off Topic';
+        
+        // Replace underscores with spaces and capitalize each word
+        return topic
+            .replace(/_/g, ' ')
+            .split(' ')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join(' ');
+    }
+
+    formatActionName(action) {
+        if (!action) return '';
+        
+        // Replace underscores with spaces and capitalize each word
+        return action
+            .replace(/_/g, ' ')
+            .split(' ')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join(' ');
+    }
+
+    formatVariableName(variable) {
+        if (!variable) return '';
+        
+        // Replace underscores with spaces and capitalize each word
+        return variable
+            .replace(/_/g, ' ')
+            .split(' ')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join(' ');
+    }
+
     async updateInteractionDetails(interactionDetails, summary = '', descriptions = null, subtitles = null) {
         this.currentInteractionDetails = interactionDetails;
         
@@ -447,7 +483,7 @@ class Simulator {
                         <div class="step-label">Action:</div>
                         <div class="step-value">
                             <div class="step-icon"><img src="img/Standard Icons/F/flow.svg" alt="Flow Icon"></div>
-                            <span class="step-link" data-type="action" data-value="${action}" data-index="${index}">${action}</span>
+                            <span class="step-link" data-type="action" data-value="${action}" data-index="${index}">${this.formatActionName(action)}</span>
                         </div>
                     </div>
                 </div>
@@ -498,7 +534,7 @@ class Simulator {
                                 <div class="step-label">Topic:</div>
                                 <div class="step-value">
                                     <div class="step-icon"><img src="img/Standard Icons/T/topic2.svg" alt="Topic Icon"></div>
-                                    <span class="step-link" data-type="topic" data-value="${interactionDetails.topic}">${interactionDetails.topic}</span>
+                                    <span class="step-link" data-type="topic" data-value="${interactionDetails.topic}">${this.formatTopicName(interactionDetails.topic)}</span>
                                 </div>
                             </div>
                         </div>
@@ -528,7 +564,7 @@ class Simulator {
                                 <div class="step-label">Output:</div>
                                 <div class="step-value">
                                     <div class="step-icon"><img src="img/Standard Icons/L/live_chat.svg" alt="Live Chat Icon"></div>
-                                    <span class="step-link" data-type="output" data-value="${interactionDetails.output}">${interactionDetails.output}</span>
+                                    <span class="step-link" data-type="output" data-value="${interactionDetails.output}">${this.formatVariableName(interactionDetails.output)}</span>
                                 </div>
                             </div>
                         </div>
