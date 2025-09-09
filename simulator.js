@@ -284,6 +284,107 @@ class Simulator {
         return 'No retrieval';
     }
 
+    // Valid topics and actions from af-script.yaml
+    getValidTopics() {
+        return [
+            'home_construction',
+            'design_center', 
+            'warranty_service',
+            'financing_options',
+            'community_information',
+            'home_features',
+            'billing_questions',
+            'general_inquiries',
+            'emergency_assistance',
+            'Off_Topic'
+        ];
+    }
+
+    getValidActions() {
+        return [
+            // Home Construction actions
+            'Get_Construction_Progress',
+            'Schedule_Site_Visit', 
+            'Update_Home_Preferences',
+            // Design Center actions
+            'Get_Design_Options',
+            'Schedule_Design_Appointment',
+            'Get_Upgrade_Pricing',
+            // Warranty Service actions
+            'Submit_Warranty_Request',
+            'Schedule_Warranty_Service',
+            'Get_Warranty_Information',
+            // Financing Options actions
+            'Get_Financing_Options',
+            'Calculate_Payment',
+            'Get_Pre_Approval',
+            // Community Information actions
+            'Get_Community_Information',
+            'Get_School_Information',
+            'Get_Neighborhood_Amenities',
+            // Home Features actions
+            'Get_Home_Features',
+            'Get_Floor_Plans',
+            'Get_Energy_Efficiency',
+            // Billing Questions actions
+            'Get_Home_Billing',
+            'Process_Payment',
+            'Dispute_Charge',
+            // Emergency Assistance actions
+            'Emergency_Contact',
+            'Construction_Emergency'
+        ];
+    }
+
+    validateInteractionDetails(interactionDetails) {
+        const validTopics = this.getValidTopics();
+        const validActions = this.getValidActions();
+        
+        // Validate topic
+        if (interactionDetails.topic && !validTopics.includes(interactionDetails.topic)) {
+            console.warn('[VALIDATION] Invalid topic:', interactionDetails.topic);
+            return false;
+        }
+        
+        // Validate actions
+        if (interactionDetails.actions && Array.isArray(interactionDetails.actions)) {
+            for (const action of interactionDetails.actions) {
+                if (!validActions.includes(action)) {
+                    console.warn('[VALIDATION] Invalid action:', action);
+                    return false;
+                }
+            }
+        }
+        
+        return true;
+    }
+
+    containsLookupLanguage(text) {
+        if (!text || typeof text !== 'string') return false;
+        
+        const lookupPhrases = [
+            'let me look up',
+            'let me check',
+            'i need to verify',
+            'i need to look up',
+            'let me find',
+            'i need to find',
+            'let me search',
+            'i need to search',
+            'let me retrieve',
+            'i need to retrieve',
+            'let me get',
+            'i need to get',
+            'let me pull up',
+            'i need to pull up',
+            'let me access',
+            'i need to access'
+        ];
+        
+        const lowerText = text.toLowerCase();
+        return lookupPhrases.some(phrase => lowerText.includes(phrase));
+    }
+
     async updateInteractionDetails(interactionDetails, summary = '', descriptions = null, subtitles = null) {
         this.currentInteractionDetails = interactionDetails;
         
@@ -615,7 +716,7 @@ class Simulator {
             const messages = [
                 {
                     role: "system",
-                    content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step. The 'summary' field should describe what the customer inquired about and how the agent responded, including any information requested or actions taken. For example: 'The customer inquired about the status of their home project, but before responding, their email and home address was requested.' IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
+                            content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL RULES: 1) You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. 2) NEVER say phrases like 'Let me look up your information', 'Let me check', 'I need to verify', or similar lookup language. Provide complete responses in a single message. 3) If the customer's request doesn't match any valid topic or action, respond with 'I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.' 4) Generate specific, detailed descriptions and concise subtitles for each step. 5) The 'summary' field should describe what the customer inquired about and how the agent responded, including any information requested or actions taken. IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
                 }
             ];
             
@@ -674,7 +775,20 @@ class Simulator {
                     console.log('[CHAT SIMULATOR] Response field type:', typeof parsedResponse.response);
                     console.log('[CHAT SIMULATOR] Response field value:', parsedResponse.response);
                     
+                    // Validate interaction details if present
+                    if (parsedResponse.interaction_details && !this.validateInteractionDetails(parsedResponse.interaction_details)) {
+                        console.warn('[CHAT SIMULATOR] Invalid interaction details detected, using fallback response');
+                        const fallbackResponse = "I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.";
+                        return fallbackResponse;
+                    }
+                    
                     if (parsedResponse.response) {
+                        // Check for lookup language in response
+                        if (this.containsLookupLanguage(parsedResponse.response)) {
+                            console.warn('[CHAT SIMULATOR] Lookup language detected in response, using fallback');
+                            const fallbackResponse = "I cannot help with that specific request. I can assist with: home construction progress, design center appointments, warranty service, financing options, community information, home features, billing questions, general inquiries, or emergency assistance.";
+                            return fallbackResponse;
+                        }
                         // Cache the response
                         this.responseCache.set(cacheKey, {
                             data: parsedResponse,
