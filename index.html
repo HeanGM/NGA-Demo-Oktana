@@ -4774,6 +4774,7 @@ version: "1.0"`;
                     homeConstructionTab.classList.remove('active');
                     designCenterTab.classList.remove('active');
                     systemMessagesTab.classList.remove('active');
+                    if (languageSettingsTab) languageSettingsTab.classList.remove('active');
                     
                     // Hide other content
                     simulatorContent.classList.remove('active');
@@ -4821,6 +4822,7 @@ version: "1.0"`;
                     agentSummaryTab.classList.remove('active');
                     designCenterTab.classList.remove('active');
                     systemMessagesTab.classList.remove('active');
+                    if (languageSettingsTab) languageSettingsTab.classList.remove('active');
                     
                     // Show home construction content, hide other content
                     homeConstructionContent.style.display = 'block';
@@ -4852,6 +4854,7 @@ version: "1.0"`;
                     agentSummaryTab.classList.remove('active');
                     homeConstructionTab.classList.remove('active');
                     systemMessagesTab.classList.remove('active');
+                    if (languageSettingsTab) languageSettingsTab.classList.remove('active');
                     
                     // Show design center content, hide other content
                     designCenterContent.style.display = 'block';
