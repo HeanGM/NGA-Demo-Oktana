@@ -3016,12 +3016,12 @@
             <div class="editor-area">
                 <div class="editor-tabs">
                     <div class="tabs-container">
-                        <div class="editor-tab active" id="simulator-tab" data-tab="simulator">
+                        <div class="editor-tab" id="simulator-tab" data-tab="simulator">
                             <img src="img/Utility Icons/P/play.svg" alt="Play Icon">
                             <span class="tab-text">Simulator</span>
-                            <img src="img/Utility Icons/C/chevrondown.svg" alt="Down Icon">
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
                         </div>
-                        <div class="editor-tab" id="agent-summary-tab" data-tab="agent-summary" style="display: none;">
+                        <div class="editor-tab active" id="agent-summary-tab" data-tab="agent-summary">
                             <img src="img/Standard Icons/D/display_text.svg" alt="Display Text Icon">
                             <span class="tab-text">Agent Summary</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon">
@@ -3045,7 +3045,7 @@
                 </div>
                 <div class="editor-content">
                     <div class="code-editor" id="monaco-editor-container" style="display: none;"></div>
-                    <div class="canvas-content" id="canvas-content" style="display: none;">
+                    <div class="canvas-content active" id="canvas-content">
                         <iframe src="agent-summary.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="topic-1-content" id="topic-1-content">
@@ -3054,7 +3054,7 @@
                     <div class="topic-2-content" id="topic-2-content">
                         <iframe src="topic-2.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
-                    <div class="simulator-content active" id="simulator-content">
+                    <div class="simulator-content" id="simulator-content">
                         <div class="simulator-container">
                             <div class="simulator-panels">
                                 <div class="simulator-panel" id="simulator-left-panel">
@@ -4159,6 +4159,8 @@
                             if (agentSummaryTab) {
                                 // Show the tab if it was hidden
                                 agentSummaryTab.style.display = 'flex';
+                                // Move to end for proper ordering
+                                moveTabToEnd(agentSummaryTab);
                                 // Switch to Agent Summary tab
                                 agentSummaryTab.click();
                             }
@@ -4169,6 +4171,8 @@
                             if (homeConstructionTab) {
                                 // Show the tab if it was hidden
                                 homeConstructionTab.style.display = 'flex';
+                                // Move to end for proper ordering
+                                moveTabToEnd(homeConstructionTab);
                                 // Switch to Home Construction tab
                                 homeConstructionTab.click();
                             }
@@ -4179,6 +4183,8 @@
                             if (designCenterTab) {
                                 // Show the tab if it was hidden
                                 designCenterTab.style.display = 'flex';
+                                // Move to end for proper ordering
+                                moveTabToEnd(designCenterTab);
                                 // Switch to Design Center tab
                                 designCenterTab.click();
                             }
@@ -4677,6 +4683,30 @@ version: "1.0"`;
                     return;
                 }
                 
+                // Special handling for simulator tab - it should always be available
+                if (tabId === 'simulator-tab') {
+                    console.log('[TABS] Simulator tab closed, but keeping it available');
+                    // Don't actually hide the simulator tab, just switch to another tab
+                    const allTabs = document.querySelectorAll('.editor-tab');
+                    let otherVisibleTab = null;
+                    
+                    for (let tabElement of allTabs) {
+                        const isVisible = tabElement.style.display !== 'none' && tabElement.id !== 'simulator-tab';
+                        if (isVisible) {
+                            otherVisibleTab = tabElement;
+                            break;
+                        }
+                    }
+                    
+                    if (otherVisibleTab) {
+                        otherVisibleTab.click();
+                    } else {
+                        // If no other tabs are visible, stay on simulator
+                        console.log('[TABS] No other tabs visible, staying on simulator');
+                    }
+                    return;
+                }
+                
                 // Hide the tab
                 tab.style.display = 'none';
                 tab.classList.remove('active');
@@ -4692,9 +4722,6 @@ version: "1.0"`;
                         break;
                     case 'topic-2-tab':
                         contentId = 'topic-2-content';
-                        break;
-                    case 'simulator-tab':
-                        contentId = 'simulator-content';
                         break;
                 }
                 
@@ -4776,6 +4803,17 @@ version: "1.0"`;
             
             // Initialize tab close listeners
             addTabCloseListeners();
+
+            // Function to move tab to end of container (for ordering by opening sequence)
+            function moveTabToEnd(tabElement) {
+                const tabsContainer = document.querySelector('.tabs-container');
+                if (tabsContainer && tabElement) {
+                    // Remove tab from current position
+                    tabElement.remove();
+                    // Append to end (after all existing tabs)
+                    tabsContainer.appendChild(tabElement);
+                }
+            }
 
             // Helper function to get current mode
             function getCurrentMode() {
