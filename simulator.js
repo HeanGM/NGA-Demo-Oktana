@@ -611,6 +611,31 @@ class Simulator {
             
             console.log('[CHAT SIMULATOR] Sending message to server:', userMessage);
             
+            // Build messages array with conversation history
+            const messages = [
+                {
+                    role: "system",
+                    content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step. The 'summary' field should describe what the customer inquired about and how the agent responded, including any information requested or actions taken. For example: 'The customer inquired about the status of their home project, but before responding, their email and home address was requested.' IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
+                }
+            ];
+            
+            // Add conversation history to provide context
+            if (this.conversationHistory.length > 0) {
+                console.log('[CHAT SIMULATOR] Including conversation history:', this.conversationHistory.length, 'messages');
+                this.conversationHistory.forEach(msg => {
+                    messages.push({
+                        role: msg.role,
+                        content: msg.content
+                    });
+                });
+            }
+            
+            // Add current user message
+            messages.push({
+                role: "user",
+                content: userMessage
+            });
+            
             const response = await fetch(CONFIG.OPENAI_URL, {
                 method: 'POST',
                 headers: {
@@ -619,16 +644,7 @@ class Simulator {
                 },
                 body: JSON.stringify({
                     model: CONFIG.DEFAULT_MODEL,
-                    messages: [
-                        {
-                            role: "system",
-                            content: "You are a Lennar Customer Service AI assistant. You must respond with valid JSON containing 'response', 'interaction_details', 'summary', 'descriptions', and 'subtitles' fields. The interaction_details should include topic, actions (array), variables (array), retrieval, and output. CRITICAL: You MUST ONLY use topics and actions that are explicitly provided in the valid lists. DO NOT create, invent, modify, or use any other topics or actions. If you see a list of valid topics and actions, you must copy them exactly. Generate specific, detailed descriptions and concise subtitles for each step. The 'summary' field should describe what the customer inquired about and how the agent responded, including any information requested or actions taken. For example: 'The customer inquired about the status of their home project, but before responding, their email and home address was requested.' IMPORTANT: When providing construction timelines or project dates, ALWAYS use dates that are today or in the future. Never provide dates earlier than today's date."
-                        },
-                        {
-                            role: "user",
-                            content: userMessage
-                        }
-                    ],
+                    messages: messages,
                     max_tokens: CONFIG.MAX_TOKENS
                 })
             });
@@ -753,9 +769,11 @@ class Simulator {
     }
 
     generateCacheKey(userMessage) {
-        // Create a simple cache key based on the message content
-        // In a real app, you might want to include conversation history
-        return userMessage.toLowerCase().trim();
+        // Create a cache key that includes conversation history for proper context
+        const historyContext = this.conversationHistory.map(msg => 
+            `${msg.role}:${msg.content}`
+        ).join('|');
+        return `${userMessage.toLowerCase().trim()}|${historyContext}`;
     }
 
     // Extract meaningful response text from a nested response object
