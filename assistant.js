@@ -526,92 +526,40 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
     addStepMessage(content) {
         this.currentStepCount++;
         
-        // Create the main step progress container if this is the first step
+        const messageDiv = document.createElement('div');
+        let messageClasses = 'message';
+        
+        // Determine step position in sequence
         if (this.currentStepCount === 1) {
-            this.createStepProgressContainer();
+            // First step message - show avatar
+            messageClasses += ' step-first';
+        } else {
+            // Continuation step - hide avatar and adjust spacing
+            messageClasses += ' step-continuation';
         }
         
-        // Add the individual step
-        this.addIndividualStep(content);
+        // Add last step class if this is the final step
+        if (this.currentStepCount === this.totalStepsInSequence) {
+            messageClasses += ' step-last';
+        }
         
-        // Update progress indicator
-        this.updateStepProgress();
+        messageDiv.className = messageClasses;
         
+        messageDiv.innerHTML = `
+            <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Assistant Avatar">
+            <div class="message-content assistant-step">
+                ${this.escapeHtml(content)}
+            </div>
+        `;
+        
+        this.messagesContainer.appendChild(messageDiv);
+        this.stepMessageElements.push(messageDiv);
         this.scrollToBottom();
         
         // Ensure scroll happens after DOM update
         setTimeout(() => this.scrollToBottom(), 10);
         
         console.log('[ASSISTANT] Added step message', this.currentStepCount + '/' + this.totalStepsInSequence + ':', content);
-    }
-
-    createStepProgressContainer() {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = 'message step-progress-container';
-        
-        messageDiv.innerHTML = `
-            <img class="message-avatar" src="img/Avatar/Assistant.png" alt="Assistant Avatar">
-            <div class="message-content">
-                <div class="step-progress-header">
-                    <div class="step-progress-title">Working on your request</div>
-                    <div class="step-progress-counter">Step <span class="current-step">1</span> of <span class="total-steps">${this.totalStepsInSequence}</span></div>
-                </div>
-                <div class="step-progress-bar">
-                    <div class="step-progress-fill" style="width: ${(1 / this.totalStepsInSequence) * 100}%"></div>
-                </div>
-                <div class="step-progress-steps"></div>
-            </div>
-        `;
-        
-        this.messagesContainer.appendChild(messageDiv);
-        this.stepProgressContainer = messageDiv;
-        this.stepProgressSteps = messageDiv.querySelector('.step-progress-steps');
-        this.stepProgressFill = messageDiv.querySelector('.step-progress-fill');
-        this.currentStepSpan = messageDiv.querySelector('.current-step');
-        
-        this.stepMessageElements = [messageDiv]; // Store the container as the main element
-    }
-
-    addIndividualStep(content) {
-        const stepDiv = document.createElement('div');
-        stepDiv.className = 'step-item';
-        
-        // Determine step status
-        const isCurrent = this.currentStepCount === this.totalStepsInSequence;
-        
-        let statusClass = 'step-current';
-        let statusIcon = '🔄';
-        
-        // For now, all steps show as current when they're added
-        // In the future, we could mark completed steps differently
-        
-        stepDiv.innerHTML = `
-            <div class="step-indicator ${statusClass}">
-                <span class="step-icon">${statusIcon}</span>
-                <span class="step-number">${this.currentStepCount}</span>
-            </div>
-            <div class="step-content">
-                <div class="step-message">${this.escapeHtml(content)}</div>
-                <div class="step-timestamp">${new Date().toLocaleTimeString()}</div>
-            </div>
-        `;
-        
-        this.stepProgressSteps.appendChild(stepDiv);
-        
-        // Add animation for current step
-        if (isCurrent) {
-            setTimeout(() => {
-                stepDiv.classList.add('step-animate');
-            }, 100);
-        }
-    }
-
-    updateStepProgress() {
-        if (this.stepProgressFill && this.currentStepSpan) {
-            const progress = (this.currentStepCount / this.totalStepsInSequence) * 100;
-            this.stepProgressFill.style.width = `${progress}%`;
-            this.currentStepSpan.textContent = this.currentStepCount;
-        }
     }
 
     collapseStepSequenceIfExists() {
