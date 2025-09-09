@@ -1319,6 +1319,24 @@
             height: 100% !important;
         }
 
+        /* System Messages content styles */
+        .system-messages-content {
+            flex: 1 !important;
+            height: 100% !important;
+            width: 100% !important;
+            background-color: white !important;
+            display: none !important;
+            position: relative !important;
+            overflow: hidden !important;
+            min-height: 0 !important; /* Allow content to shrink */
+        }
+
+        .system-messages-content.active {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
         /* Design Center content styles */
         .topic-2-content {
             flex: 1 !important;
@@ -3084,6 +3102,11 @@
                             <span class="tab-text">Design Center</span>
                             <img src="img/Utility Icons/C/close.svg" alt="Close Icon" class="close-icon">
                         </div>
+                        <div class="editor-tab" id="system-messages-tab" data-tab="system-messages" style="display: none;">
+                            <img src="img/Standard Icons/S/settings.svg" alt="Settings Icon">
+                            <span class="tab-text">System Messages</span>
+                            <img src="img/Utility Icons/C/close.svg" alt="Close Icon" class="close-icon">
+                        </div>
                     </div>
                     <div class="right-actions">
                         <button class="action-button">
@@ -3101,6 +3124,9 @@
                     </div>
                     <div class="topic-2-content" id="topic-2-content">
                         <iframe src="topic-2.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
+                    </div>
+                    <div class="system-messages-content" id="system-messages-content">
+                        <iframe src="system-messages.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="simulator-content" id="simulator-content">
                         <div class="simulator-container">
@@ -4247,6 +4273,18 @@
                                 // Switch to Design Center tab
                                 designCenterTab.click();
                             }
+                        } else if (name === 'System Messages') {
+                            console.log('[FILE TREE] System Messages file selected');
+                            // Show and switch to System Messages tab
+                            const systemMessagesTab = document.getElementById('system-messages-tab');
+                            if (systemMessagesTab) {
+                                // Show the tab if it was hidden
+                                systemMessagesTab.style.display = 'flex';
+                                // Move to end for proper ordering
+                                moveTabToEnd(systemMessagesTab);
+                                // Switch to System Messages tab
+                                systemMessagesTab.click();
+                            }
                         }
                     }
                     
@@ -4626,6 +4664,7 @@ version: "1.0"`;
                     agentSummaryTab.classList.remove('active');
                     homeConstructionTab.classList.remove('active');
                     designCenterTab.classList.remove('active');
+                    systemMessagesTab.classList.remove('active');
                     
                     // Show simulator content, hide other content
                     simulatorContent.classList.add('active');
@@ -4633,6 +4672,9 @@ version: "1.0"`;
                     homeConstructionContent.style.display = 'none';
                     designCenterContent.classList.remove('active');
                     designCenterContent.style.display = 'none';
+                    const systemMessagesContent = document.getElementById('system-messages-content');
+                    systemMessagesContent.classList.remove('active');
+                    systemMessagesContent.style.display = 'none';
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';
@@ -4656,6 +4698,7 @@ version: "1.0"`;
                     simulatorTab.classList.remove('active');
                     homeConstructionTab.classList.remove('active');
                     designCenterTab.classList.remove('active');
+                    systemMessagesTab.classList.remove('active');
                     
                     // Hide other content
                     simulatorContent.classList.remove('active');
@@ -4663,6 +4706,9 @@ version: "1.0"`;
                     homeConstructionContent.style.display = 'none';
                     designCenterContent.classList.remove('active');
                     designCenterContent.style.display = 'none';
+                    const systemMessagesContent = document.getElementById('system-messages-content');
+                    systemMessagesContent.classList.remove('active');
+                    systemMessagesContent.style.display = 'none';
                     
                     // Keep Home Construction tab visible when switching back to Agent Summary
                     
@@ -4695,6 +4741,7 @@ version: "1.0"`;
                     simulatorTab.classList.remove('active');
                     agentSummaryTab.classList.remove('active');
                     designCenterTab.classList.remove('active');
+                    systemMessagesTab.classList.remove('active');
                     
                     // Show home construction content, hide other content
                     homeConstructionContent.style.display = 'block';
@@ -4702,6 +4749,9 @@ version: "1.0"`;
                     simulatorContent.classList.remove('active');
                     designCenterContent.classList.remove('active');
                     designCenterContent.style.display = 'none';
+                    const systemMessagesContent = document.getElementById('system-messages-content');
+                    systemMessagesContent.classList.remove('active');
+                    systemMessagesContent.style.display = 'none';
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';
@@ -4718,6 +4768,7 @@ version: "1.0"`;
                     simulatorTab.classList.remove('active');
                     agentSummaryTab.classList.remove('active');
                     homeConstructionTab.classList.remove('active');
+                    systemMessagesTab.classList.remove('active');
                     
                     // Show design center content, hide other content
                     designCenterContent.style.display = 'block';
@@ -4725,6 +4776,38 @@ version: "1.0"`;
                     simulatorContent.classList.remove('active');
                     homeConstructionContent.classList.remove('active');
                     homeConstructionContent.style.display = 'none';
+                    const systemMessagesContent = document.getElementById('system-messages-content');
+                    systemMessagesContent.classList.remove('active');
+                    systemMessagesContent.style.display = 'none';
+                    codeEditor.style.display = 'none';
+                    const canvasContent = document.getElementById('canvas-content');
+                    canvasContent.style.display = 'none';
+                    canvasContent.classList.remove('active');
+                });
+            }
+
+            // System Messages tab functionality
+            const systemMessagesTab = document.getElementById('system-messages-tab');
+            if (systemMessagesTab) {
+                systemMessagesTab.addEventListener('click', function() {
+                    console.log('[TABS] Switching to System Messages tab');
+                    
+                    // Update tab states
+                    systemMessagesTab.classList.add('active');
+                    simulatorTab.classList.remove('active');
+                    homeConstructionTab.classList.remove('active');
+                    agentSummaryTab.classList.remove('active');
+                    designCenterTab.classList.remove('active');
+                    
+                    // Show system messages content, hide other content
+                    const systemMessagesContent = document.getElementById('system-messages-content');
+                    systemMessagesContent.style.display = 'block';
+                    systemMessagesContent.classList.add('active');
+                    simulatorContent.classList.remove('active');
+                    homeConstructionContent.classList.remove('active');
+                    homeConstructionContent.style.display = 'none';
+                    designCenterContent.classList.remove('active');
+                    designCenterContent.style.display = 'none';
                     codeEditor.style.display = 'none';
                     const canvasContent = document.getElementById('canvas-content');
                     canvasContent.style.display = 'none';
@@ -4758,6 +4841,9 @@ version: "1.0"`;
                         break;
                     case 'topic-2-tab':
                         contentId = 'topic-2-content';
+                        break;
+                    case 'system-messages-tab':
+                        contentId = 'system-messages-content';
                         break;
                 }
                 
@@ -4824,6 +4910,15 @@ version: "1.0"`;
                     designCenterClose.addEventListener('click', function(e) {
                         e.stopPropagation();
                         closeTab('topic-2-tab');
+                    });
+                }
+                
+                // System Messages tab close
+                const systemMessagesClose = document.querySelector('#system-messages-tab .close-icon');
+                if (systemMessagesClose) {
+                    systemMessagesClose.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        closeTab('system-messages-tab');
                     });
                 }
                 
