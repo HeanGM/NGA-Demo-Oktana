@@ -862,230 +862,16 @@ class Simulator {
 
     // Generate dynamic description for popover
     async generateDynamicDescription(type, value, index) {
-        const prompts = {
-            topic: `You are a Lennar Homes customer service AI expert. Generate a concise, specific description for a topic classification step.
-
-TOPIC: "${value}"
-CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
-
-REQUIREMENTS:
-- Explain what this topic handles in Lennar Homes customer service
-- Give 1-2 specific examples of customer questions
-- Be specific and avoid generic language
-- Keep under 50 words
-
-EXAMPLE GOOD RESPONSE:
-"Handles construction progress and site visit requests. Routes to construction management system for timeline updates."
-
-Description:`,
-            
-            action: `You are a Lennar Homes customer service AI expert. Generate a concise, specific description for an action step.
-
-ACTION: "${value}"
-WORKFLOW POSITION: Action ${index + 1} of ${this.currentInteractionDetails?.actions?.length || 1}
-CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
-
-REQUIREMENTS:
-- Explain what this specific Lennar Homes action does
-- Mention the systems it interacts with
-- Be specific and avoid generic language
-- Keep under 50 words
-
-EXAMPLE GOOD RESPONSE:
-"Queries construction database for progress and timeline info. Updates customer record with inquiry timestamp."
-
-Description:`,
-            
-            variable: `You are a Lennar Homes customer service AI expert. Generate a concise description for variables used in this interaction.
-
-VARIABLE COUNT: ${value}
-CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
-
-REQUIREMENTS:
-- List 2-3 specific Lennar Homes variable names that would be used
-- Explain what they do in this context
-- Be specific and avoid generic language
-- Keep under 50 words
-
-EXAMPLE GOOD RESPONSE:
-"Uses CustomerRecordId, HomeModel, and CommunityLocation to personalize response and access relevant construction data."
-
-Description:`,
-            
-            retrieval: `You are a Lennar Homes customer service AI expert. Generate a concise description for a data retrieval step.
-
-RETRIEVAL SOURCE: "${value}"
-CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
-
-REQUIREMENTS:
-- Explain what Lennar Homes information was retrieved
-- Mention the database or system accessed
-- Be specific and avoid generic language
-- Keep under 50 words
-
-EXAMPLE GOOD RESPONSE:
-"Queried construction management system for progress status and timeline info. Retrieved customer profile with home preferences."
-
-Description:`,
-            
-            output: `You are a Lennar Homes customer service AI expert. Generate a concise description for an output step.
-
-OUTPUT TYPE: "${value}"
-CUSTOMER CONTEXT: This AI agent is helping a Lennar Homes customer with their home construction inquiry.
-
-REQUIREMENTS:
-- Explain how the response was formatted
-- Mention the delivery method and format
-- Be specific and avoid generic language
-- Keep under 50 words
-
-EXAMPLE GOOD RESPONSE:
-"Formatted response as structured chat message with construction status and site visit link. Included embedded scheduling button for easy access."
-
-Description:`
-        };
-
-        const prompt = prompts[type] || prompts.topic;
-        
-        try {
-            const response = await fetch('/api/generate-description', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    prompt: prompt,
-                    max_tokens: 80
-                })
-            });
-
-            if (response.ok) {
-                const result = await response.json();
-                return result.description || this.getFallbackDescription(type, value);
-            } else {
-                throw new Error('Failed to generate description');
-            }
-        } catch (error) {
-            console.error('[SIMULATOR] Error calling LLM for dynamic description:', error);
-            return this.getFallbackDescription(type, value);
-        }
+        // Since the API endpoint doesn't exist, use fallback descriptions
+        console.log('[SIMULATOR] Using fallback description (API not available)');
+        return this.getFallbackDescription(type, value);
     }
 
     // Generate dynamic subtitle for popover
     async generateDynamicSubtitle(type, value, index) {
-        const prompts = {
-            topic: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
-
-TOPIC: "${value}"
-TOTAL TOPICS: ${this.currentInteractionDetails?.actions?.length + 3 || 5}
-
-REQUIREMENTS:
-- Be specific about what this Lennar Homes topic does
-- Mention the selection criteria
-- Keep under 40 characters
-- Avoid generic words like "selected" or "chosen"
-
-EXAMPLE GOOD RESPONSES:
-"Construction progress & visits"
-"Design center & upgrades"
-"Warranty & maintenance"
-
-Subtitle:`,
-            
-            action: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
-
-ACTION: "${value}"
-POSITION: ${index + 1}/${this.currentInteractionDetails?.actions?.length || 1}
-
-REQUIREMENTS:
-- Be specific about what this Lennar Homes action does
-- Mention the workflow step
-- Keep under 40 characters
-- Avoid generic words
-
-EXAMPLE GOOD RESPONSES:
-"Query construction database"
-"Schedule site visit"
-"Update home preferences"
-
-Subtitle:`,
-            
-            variable: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
-
-VARIABLE COUNT: ${value}
-
-REQUIREMENTS:
-- Be specific about the Lennar Homes data types
-- Mention the purpose
-- Keep under 40 characters
-- Avoid generic words
-
-EXAMPLE GOOD RESPONSES:
-"Customer & home data"
-"Profile & preference info"
-"Construction & status vars"
-
-Subtitle:`,
-            
-            retrieval: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
-
-RETRIEVAL SOURCE: "${value}"
-
-REQUIREMENTS:
-- Be specific about the Lennar Homes data source
-- Mention what was accessed
-- Keep under 40 characters
-- Avoid generic words
-
-EXAMPLE GOOD RESPONSES:
-"Construction management system"
-"Customer profile DB"
-"Lennar knowledge base"
-
-Subtitle:`,
-            
-            output: `You are a Lennar Homes customer service AI expert. Generate a concise, specific subtitle.
-
-OUTPUT TYPE: "${value}"
-
-REQUIREMENTS:
-- Be specific about the format
-- Mention the delivery method
-- Keep under 40 characters
-- Avoid generic words
-
-EXAMPLE GOOD RESPONSES:
-"Structured chat response"
-"Rich message format"
-"Construction update delivery"
-
-Subtitle:`
-        };
-
-        const prompt = prompts[type] || prompts.topic;
-        
-        try {
-            const response = await fetch('/api/generate-subtitle', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    prompt: prompt,
-                    max_tokens: 30
-                })
-            });
-
-            if (response.ok) {
-                const result = await response.json();
-                return result.subtitle || this.getFallbackSubtitle(type, value, this.currentInteractionDetails);
-            } else {
-                throw new Error('Failed to generate subtitle');
-            }
-        } catch (error) {
-            console.error('[SIMULATOR] Error calling LLM for dynamic subtitle:', error);
-            return this.getFallbackSubtitle(type, value, this.currentInteractionDetails);
-        }
+        // Since the API endpoint doesn't exist, use fallback subtitles
+        console.log('[SIMULATOR] Using fallback subtitle (API not available)');
+        return this.getFallbackSubtitle(type, value, this.currentInteractionDetails);
     }
 
     // Create loading popover content
@@ -1454,34 +1240,19 @@ Subtitle:`
 
     // Generate all descriptions in a single LLM call
     async generateBatchDescriptions(steps) {
-        const prompt = this.createBatchDescriptionPrompt(steps);
+        // Since the API endpoint doesn't exist, use fallback descriptions
+        console.log('[SIMULATOR] Using fallback batch descriptions (API not available)');
         
-        try {
-            const response = await fetch('/api/generate-batch-descriptions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    prompt: prompt,
-                    steps: steps,
-                    max_tokens: 500
-                })
-            });
-
-            if (response.ok) {
-                const result = await response.json();
-                return {
-                    descriptions: result.descriptions || {},
-                    subtitles: result.subtitles || {}
-                };
-            } else {
-                throw new Error('Failed to generate batch descriptions');
-            }
-        } catch (error) {
-            console.error('[SIMULATOR] Error calling LLM for batch descriptions:', error);
-            throw error;
-        }
+        const descriptions = {};
+        const subtitles = {};
+        
+        steps.forEach(step => {
+            const key = step.type === 'action' ? `action_${step.index}` : step.type;
+            descriptions[key] = this.getFallbackDescription(step.type, step.value);
+            subtitles[key] = this.getFallbackSubtitle(step.type, step.value, this.currentInteractionDetails);
+        });
+        
+        return { descriptions, subtitles };
     }
 
     // Create batch prompt for all descriptions
