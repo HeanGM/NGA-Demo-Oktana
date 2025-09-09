@@ -439,8 +439,9 @@ class Simulator {
             .join(' ');
     }
 
-    async updateInteractionDetails(interactionDetails, summary = '', descriptions = null, subtitles = null) {
+    async updateInteractionDetails(interactionDetails, summary = '', descriptions = null, subtitles = null, agentResponse = '') {
         this.currentInteractionDetails = interactionDetails;
+        this.currentAgentResponse = agentResponse;
         
         if (this.rightPanel) {
             // Use provided descriptions and subtitles, or generate fallbacks
@@ -567,7 +568,7 @@ class Simulator {
                                 <div class="step-label">Output:</div>
                                 <div class="step-value">
                                     <div class="step-icon"><img src="img/Standard Icons/L/live_chat.svg" alt="Live Chat Icon"></div>
-                                    <span class="step-link" data-type="output" data-value="${interactionDetails.output}">${this.formatVariableName(interactionDetails.output)}</span>
+                                    <span class="step-link" data-type="output" data-value="${interactionDetails.output}">Responded in Chat</span>
                                 </div>
                             </div>
                         </div>
@@ -755,7 +756,8 @@ class Simulator {
                         cachedResponse.data.interaction_details,
                         cachedResponse.data.summary,
                         cachedResponse.data.descriptions,
-                        cachedResponse.data.subtitles
+                        cachedResponse.data.subtitles,
+                        responseToReturn
                     );
                 }, 50); // Minimal delay to ensure chat response is displayed first
                 
@@ -876,7 +878,7 @@ class Simulator {
                         // Update other components AFTER returning response (non-blocking)
                         if (parsedResponse.interaction_details && parsedResponse.summary) {
                             setTimeout(() => {
-                                this.updateComponentsAfterResponse(parsedResponse.interaction_details, parsedResponse.summary, parsedResponse.descriptions, parsedResponse.subtitles);
+                                this.updateComponentsAfterResponse(parsedResponse.interaction_details, parsedResponse.summary, parsedResponse.descriptions, parsedResponse.subtitles, responseToReturn);
                             }, 50); // Minimal delay to ensure chat response is displayed first
                         }
                         
@@ -908,7 +910,8 @@ class Simulator {
                                     parsedResponse.interaction_details, 
                                     parsedResponse.summary || 'Response generated from provided data',
                                     parsedResponse.descriptions, 
-                                    parsedResponse.subtitles
+                                    parsedResponse.subtitles,
+                                    extractedResponse
                                 );
                             }, 50);
                         }
@@ -1047,7 +1050,7 @@ class Simulator {
     }
 
     // Update all components after agent response is displayed
-    async updateComponentsAfterResponse(interactionDetails, summary, descriptions, subtitles) {
+    async updateComponentsAfterResponse(interactionDetails, summary, descriptions, subtitles, agentResponse = '') {
         try {
             console.log('[SIMULATOR] Updating components after response display...');
             
@@ -1056,7 +1059,8 @@ class Simulator {
                 interactionDetails, 
                 summary, 
                 descriptions, 
-                subtitles
+                subtitles,
+                agentResponse
             );
             
             console.log('[SIMULATOR] Interaction details updated');
@@ -1622,18 +1626,37 @@ Please generate descriptions and subtitles for:`;
         let title = data;
         if (type === 'variable') {
             title = `${data} variables`;
+        } else if (type === 'output') {
+            title = 'Agent Response';
         }
         
-        return `
-            <div class="popover-header">
-                <div class="popover-icon">
-                    <img src="${icon}" alt="${type} Icon">
+        // For output type, show the agent's response instead of description
+        let content = '';
+        if (type === 'output') {
+            const agentResponse = this.currentAgentResponse || 'No response available';
+            content = `
+                <div class="popover-header">
+                    <div class="popover-icon">
+                        <img src="${icon}" alt="${type} Icon">
+                    </div>
+                    <h4 class="popover-title">${title}</h4>
                 </div>
-                <h4 class="popover-title">${title}</h4>
-            </div>
-            <div class="popover-description">${cleanDescription}</div>
-            <div class="popover-subtitle">${cleanSubtitle}</div>
-        `;
+                <div class="popover-description">${agentResponse}</div>
+            `;
+        } else {
+            content = `
+                <div class="popover-header">
+                    <div class="popover-icon">
+                        <img src="${icon}" alt="${type} Icon">
+                    </div>
+                    <h4 class="popover-title">${title}</h4>
+                </div>
+                <div class="popover-description">${cleanDescription}</div>
+                <div class="popover-subtitle">${cleanSubtitle}</div>
+            `;
+        }
+        
+        return content;
     }
 
     addTypingIndicator() {
