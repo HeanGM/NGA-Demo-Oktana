@@ -27,19 +27,12 @@
             margin-bottom: 32px;
         }
 
-        .header-icon {
+        .header-icon img {
             width: 32px;
             height: 32px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: #396547;
-            border-radius: 4px;
-        }
-
-        .header-icon img {
-            width: 20px;
-            height: 20px;
         }
 
         .header-title {
@@ -112,19 +105,6 @@
             position: relative;
         }
 
-        .resize-handle {
-            position: absolute;
-            bottom: 4px;
-            right: 4px;
-            width: 13px;
-            height: 13px;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%235c5c5c' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: contain;
-            cursor: nw-resize;
-            opacity: 0.6;
-        }
     </style>
 </head>
 <body>
@@ -147,7 +127,6 @@
             <div class="form-group">
                 <div class="textarea-container">
                     <textarea class="form-textarea" placeholder="Enter your welcome message here...">Hello! I'm your Lennar Customer Service representative. I'm here to help you with any questions about your home, construction progress, design selections, warranty service, or any other Lennar-related inquiries. How can I assist you today?</textarea>
-                    <div class="resize-handle"></div>
                 </div>
             </div>
         </div>
@@ -162,7 +141,6 @@
             <div class="form-group">
                 <div class="textarea-container">
                     <textarea class="form-textarea" placeholder="Enter your error message here...">I apologize, but I'm experiencing some technical difficulties at the moment. Please try again in a few moments, or if the issue persists, you can contact our support team directly at 1-800-LENNAR-1. Thank you for your patience.</textarea>
-                    <div class="resize-handle"></div>
                 </div>
             </div>
         </div>
