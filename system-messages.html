@@ -22,13 +22,13 @@
         .header {
             display: flex;
             align-items: center;
-            gap: 16px;
             padding-bottom: 1rem;
         }
 
-        .header-icon img {
+        .header-icon {
             width: 32px;
             height: 32px;
+            margin-right: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -36,9 +36,8 @@
 
         .header-title {
             font-size: 24px;
-            font-weight: 590;
-            color: var(--slds-g-color-on-surface-2);
-            line-height: 32px;
+            font-weight: 550;
+            color: var(--slds-g-color-on-surface-3);
         }
 
         .section {
@@ -110,9 +109,7 @@
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <div class="header-icon">
-                <img src="img/Standard Icons/S/settings.svg" alt="Settings Icon">
-            </div>
+            <img class="header-icon" src="img/Standard Icons/S/settings.svg" alt="Settings Icon">
             <h1 class="header-title">System Messages</h1>
         </div>
 
