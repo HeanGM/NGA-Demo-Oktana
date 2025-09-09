@@ -1512,7 +1512,7 @@
         }
 
         .chat-simulator .chat-assistant-bubble .message-content ol {
-            list-style-type: none !important;
+            list-style-type: decimal !important;
         }
 
         .chat-simulator .chat-assistant-bubble .message-content li {
@@ -1539,6 +1539,49 @@
 
         .chat-simulator .chat-assistant-bubble .message-content h3 {
             font-size: 14px !important;
+        }
+
+        /* Blockquotes */
+        .chat-simulator .chat-assistant-bubble .message-content blockquote {
+            margin: 8px 0 !important;
+            padding: 8px 12px !important;
+            border-left: 3px solid #0250d9 !important;
+            background-color: #f8f9fa !important;
+            font-style: italic !important;
+            color: #555 !important;
+        }
+
+        /* Horizontal rules */
+        .chat-simulator .chat-assistant-bubble .message-content hr {
+            border: none !important;
+            border-top: 1px solid #e0e0e0 !important;
+            margin: 12px 0 !important;
+        }
+
+        /* Code blocks */
+        .chat-simulator .chat-assistant-bubble .message-content pre {
+            background-color: #f3f3f3 !important;
+            padding: 12px !important;
+            border-radius: 6px !important;
+            overflow-x: auto !important;
+            margin: 8px 0 !important;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+            font-size: 12px !important;
+            line-height: 1.4 !important;
+        }
+
+        .chat-simulator .chat-assistant-bubble .message-content pre code {
+            background: none !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+        }
+
+        /* Ensure long messages wrap properly */
+        .chat-simulator .chat-assistant-bubble .message-content {
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            hyphens: auto !important;
+            max-width: 100% !important;
         }
 
         .chat-simulator .chat-user-bubble {

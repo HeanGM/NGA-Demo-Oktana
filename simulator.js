@@ -1227,15 +1227,31 @@ class Simulator {
         html = html.replace(/^## (.*$)/gm, '<h2>$1</h2>');
         html = html.replace(/^# (.*$)/gm, '<h1>$1</h1>');
         
-        // Convert line breaks to <br> tags, but preserve list structure
+        // Blockquotes: > text
+        html = html.replace(/^> (.*$)/gm, '<blockquote>$1</blockquote>');
+        
+        // Horizontal rules: --- or ***
+        html = html.replace(/^---$/gm, '<hr>');
+        html = html.replace(/^\*\*\*$/gm, '<hr>');
+        
+        // Code blocks: ```code```
+        html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+        
+        // Convert line breaks to <br> tags, but preserve list structure and block elements
         html = html.replace(/\n/g, '<br>');
         
         // Clean up excessive line breaks
         html = html.replace(/(<br>\s*){2,}/g, '<br>');
         
-        // Remove <br> tags that are directly before or after list tags
+        // Remove <br> tags that are directly before or after block elements
         html = html.replace(/(<br>\s*)(<[uo]l>)/g, '$2');
         html = html.replace(/(<\/[uo]l>)(\s*<br>)/g, '$1');
+        html = html.replace(/(<br>\s*)(<blockquote>)/g, '$2');
+        html = html.replace(/(<\/blockquote>)(\s*<br>)/g, '$1');
+        html = html.replace(/(<br>\s*)(<pre>)/g, '$2');
+        html = html.replace(/(<\/pre>)(\s*<br>)/g, '$1');
+        html = html.replace(/(<br>\s*)(<hr>)/g, '$2');
+        html = html.replace(/(<hr>)(\s*<br>)/g, '$1');
         
         return html;
     }
