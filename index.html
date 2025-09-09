@@ -4987,20 +4987,23 @@ version: "1.0"`;
                     }
                 }
                 
-                // If this was the active tab, switch to another visible tab
-                if (tab.classList.contains('active')) {
-                    // Find the first visible tab and make it active
-                    const allTabs = document.querySelectorAll('.editor-tab');
-                    let firstVisibleTab = null;
-                    
-                    for (let tabElement of allTabs) {
-                        const isVisible = tabElement.style.display !== 'none' && tabElement.id !== tabId;
-                        if (isVisible) {
+                // Check if there are any visible tabs remaining after closing this one
+                const allTabs = document.querySelectorAll('.editor-tab');
+                let visibleTabsCount = 0;
+                let firstVisibleTab = null;
+                
+                for (let tabElement of allTabs) {
+                    const isVisible = tabElement.style.display !== 'none' && tabElement.id !== tabId;
+                    if (isVisible) {
+                        visibleTabsCount++;
+                        if (!firstVisibleTab) {
                             firstVisibleTab = tabElement;
-                            break;
                         }
                     }
-                    
+                }
+                
+                // If no tabs are visible, or if this was the active tab, switch to another tab
+                if (visibleTabsCount === 0 || tab.classList.contains('active')) {
                     if (firstVisibleTab) {
                         firstVisibleTab.click();
                     } else {
