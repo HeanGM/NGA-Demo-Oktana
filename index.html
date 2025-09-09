@@ -3152,7 +3152,7 @@
                         <iframe src="system-messages.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
                     </div>
                     <div class="language-settings-content" id="language-settings-content">
-                        <iframe src="language-settings.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;"></iframe>
+                        <iframe src="language-settings.html" frameborder="0" style="background: #ffffff; width: 100%; height: 100%; border: none;" onload="console.log('Language Settings iframe loaded')" onerror="console.log('Language Settings iframe failed to load')"></iframe>
                     </div>
                     <div class="simulator-content" id="simulator-content">
                         <div class="simulator-container">
@@ -4922,8 +4922,11 @@ version: "1.0"`;
                     systemMessagesTab.classList.remove('active');
                     
                     // Show language settings content, hide other content
+                    console.log('[TABS] Showing Language Settings content');
                     languageSettingsContent.style.display = 'block';
                     languageSettingsContent.classList.add('active');
+                    console.log('[TABS] Language Settings content display:', languageSettingsContent.style.display);
+                    console.log('[TABS] Language Settings content classes:', languageSettingsContent.classList.toString());
                     simulatorContent.classList.remove('active');
                     homeConstructionContent.classList.remove('active');
                     homeConstructionContent.style.display = 'none';
