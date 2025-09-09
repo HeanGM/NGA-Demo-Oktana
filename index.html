@@ -4338,7 +4338,6 @@
                         } else if (name === 'Language Settings') {
                             console.log('[FILE TREE] Language Settings file selected');
                             // Show and switch to Language Settings tab
-                            const languageSettingsTab = document.getElementById('language-settings-tab');
                             if (languageSettingsTab) {
                                 // Check if tab is already visible (not hidden)
                                 const isTabVisible = languageSettingsTab.style.display !== 'none';
@@ -4908,7 +4907,6 @@ version: "1.0"`;
             }
 
             // Language Settings tab functionality
-            const languageSettingsTab = document.getElementById('language-settings-tab');
             if (languageSettingsTab) {
                 languageSettingsTab.addEventListener('click', function() {
                     console.log('[TABS] Switching to Language Settings tab');
