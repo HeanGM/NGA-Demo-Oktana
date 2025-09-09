@@ -420,18 +420,40 @@ COMPLEX (4-5 steps):
         }
     }
 
-    async generateStepMessage(step, userMessage, stepNumber, totalSteps) {
+    async generateStepMessage(step, userMessage, stepNumber, totalSteps, context = 'general') {
         try {
-            console.log(`[ASSISTANT] Generating message for step ${stepNumber}:`, step);
+            console.log(`[ASSISTANT] Generating message for step ${stepNumber} (${context}):`, step);
+            
+            // Determine context-specific messaging
+            const contextInfo = context === 'canvas' 
+                ? 'canvas/Agentforce Builder modification'
+                : 'general development task';
+            
+            const contextExamples = context === 'canvas' 
+                ? [
+                    "Let's update your agent configuration - checking what sections exist for site visits.",
+                    "I can see we have basic service instructions but nothing specific about site visits. I think we need a dedicated section for client communication during visits.",
+                    "I'm designing this to cover arrival procedures, what clients should expect, and how to handle questions during the visit.",
+                    "Adding the new site visit communication instructions to the canvas now with specific guidance for different visit scenarios.",
+                    "Perfect! Now the agent will know exactly what to tell clients about their site visit experience."
+                ]
+                : [
+                    "Got your request to add construction update instructions. Let me see what's already in place first.",
+                    "I can see we have basic project rules but nothing specific about construction updates. I think we need triggers for timeline questions and status requests.",
+                    "I'm designing this to cover common scenarios like schedule changes, material delays, and progress milestones.",
+                    "Adding the new construction update rules now with specific triggers for different types of client questions.",
+                    "Perfect! Now the agent will automatically share construction updates when clients ask about timelines or project status."
+                ];
             
             const messagePrompt = `You are an AI assistant providing a brief, helpful progress update to the user.
 
 Context:
 - User request: "${userMessage}"
+- This is a ${contextInfo}
 - Current step (${stepNumber}/${totalSteps}): ${step.action} - ${step.description}
 - This is a progress update, not the final response
 
-Generate a brief, stream-of-consciousness message (1-2 sentences max) that sounds like you're thinking out loud while working on the user's request.
+Generate a brief, stream-of-consciousness message (1 sentence max) that sounds like you're thinking out loud while working on the user's request.
 
 CRITICAL: Each step must be UNIQUELY different and show clear progression. Each step should have a distinct purpose:
 - Step 1 (discover): Focus on understanding what currently exists
@@ -443,11 +465,7 @@ CRITICAL: Each step must be UNIQUELY different and show clear progression. Each 
 Be very specific to what the user asked for and share your reasoning or ideas about it. Each step should build on the previous one with a completely different focus.
 
 Examples of GOOD varied stream-of-consciousness thinking:
-- "Got your request to add construction update instructions. Let me see what's already in place first."
-- "I can see we have basic project rules but nothing specific about construction updates. I think we need triggers for timeline questions and status requests."
-- "I'm designing this to cover common scenarios like schedule changes, material delays, and progress milestones."
-- "Adding the new construction update rules now with specific triggers for different types of client questions."
-- "Perfect! Now the agent will automatically share construction updates when clients ask about timelines or project status."
+${contextExamples.map(ex => `- "${ex}"`).join('\n')}
 
 AVOID repetitive phrases like:
 - "Let's find where...", "Let's pinpoint where...", "Finding the best spot..."
@@ -638,7 +656,7 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
                 console.log(`[ASSISTANT] Executing canvas step ${i + 1}/${steps.length}: ${step.action}`);
                 
                 // Generate contextual canvas step message via LLM
-                const stepMessage = await this.generateCanvasStepMessage(step, userMessage, i + 1, steps.length);
+                const stepMessage = await this.generateStepMessage(step, userMessage, i + 1, steps.length, 'canvas');
                 
                 // Display the step message
                 this.addStepMessage(stepMessage);
@@ -741,81 +759,6 @@ COMPLEX canvas changes (4-5 steps):
         }
     }
 
-    async generateCanvasStepMessage(step, userMessage, stepNumber, totalSteps) {
-        try {
-            console.log(`[ASSISTANT] Generating canvas message for step ${stepNumber}:`, step);
-            
-            const canvasMessagePrompt = `You are an AI assistant providing a progress update for a canvas modification request.
-
-Context:
-- User request: "${userMessage}"
-- This is a canvas/Agentforce Builder modification
-- Current step (${stepNumber}/${totalSteps}): ${step.action} - ${step.description}
-- This is a progress update, not the final response
-
-Generate a brief, stream-of-consciousness message (1-2 sentences max) that sounds like you're thinking out loud while working on the canvas.
-
-CRITICAL: Each step must be UNIQUELY different and show clear progression. Each step should have a distinct purpose:
-- Step 1 (discover): Focus on understanding current canvas structure and content
-- Step 2 (analyze): Focus on what needs to change and optimal placement strategy
-- Step 3 (design): Focus on specific canvas organization and content structure
-- Step 4 (implement): Focus on actual canvas modifications and additions
-- Step 5 (validate): Focus on testing canvas flow and integration
-
-Be very specific to what the user asked for and share your reasoning about the canvas changes. Each step should build on the previous one with a completely different focus.
-
-Examples of GOOD varied stream-of-consciousness canvas thinking:
-- "Let's update your agent configuration - checking what sections exist for site visits."
-- "I can see we have basic service instructions but nothing specific about site visits. I think we need a dedicated section for client communication during visits."
-- "I'm designing this to cover arrival procedures, what clients should expect, and how to handle questions during the visit."
-- "Adding the new site visit communication instructions to the canvas now with specific guidance for different visit scenarios."
-- "Perfect! Now the agent will know exactly what to tell clients about their site visit experience."
-
-AVOID repetitive phrases like:
-- "Let's find where...", "Let's pinpoint where...", "Finding the best spot..."
-- "smoothly", "properly", "effectively", "ensuring they"
-- "integrate smoothly", "flow smoothly"
-- "I'm currently", "This involves"
-- Any phrase that sounds like a system status report
-- Repeating the same action words (check, look, find) across steps
-
-Respond with ONLY the message text, no quotes, no quotation marks, and no formatting.`;
-
-            const response = await fetch(CONFIG.OPENAI_URL, {
-                method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + CONFIG.OPENAI_API_KEY
-                },
-                body: JSON.stringify({
-                    model: CONFIG.DEFAULT_MODEL,
-                    messages: [
-                        {
-                            role: "system",
-                            content: "You are a precise and helpful coding assistant for developers—respond with clean, correct, and minimal code or concise technical guidance. You are specifically helping with Agentforce Builder, a tool for creating and configuring AI agents. You help users with YAML configuration, agent development, troubleshooting, and best practices."
-                        },
-                        {
-                            role: "user",
-                            content: canvasMessagePrompt
-                        }
-                    ],
-                    max_tokens: CONFIG.MAX_TOKENS
-                })
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
-            const data = await response.json();
-            return data.choices[0].message.content.trim();
-            
-        } catch (error) {
-            console.error('[ASSISTANT] Error generating canvas step message:', error);
-            // Fallback message
-            return `I'm ${step.action === 'look' ? 'looking at' : step.action === 'check' ? 'checking' : step.action === 'plan' ? 'planning' : step.action === 'add' ? 'adding' : 'working on'} ${step.description}...`;
-        }
-    }
 
     summarizeConversationHistory() {
         if (this.conversationHistory.length === 0) {
