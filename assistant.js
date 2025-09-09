@@ -685,12 +685,16 @@ Respond with ONLY the message text, no quotes, no quotation marks, and no format
                 console.error('[ASSISTANT] Error generating LLM response after steps:', error);
                 this.addMessage("I've completed the analysis. Let me know if you need any adjustments!", 'assistant');
                 this.collapseStepSequenceIfExists();
+            } finally {
+                // Always reset processing flag
+                this.isProcessing = false;
             }
             
         } catch (error) {
             console.error('[ASSISTANT] Error in canvas step-based progress:', error);
             this.initStepSequence(1);
             this.addStepMessage("I'm working on your canvas changes...");
+            this.isProcessing = false; // Reset processing flag on error
         }
     }
 
