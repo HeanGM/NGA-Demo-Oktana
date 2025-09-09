@@ -4244,8 +4244,10 @@
                             if (agentSummaryTab) {
                                 // Show the tab if it was hidden
                                 agentSummaryTab.style.display = 'flex';
-                                // Move to end for proper ordering
-                                moveTabToEnd(agentSummaryTab);
+                                // Only move to end if it's a new tab, otherwise just switch
+                                if (!agentSummaryTab.classList.contains('active')) {
+                                    moveTabToEnd(agentSummaryTab);
+                                }
                                 // Switch to Agent Summary tab
                                 agentSummaryTab.click();
                             }
@@ -4256,8 +4258,10 @@
                             if (homeConstructionTab) {
                                 // Show the tab if it was hidden
                                 homeConstructionTab.style.display = 'flex';
-                                // Move to end for proper ordering
-                                moveTabToEnd(homeConstructionTab);
+                                // Only move to end if it's a new tab, otherwise just switch
+                                if (!homeConstructionTab.classList.contains('active')) {
+                                    moveTabToEnd(homeConstructionTab);
+                                }
                                 // Switch to Home Construction tab
                                 homeConstructionTab.click();
                             }
@@ -4268,8 +4272,10 @@
                             if (designCenterTab) {
                                 // Show the tab if it was hidden
                                 designCenterTab.style.display = 'flex';
-                                // Move to end for proper ordering
-                                moveTabToEnd(designCenterTab);
+                                // Only move to end if it's a new tab, otherwise just switch
+                                if (!designCenterTab.classList.contains('active')) {
+                                    moveTabToEnd(designCenterTab);
+                                }
                                 // Switch to Design Center tab
                                 designCenterTab.click();
                             }
@@ -4280,8 +4286,10 @@
                             if (systemMessagesTab) {
                                 // Show the tab if it was hidden
                                 systemMessagesTab.style.display = 'flex';
-                                // Move to end for proper ordering
-                                moveTabToEnd(systemMessagesTab);
+                                // Only move to end if it's a new tab, otherwise just switch
+                                if (!systemMessagesTab.classList.contains('active')) {
+                                    moveTabToEnd(systemMessagesTab);
+                                }
                                 // Switch to System Messages tab
                                 systemMessagesTab.click();
                             }
