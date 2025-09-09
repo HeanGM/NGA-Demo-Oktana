@@ -876,9 +876,9 @@ class Simulator {
                         console.log('[CHAT SIMULATOR] Final response to return:', responseToReturn);
                         
                         // Update other components AFTER returning response (non-blocking)
-                        if (parsedResponse.interaction_details && parsedResponse.summary) {
+                        if (parsedResponse.interaction_details) {
                             setTimeout(() => {
-                                this.updateComponentsAfterResponse(parsedResponse.interaction_details, parsedResponse.summary, parsedResponse.descriptions, parsedResponse.subtitles, responseToReturn);
+                                this.updateComponentsAfterResponse(parsedResponse.interaction_details, parsedResponse.summary || 'Response generated from provided data', parsedResponse.descriptions, parsedResponse.subtitles, responseToReturn);
                             }, 50); // Minimal delay to ensure chat response is displayed first
                         }
                         
@@ -923,13 +923,17 @@ class Simulator {
                     console.log('[CHAT SIMULATOR] Response is not JSON, returning as plain text:', parseError.message);
                     console.log('[CHAT SIMULATOR] Raw content being returned:', content);
                     console.log('[CHAT SIMULATOR] Content length:', content.length);
+                    console.log('[CHAT SIMULATOR] No interaction details available for non-JSON response');
                     return content;
                 }
             } else if (data.response && data.interaction_details && data.summary) {
                 // Fallback for old server format
+                setTimeout(() => {
+                    this.updateComponentsAfterResponse(data.interaction_details, data.summary, data.descriptions, data.subtitles, data.response);
+                }, 50);
                 return data.response;
             } else if (data.content) {
-                // Fallback for old format
+                // Fallback for old format - no interaction details available
                 return data.content.trim();
             } else if (data.error) {
                 throw new Error(data.error);
