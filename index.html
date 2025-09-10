@@ -4738,7 +4738,10 @@ version: "1.0"`;
                     if (languageSettingsTab) languageSettingsTab.classList.remove('active');
                     
                     // Show simulator content, hide other content
+                    console.log('[TABS] Adding active class to simulator content');
                     simulatorContent.classList.add('active');
+                    console.log('[TABS] Simulator content classes:', simulatorContent.classList.toString());
+                    console.log('[TABS] Simulator content display style:', simulatorContent.style.display);
                     homeConstructionContent.classList.remove('active');
                     homeConstructionContent.style.display = 'none';
                     designCenterContent.classList.remove('active');
@@ -4758,8 +4761,14 @@ version: "1.0"`;
                     // Keep Room Services tab visible when switching to Simulator
                     
                     // Initialize simulator if not already done
+                    console.log('[TABS] Checking simulator initialization...');
+                    console.log('[TABS] window.simulator exists:', !!window.simulator);
+                    console.log('[TABS] simulator.isInitialized:', window.simulator?.isInitialized);
                     if (window.simulator && !window.simulator.isInitialized) {
+                        console.log('[TABS] Initializing simulator...');
                         window.simulator.init();
+                    } else {
+                        console.log('[TABS] Simulator already initialized or not available');
                     }
                 });
             }
