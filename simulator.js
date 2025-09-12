@@ -261,30 +261,63 @@ class Simulator {
     }
 
     getRetrievalDisplayText(retrieval) {
-        // If retrieval contains document-like information, show document name
-        if (retrieval && retrieval !== 'None' && retrieval !== 'No retrieval') {
-            // Check if it looks like a document name or contains document information
-            if (retrieval.toLowerCase().includes('document') || 
-                retrieval.toLowerCase().includes('policy') || 
-                retrieval.toLowerCase().includes('manual') || 
-                retrieval.toLowerCase().includes('guide') ||
-                retrieval.toLowerCase().includes('catalog') ||
-                retrieval.toLowerCase().includes('procedures') ||
-                retrieval.toLowerCase().includes('list') ||
-                retrieval.toLowerCase().includes('kb') ||
-                retrieval.toLowerCase().includes('knowledge') ||
-                retrieval.includes('.pdf') ||
-                retrieval.includes('.doc') ||
-                retrieval.includes('.txt')) {
-                return retrieval;
+        try {
+            // Handle different data types for retrieval
+            let retrievalText = '';
+            
+            if (typeof retrieval === 'string') {
+                retrievalText = retrieval;
+            } else if (Array.isArray(retrieval)) {
+                // If it's an array, join the items
+                retrievalText = retrieval.join(', ');
+            } else if (retrieval && typeof retrieval === 'object') {
+                // If it's an object, try to extract meaningful text
+                if (retrieval.name) {
+                    retrievalText = retrieval.name;
+                } else if (retrieval.title) {
+                    retrievalText = retrieval.title;
+                } else if (retrieval.document) {
+                    retrievalText = retrieval.document;
+                } else {
+                    // Convert object to string representation
+                    retrievalText = JSON.stringify(retrieval);
+                }
+            } else if (retrieval === null || retrieval === undefined) {
+                return 'No retrieval';
+            } else {
+                // Convert to string for other types
+                retrievalText = String(retrieval);
             }
-            // For other types of retrieval, show a generic message with the source if appropriate
-            if (retrieval.length > 50) {
-                return retrieval.substring(0, 47) + '...';
+            
+            // If retrieval contains document-like information, show document name
+            if (retrievalText && retrievalText !== 'None' && retrievalText !== 'No retrieval') {
+                const lowerText = retrievalText.toLowerCase();
+                // Check if it looks like a document name or contains document information
+                if (lowerText.includes('document') || 
+                    lowerText.includes('policy') || 
+                    lowerText.includes('manual') || 
+                    lowerText.includes('guide') ||
+                    lowerText.includes('catalog') ||
+                    lowerText.includes('procedures') ||
+                    lowerText.includes('list') ||
+                    lowerText.includes('kb') ||
+                    lowerText.includes('knowledge') ||
+                    retrievalText.includes('.pdf') ||
+                    retrievalText.includes('.doc') ||
+                    retrievalText.includes('.txt')) {
+                    return retrievalText;
+                }
+                // For other types of retrieval, show a generic message with the source if appropriate
+                if (retrievalText.length > 50) {
+                    return retrievalText.substring(0, 47) + '...';
+                }
+                return retrievalText;
             }
-            return retrieval;
+            return 'No retrieval';
+        } catch (error) {
+            console.error('[SIMULATOR] Error in getRetrievalDisplayText:', error, 'retrieval:', retrieval);
+            return 'No retrieval';
         }
-        return 'No retrieval';
     }
 
     // Valid topics and actions from af-script.yaml
