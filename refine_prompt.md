@@ -163,8 +163,7 @@ topic concierge_agent:
   description: "Concierge before the candidate starts an interview"
   # actions left out for simplicity -- see later examples
 
-  reasoning_instructions:
-    >>
+  reasoning_instructions: |
         Greet the user and ask if they are ready to start their interview. When
         they are, transition to the interviewing agent by calling {{@action.user_is_ready}}. If they have any questions
         about the job, use {{@action.lookup_job}} to look the role up.
