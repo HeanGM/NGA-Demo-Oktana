@@ -109,7 +109,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                 }
                 
                 # Make the request to OpenAI API
-                openai_url = 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions'
+                openai_url = 'https://api.openai.com/v1/chat/completions'
                 openai_headers = {
                     'Content-Type': 'application/json',
                     'Authorization': f'Bearer {API_KEY}'
@@ -220,7 +220,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                 }
                 
                 # Make the request to OpenAI API
-                openai_url = 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions'
+                openai_url = 'https://api.openai.com/v1/chat/completions'
                 openai_headers = {
                     'Content-Type': 'application/json',
                     'Authorization': f'Bearer {API_KEY}'
@@ -311,7 +311,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                 }
                 
                 # Make the request to OpenAI API
-                openai_url = 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions'
+                openai_url = 'https://api.openai.com/v1/chat/completions'
                 openai_headers = {
                     'Content-Type': 'application/json',
                     'Authorization': f'Bearer {API_KEY}'
@@ -416,7 +416,7 @@ class FileSaveHandler(http.server.SimpleHTTPRequestHandler):
                 }
                 
                 # Make the request to OpenAI API
-                openai_url = 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions'
+                openai_url = 'https://api.openai.com/v1/chat/completions'
                 openai_headers = {
                     'Content-Type': 'application/json',
                     'Authorization': f'Bearer {API_KEY}'
@@ -667,7 +667,7 @@ Generate realistic, detailed content that matches the specific interaction conte
                 }
                 
                 # Make the request to OpenAI API
-                openai_url = 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions'
+                openai_url = 'https://api.openai.com/v1/chat/completions'
                 openai_headers = {
                     'Content-Type': 'application/json',
                     'Authorization': f'Bearer {API_KEY}'
@@ -1128,7 +1128,7 @@ REMEMBER: Only use the exact topics and actions from the lists above. No excepti
                 }
                 
                 # Make the request to OpenAI API
-                openai_url = 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions'
+                openai_url = 'https://api.openai.com/v1/chat/completions'
                 openai_headers = {
                     'Content-Type': 'application/json',
                     'Authorization': f'Bearer {API_KEY}'

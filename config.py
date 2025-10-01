@@ -11,8 +11,8 @@ class Config:
     HOST = os.getenv('HOST', '')
     
     # API settings
-    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', 'sk-Zaya72_-mF3CvxTNeu3bdw')
-    OPENAI_URL = os.getenv('OPENAI_URL', 'https://eng-ai-model-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl/chat/completions')
+    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', 'your-openai-key')
+    OPENAI_URL = os.getenv('OPENAI_URL', 'https://api.openai.com/v1/chat/completions')
     
     # Model settings
     DEFAULT_MODEL = os.getenv('DEFAULT_MODEL', 'gpt-4o')
@@ -35,7 +35,7 @@ class Config:
     @classmethod
     def is_demo_mode(cls):
         """Check if the server is running in demo mode"""
-        return cls.OPENAI_API_KEY == 'YOUR_OPENAI_API_KEY_HERE'
+        return cls.OPENAI_API_KEY == 'your-openai-key'
     
     @classmethod
     def get_system_prompt(cls):
