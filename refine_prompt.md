@@ -70,6 +70,10 @@ system:
     and country (if not already provided).
 ```
 
+## Start Agent
+
+The start agent block is [...]
+
 ## Topics
 
 A topic is a definition of a task that the agent can accomplish. Each agent has multiple topics that it can pick from to execute at each turn. Each topic contains a set of reasoning instructions and a set of actions. Topics are identified with a **name**, which is defined in an AFScript block as the second token. So, `topic foo:` will be a topic with name "foo" with the definition including parameters and values next line onwards that are indented. `start_agent` is a special topic name that is always defined and is used as the first topic when the agent is initialized.
